@@ -1,0 +1,44 @@
+# Architecture decision records
+
+Each architecture decision record states the decision, its rationale, the alternatives we considered and when to revisit it.
+
+All decisions were drafted on 11 December 2026 and remain **Proposed**. We will review them together; the relevant agency or partner must approve decisions about its own policy or integration. Record acceptance date, decision owner, linked issue and superseding ADR (architecture decision record). Source references R01–R14 are in [research.md](../research.md).
+
+| ADR | Decision | Alternative | Consequence / evidence | Revisit when |
+|---|---|---|---|---|
+| 001 | Modular monolith + worker + PostGIS | microservices, event sourcing | simpler operations and transactions; modules must stay bounded; R01 | measured scaling or independent team needs |
+| 002 | Internal IDs + namespaced external refs; unmatched intake | require DPWH contract ID at intake | handles budget IDs and unknown site; mapping queue and provenance needed; R03–R06 | authoritative mapping between identifier systems provided |
+| 003 | Separate report from case; reviewer-approved merge | each report = one case, automatic duplicate detection | workload reduced, original receipt preserved; extra link table and merge review; R07 | pilot false merges or existing CFMC model |
+| 004 | Separate the agency's decision and rationale from independent verification | citizen-only final closure | avoids deadlock and false confirmation; explain administrative vs verified; R01/R05 | CFMC policy and user comprehension |
+| 005 | Track delivery and overdue status separately | mark routed when sent, no-response state | evidence-backed status; receipt reconciliation and clock policy; R05 | official status mapping agreed |
+| 006 | Approved public view, private originals and redaction | public raw records, immutable PII log | reduced disclosure risk; publication staffing and retention controls; R08–R09/R14 | operator/DPO approval, incident lessons |
+| 007 | Location observations with provenance | binary verified flag / overwrite official location | represents disagreement and geometry; human review; R06/R12 | calibrated pilot and dataset rights |
+| 008 | OC4IDS project mapping + separate native cases export | force complaint data into OC4IDS | accurate standards boundary; two schemas; R06/R09 | DBM specifies extension/interface |
+| 009 | Adopt existing BetterGov form link | invent separate portal reporting API | compatible with current repo; verify host ownership, stage and IDs; R02–R04 | BetterGov changes contract |
+| 010 | Early controlled pilot, defer optional analytics | build all features before testing | discover institutional blockers sooner; requires approved participants; R10–R11 | scope and capacity agreed |
+
+## Decision record template
+
+- ID/title/date/status/owner
+- Context and confirmed requirements
+- Options, constraints and evidence
+- Decision and implications (including privacy/security)
+- Validation and success criteria
+- Open questions / approvals / review trigger
+
+## Frontend, offline operation and evidence decisions
+
+| ADR | Decision | Alternatives and trade-offs | Validation / revisit |
+|---|---|---|---|
+| 011 | Keep FastAPI/PostGIS; evaluate SvelteKit as preferred standalone frontend | React retains BetterGov component alignment; Go/Rust may improve request or job throughput but add implementation burden; Django offers built-in admin; benchmark the reporting workflow | B25 prototype comparison, team/partner handover and real device targets N09–10; no final framework choice until recorded |
+| 012 | Offline-capable PWA with opt-in IndexedDB outbox, manual retries and retries while the app is open | online-only excludes field users; native app adds install/distribution work; Background Sync alone not reliable across browsers | C25–27 and operator PIA; no guarantee of first-ever offline use or storage persistence |
+| 013 | Durable anonymous receipt recovery using pre-generated secret and scoped idempotency | expiring anonymous session cannot reliably recover lost response; server-generated token replay adds secret redisclosure risks | C28; pre-implementation API 0.2 review and threat assessment |
+| 014 | Bandwidth-aware evidence representation and independent transfer | original files cost more to transfer, and compression can obscure details; distinguish bytes and provenance, formal original only if approved | C29, reviewer quality sample, operator retention/rights approval |
+
+Performance budgets N09–10, safe worker upgrade, SSR deployment, and privacy controls are part of these proposed decisions. We have not yet completed the prototype comparison or obtained stakeholder approval.
+
+## Abbreviations used in this document
+
+**CFMC** (Citizen Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DBM** (Department of Budget and Management); **OC4IDS** (Open Contracting for Infrastructure Data Standard); **DPO** (Data Protection Officer); **PIA** (Privacy Impact Assessment); **PII** (personally identifiable information); **API** (application programming interface); **ADR** (architecture decision record); **PWA** (progressive web app); **SSR** (server-side rendering); **ID** (identifier).
+
+For explanations of these and other technical terms, see our [glossary](../glossary.md).

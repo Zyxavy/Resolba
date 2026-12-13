@@ -1,0 +1,314 @@
+openapi: 3.1.0
+info:
+  title: Resolba core API (design draft)
+  version: 0.2.0
+  description: >-
+    Proposed API for filing reports and tracking cases. Deployment and partner approval are pending.
+    Public responses contain approved fields. Private endpoints check access to each resource.
+    See docs/case-workflow.md and docs/data-governance.md. Uploads, membership administration,
+    publication, case merges and splits, and partner callbacks need separate contracts before implementation.
+servers:
+  - url: https://example.invalid/api/v1
+    description: Example URL
+security: []
+paths:
+  /references/resolve:
+    get:
+      operationId: resolveReference
+      parameters:
+        - {name: dataset, in: query, required: true, schema: {type: string, enum: [dpwh, fmr, hfep, nia]}}
+        - {name: project, in: query, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+      responses:
+        '200':
+          description: Source record and reviewed mapping. A mapped record can be a contract or another source record.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reference'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /reports:
+    post:
+      operationId: submitReport
+      description: Submit an anonymous text report. The client generates a 256-bit secret for each report before sending it. A retry with the same secret, key and canonical body returns the original receipt. Rate limits and fresh abuse checks leave the retry scope unchanged. Contracts for scoped evidence uploads and optional contact are pending.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {$ref: '#/components/parameters/IntakeIdempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReportInput'}
+      responses:
+        '201':
+          description: Receipt for a committed Resolba report. Agency acknowledgment is separate. The client holds the private token and the server never echoes it.
+          headers:
+            Cache-Control: {schema: {type: string, example: no-store}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '200':
+          description: Original durable receipt returned to a matching retry. The server creates no duplicate record and returns no token.
+          headers:
+            Cache-Control: {schema: {type: string, example: no-store}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '400': {$ref: '#/components/responses/Error'}
+        '410': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /reports/{receipt_id}:
+    parameters:
+      - {name: receipt_id, in: path, required: true, schema: {type: string, maxLength: 100}}
+    get:
+      operationId: getPrivateReportStatus
+      security: [{ReporterToken: []}]
+      responses:
+        '200':
+          description: Private status for the report covered by the token. The response uses no-store.
+          headers:
+            Cache-Control: {schema: {type: string, example: no-store}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipt_id, triage_state]
+                properties:
+                  receipt_id: {type: string}
+                  triage_state: {$ref: '#/components/schemas/TriageState'}
+                  public_case_id: {type: [string, 'null']}
+                  safe_message: {type: string}
+        '404': {$ref: '#/components/responses/Error'}
+  /public/cases:
+    get:
+      operationId: listPublicCases
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Cases with approved public fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/PublicCase'}}
+                  next_cursor: {type: [string, 'null']}
+  /public/cases/{public_id}:
+    get:
+      operationId: getPublicCase
+      parameters:
+        - {name: public_id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Approved public case and reviewed event timeline.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicCase'}
+        '404': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/transitions:
+    post:
+      operationId: transitionCase
+      description: The server checks actor permissions, organization assignment, the requested transition and its preconditions. The routed state requires confirmed delivery. Independent confirmation uses the assessment endpoint.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransitionInput'}
+      responses:
+        '200':
+          description: Committed transition and new version. Publication requires approval.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MutationResult'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/assessments:
+    post:
+      operationId: assessResolution
+      description: An authorized independent reviewer records an assessment. If the reviewer accepts a dispute, the same transaction reopens the case. Evidence references must exist and the reviewer must be authorized to use them.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [cycle_id, expected_version, outcome, rationale, evidence_ids]
+              properties:
+                cycle_id: {type: string, format: uuid}
+                expected_version: {type: integer, minimum: 1}
+                outcome: {type: string, enum: [confirmed, disputed, inconclusive, not_available]}
+                rationale: {type: string, minLength: 1, maxLength: 2000}
+                evidence_ids: {type: array, items: {type: string, format: uuid}, maxItems: 20}
+      responses:
+        '200':
+          description: Assessment recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MutationResult'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /public/exports/cases:
+    get:
+      operationId: getCaseExport
+      description: Export the versioned, approved snapshot. The JSON schema is provisional. The CSV contract needs separate documentation.
+      responses:
+        '200':
+          description: Public dataset with a manifest limited to approved metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema_version, generated_at, items]
+                properties:
+                  schema_version: {type: string}
+                  generated_at: {type: string, format: date-time}
+                  items: {type: array, items: {$ref: '#/components/schemas/PublicCase'}}
+            text/csv:
+              schema: {type: string}
+        '503': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    ReporterToken: {type: apiKey, in: header, name: X-Report-Token, description: "The client generates one 256-bit secret per report and encodes it as 43 characters of unpadded base64url. Use it for initial intake and private status. Never echo it, log it or send it in a query."}
+    StaffBearer: {type: http, scheme: bearer, description: Proposed transport. The staff identity provider and multi-factor authentication are pending.}
+  parameters:
+    IntakeIdempotency:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 16, maxLength: 128}
+      description: The client generates a stable random operation key. The per-report token digest determines its scope. A retry with the same token, key and canonical body returns the original receipt. A changed key or body conflicts. A new abuse-check session leaves the scope unchanged. Reject expired or revoked replay credentials without creating a report.
+    Idempotency:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 16, maxLength: 128}
+      description: Random client key scoped to the authenticated staff member. Omit personally identifiable information. Reusing the key with a different body results in a conflict. See IntakeIdempotency for anonymous reports.
+  responses:
+    Error:
+      description: Error response that omits raw exceptions and private data.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, request_id]
+            properties:
+              code: {type: string}
+              message: {type: string}
+              request_id: {type: string}
+  schemas:
+    TriageState:
+      type: string
+      enum: [received, under_review, linked, needs_information, rejected, referred]
+    ProcessingState:
+      type: string
+      enum: [triage, ready_to_route, routed, acknowledged, in_progress, agency_closed]
+    Disposition:
+      type: [string, 'null']
+      enum: [fixed, no_defect_found, not_in_scope, referred_external, duplicate, insufficient_information, other, null]
+    VerificationState:
+      type: string
+      enum: [pending, confirmed, disputed, inconclusive, not_available, not_applicable]
+    Reference:
+      type: object
+      required: [source_system, dataset, source_key, stage, mapping_state]
+      properties:
+        source_system: {type: string}
+        dataset: {type: string}
+        source_key: {type: string}
+        source_version: {type: [string, 'null']}
+        stage: {type: string, description: Explicit budget proposal/appropriation/awarded contract or unknown stage}
+        title: {type: string}
+        mapping_state: {type: string, enum: [pending, approved, rejected]}
+        project_id: {type: [string, 'null'], format: uuid}
+        contract_id: {type: [string, 'null'], description: Verified external contract string only}
+        source_notice: {type: string}
+    ReportInput:
+      type: object
+      additionalProperties: false
+      required: [category, description]
+      anyOf:
+        - required: [source_reference]
+        - required: [site_context]
+        - required: [claimed_contract_ref]
+      properties:
+        category: {type: string, minLength: 1, maxLength: 80, description: Pilot category registry; final codes pending CFMC.}
+        description: {type: string, minLength: 5, maxLength: 4000}
+        source_reference:
+          type: object
+          required: [dataset, project]
+          additionalProperties: false
+          properties:
+            dataset: {type: string, enum: [dpwh, fmr, hfep, nia]}
+            project: {type: string, minLength: 1, maxLength: 200}
+            portal: {type: string, maxLength: 100}
+        claimed_contract_ref: {type: string, minLength: 1, maxLength: 100}
+        site_context: {type: string, minLength: 1, maxLength: 500}
+        observed_at: {type: string, format: date-time}
+    Receipt:
+      type: object
+      required: [receipt_id, triage_state, received_at]
+      properties:
+        receipt_id: {type: string}
+        triage_state: {$ref: '#/components/schemas/TriageState'}
+        received_at: {type: string, format: date-time}
+    PublicCase:
+      type: object
+      additionalProperties: false
+      required: [public_id, summary, processing_state, verification_state, publication_version, events]
+      properties:
+        public_id: {type: string}
+        summary: {type: string}
+        source_reference: {$ref: '#/components/schemas/Reference'}
+        responsible_organization: {type: [string, 'null']}
+        processing_state: {$ref: '#/components/schemas/ProcessingState'}
+        disposition: {$ref: '#/components/schemas/Disposition'}
+        verification_state: {$ref: '#/components/schemas/VerificationState'}
+        overdue: {type: [boolean, 'null'], description: Null when no approved policy/clock exists}
+        publication_version: {type: integer, minimum: 1}
+        events:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [type, recorded_at, summary]
+            properties:
+              type: {type: string}
+              recorded_at: {type: string, format: date-time}
+              summary: {type: string}
+              organization: {type: [string, 'null']}
+    TransitionInput:
+      type: object
+      additionalProperties: false
+      required: [expected_version, next_state, reason]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        next_state: {$ref: '#/components/schemas/ProcessingState'}
+        reason: {type: string, minLength: 1, maxLength: 2000}
+        disposition: {$ref: '#/components/schemas/Disposition'}
+        receipt_ref: {type: string, maxLength: 200}
+        evidence_ids: {type: array, items: {type: string, format: uuid}, maxItems: 20}
+    MutationResult:
+      type: object
+      required: [case_id, version, processing_state, event_id]
+      properties:
+        case_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        processing_state: {$ref: '#/components/schemas/ProcessingState'}
+        event_id: {type: string, format: uuid}
