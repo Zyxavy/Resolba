@@ -16,6 +16,24 @@ Resolve server-side from documented `GET https://budget.bettergov.ph/api/v1/hgab
 
 Portal maintainer config stays disabled until owner authorizes activation. Test a staging portal against fixture lookup, input tampering, unsupported dataset and safe return link. Optional read-back counts only for approved public cases with deduplication and suppression policy; not implemented by the upstream contract. Partner agreement required for service domain, rate limits and data license. Budget-to-contract mapping explicitly pending; support manual reviewed mapping between identifier systems and source stage.
 
+## House proposal records
+
+The [House Transparency Portal](https://transparency.congress.gov.ph/projects.php) lists proposed DPWH works by district engineering office. See [research note R15](research.md#house-portal-access) for the limits of our evidence.
+
+### Leyte pilot
+
+1. Ask the reporter for the site and issue. They can include a proposal title, office or public document reference in `site_context`. Keep BetterGov's `source_reference` for BetterGov links. Never fetch a reporter's URL.
+2. Accept the report even if the portal is unavailable. A reviewer can open the official portal separately or consult a dated export supplied by the House or DPWH. If neither is available, leave the match pending and continue triage.
+3. Check the barangay, city or municipality and province against the reported site. A search term can match a road name or a barangay in another province. For roads, compare the start and end stations.
+4. Record the title, proposed amount in pesos, fiscal year, office, source date and detail page link where available. Preserve each supporting document's filename and link. Cite the page or row when a document covers multiple proposals. Link to supporting documents unless the publisher permits copying.
+5. Compare the scope and location with budget and award records. Document which records support the match. If several packages fit, keep the match pending.
+6. Check the implementing office in the documents before proposing a recipient. In the [Tacloban road example](research.md#tacloban-palo-diversion-road-document-review), Regional Office VIII lists a Palo office address for a Tacloban site. Record conflicting station ranges separately. Keep photo coordinates separate from the planned alignment.
+7. When an attachment conflicts with its listing, keep each amount, unit, station range and preparation date with its source and page. Flag the conflict even when the proposal ID matches. See the [DPWH document comparison](research.md#dpwh-proposal-and-procurement-search).
+
+### Recurring access
+
+Ask the House for a sample Leyte export with stable proposal identifiers, revision dates and links to supporting documents. Check whether the identifiers survive budget revisions. Agree on reuse terms and a refresh schedule before importing batches. If the publisher offers automated access, request a documented feed or an exception for the importer. Stop automated requests on a challenge. Show the date of the last successful import and keep prior records available.
+
 ## Department of Public Works and Highways (DPWH) / Citizen Feedback Management Center (CFMC)
 
 Ask whether existing case management tool can accept and emit events. Adapter options in order: existing authenticated official API; approved batch import/export with signed receipt; agreed manual intake by focal person using a reference and documented acknowledgment. Do not create a second mandatory inbox. Use a dashboard only where agency needs it.

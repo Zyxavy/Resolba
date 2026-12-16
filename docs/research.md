@@ -73,6 +73,72 @@ R14. OWASP [File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatshe
 
 The prior evidence review records the sources above as inspected on 11 December 2026; we have not repeated that external review for this editorial release. The remaining references in the accepted README are background sources, not individually verified in that review. The design docs use R-numbers to trace the rationale, not to claim that a source specifies our exact implementation.
 
+### House portal access
+
+R15. On 15 December 2026, Cloudflare blocked our automated request to the [House projects page](https://transparency.congress.gov.ph/projects.php). The supplied portal description lists readiness records, development priorities, council endorsements, Programs of Work and geotagged locations. The [Philippine News Agency](https://www.pna.gov.ph/article/house-leader-disputes-p4-b-infra-cut-in-marcos-district-cites-restoration-of-funds-by-bicam) reports that the House publishes supporting documents. The screenshots supplied on 15 December show at least one proposal in Palo, Leyte. The extent of Leyte coverage, stable identifiers, export options and reuse terms remain unknown.
+
+The search for `palo` returned three proposals. Only the Bangon River project names Palo, Leyte as its municipality.
+
+| Proposal | Stated location | Proposed amount |
+|---|---|---:|
+| Tacloban-Palo Diversion Road, Sta. 1+920 to Sta. 2+035.91 | Barangay 82 Marasbaras, Tacloban City | ₱100,000,000 |
+| Bangon River flood mitigation structure | Barangay Salvacion, Palo, Leyte | ₱180,000,000 |
+| Covered court | Barangay Palo, Canaman, Camarines Sur | ₱12,000,000 |
+
+The road detail page lists five PDFs under the prefix `2027DPWH-HGAB-06502`. Their filenames identify BP202, Cert of Implementability, Cert of No Objection, Geotagged Photos and POW.
+
+#### Tacloban-Palo Diversion Road document review
+
+We reviewed the five downloaded PDFs on 15 December 2026. The implementability certificate spells out House General Appropriations Bill (HGAB). The Program of Works leaves the Project ID and Infra ID fields blank. The filename suffix `06502` alone cannot identify a BetterGov record or DPWH contract.
+
+| Document | What the reviewer can establish |
+|---|---|
+| BP202, pages 1 and 2 | DPWH Regional Office VIII proposes ₱100 million for Barangay 82 Marasbaras, Tacloban City. The proposed dates are 26 February to 19 October 2027. Targets are 0.46364 lane-km of concrete road and 115.91 linear metres of drainage. |
+| Cert of Implementability, pages 1 and 2 | Regional Office VIII certifies feasibility and states that no prior funding covered the same scope and purpose. These are agency statements. |
+| Cert of No Objection, pages 1 and 2 | Palo and Tacloban endorse the wider road and drainage project. Neither certificate specifies this station range. |
+| Geotagged Photos, pages 1 and 2 | Four photos show coordinate overlays dated `02-09-2025`. Preserve the date as printed until the format is clear. These camera positions predate the proposed works and cannot establish progress or segment endpoints. |
+| POW, page 1 | The physical targets match BP202. The estimated cost is ₱99,998,738.70 against a ₱100 million allocation. The start and end coordinate cells are blank. |
+
+The title spans 115.91 metres between Sta. 1+920 and Sta. 2+035.91. The work location table lists K0784+087 to K0784+150, a span of 63 metres. Chainage 94122 to 94185 also spans 63 units. Ask Regional Office VIII for the alignment plan and the station reference used for each range before mapping the segment. The difference alone does not establish an error or misconduct.
+
+#### BetterGov budget match
+
+On 15 December 2026, the [Marasbaras search](https://budget.bettergov.ph/api/v1/hgab/2027/datasets/dpwh/projects?q=Marasbaras) returned [BetterGov record `house-reading:2179`](https://budget.bettergov.ph/hgab/2027/dpwh/p/house-reading%3A2179). The title, station limits, barangay, city and fiscal year agree with the House proposal. BetterGov reports ₱100 million in the [National Expenditure Program](https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-vol-iib.pdf#page=284), [second reading](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-2r-vol-ic.pdf#page=224) and [third reading](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ic.pdf#page=224). These amounts describe the same proposal at different stages. The source snapshot is `a0caa778442cdae5583f5a006ea7401dab00e5ac`.
+
+Treat this as a strong candidate for the budget link. BetterGov lists Central Office for the House budget row. BP202 and the Program of Works name Regional Office VIII as implementer. Confirm what each office does before routing. BetterGov provides no coordinates for this row.
+
+The [regional monitoring committee](https://dro8.depdev.gov.ph/rdc-viii-rpmc-monitors-key-infrastructure-projects-to-fast-track-completion/) describes multiple funded projects along the road. The [Philippine Information Agency](https://pia.gov.ph/news/visayas/ev/p2-1-b-funding-gap-remains-for-tacloban-palo-diversion-road-project/) discusses future funding for the wider road. Neither source identifies an award for this segment.
+
+#### DPWH proposal and procurement search
+
+The supplied [DPWH National Expenditure Program portal](https://transparency.dpwh.gov.ph/nep) screenshot shows proposal `2027DPWH-Proposal-32895`. Its station limits, barangay, city, program and ₱100 million amount agree with the House documents and BetterGov entry. Keep this proposal ID separate from the House filename prefix and BetterGov row ID. The Region VIII label alone does not identify the contracting office.
+
+The [BetterGov detail record](https://budget.bettergov.ph/api/v1/hgab/2027/datasets/dpwh/projects/house-reading%3A2179) explicitly links `house-reading:2179` to DPWH proposal `2027DPWH-Proposal-32895`. The listing and the attachments describe different scopes under the same identifier.
+
+| Source reviewed on 15 December 2026 | Station range | Span | Amount |
+|---|---|---:|---:|
+| DPWH listing, BetterGov and House BP202 | 1+920 to 2+035.91 | 115.91 m | ₱100,000,000 |
+| DPWH BP202, page 1, and Certification of Implementability, PDF page 5 | 1+920 to 2+671 | 751 m | ₱647,893,000 |
+
+DPWH BP202 proposes 7 June 2027 to 29 December 2028. The House form proposes 26 February to 19 October 2027. The DPWH certification and the DPWH entry in BetterGov both group the proposal under Tacloban City District Engineering Office. BP202 names Regional Office VIII as implementer. Preserve the role attached to each office.
+
+The 46-page DPWH Program of Works includes detailed cost sheets. We found no alignment map. The two Programs of Works give different targets on page 1.
+
+| Copy and preparation date | Concrete road | Drainage | Total estimated cost |
+|---|---:|---:|---:|
+| DPWH, 24 July 2026 | 3.004 lane-km | 751 m | ₱647,892,000.00 |
+| House, 27 October 2026 | 0.46364 lane-km | 115.91 m | ₱99,998,738.70 |
+
+Each drainage length matches its title span. Each road target equals four times that span in kilometres. The DPWH work location table leaves station limits and coordinates blank, so it cannot explain the 63 m range in the House table. The DPWH estimate is ₱1,000 below its BP202 proposal amount. Preserve the estimate and proposal amount separately.
+
+The preparation dates suggest a possible change in scope. We found no revision record explaining the relationship. Both the published budget comparison and the portal listing already show ₱100 million. Do not describe the difference between attachments as a legislative cut, expenditure or duplicate award.
+
+The DPWH photo sheet shows two views for the longer range. The House file shows four views. Neither set establishes the endpoints. The DPWH list also includes a separate Palo proposal, `2027DPWH-Proposal-32894`, on PDF page 2. Keep it separate from the Marasbaras record.
+
+Ask Regional Office VIII which document revision applies to the ₱100 million listing and request the current alignment plan and station references. The [terms of reference for feasibility study 20CSIO09, page 13](https://www.dpwh.gov.ph/dpwh/sites/default/files/webform/consultancy/advertisement/20CSIO09%20TOR%20-%20Tacloban-Palo%20Diversion%20Road.pdf#page=13) specify an alignment plan and WGS 84 shapefile. The terms alone cannot confirm delivery or the current route.
+
+As of 15 December 2026, the pilot researcher found no matching Bisto entry and could not complete a PhilGEPS search. Public web searches for the proposal ID and the road with its station limits found no matching indexed notice. Award status and independent observations remain unknown. [BetterGov's PhilGEPS search](https://visualizations.bettergov.ph/philgeps) covers awards through 2025 and can help identify earlier packages.
+
 ## Technical design rationale: frontend and offline operation
 
 The follow-up architecture discussion motivates ADR (architecture decision record) 011–014. These are engineering proposals, not evidence of achieved performance. Useful implementation references (not newly rechecked for this editorial release): [FastAPI background tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/), [PostGIS spatial indexing](https://postgis.net/workshops/postgis-intro/indexing.html), [SvelteKit page options](https://svelte.dev/docs/kit/page-options), [SvelteKit service workers](https://svelte.dev/docs/kit/service-workers), [MDN Background Synchronization API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API), [MDN storage quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), [web.dev Web Vitals](https://web.dev/articles/vitals). The actual device/network performance, browser compatibility, team fit, hosting cost and approval are unresolved until prototype comparison and pilot. The original source register and historical evidence remain unchanged.

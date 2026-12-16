@@ -12,6 +12,17 @@ The targets below are for discussion. Ask one Leyte district engineering office 
 4. Evaluation: compare workflow steps to baseline, review metrics and qualitative interviews, identify blockers. Report sample size and missing data; no causal claims about corruption or spending.
 5. Handover: partner accepts operational responsibilities or restricts service to sandbox; handle existing records per approved plan.
 
+## First case study for the Leyte pilot
+
+Use the [Tacloban-Palo Diversion Road proposal](research.md#tacloban-palo-diversion-road-document-review) for a desk review before live intake. The exercise asks whether a reviewer can identify the proposed segment without assigning a complaint to the wrong office.
+
+1. Compare the [DPWH proposal](research.md#dpwh-proposal-and-procurement-search), [House documents](research.md#tacloban-palo-diversion-road-document-review) and [BetterGov budget entry](research.md#bettergov-budget-match). Preserve each reference and explain the match using the station limits, site, fiscal year and amount.
+2. Compare the DPWH attachments with the House copies. Record the amount and station limits for each document. Keep the two scopes separate until the issuing office explains how they relate.
+3. Check [PhilGEPS](https://www.philgeps.gov.ph/) for bid and award notices. Record each separately. Leave the contract link pending until an award identifies this segment.
+4. Check [Bisto Proyekto](https://bisto.ph/) for site observations. Record incomplete searches separately from searches with no match. Keep evidence about the wider road separate.
+
+The exercise passes if the reviewer can explain the budget match while preserving the office roles and conflicting station ranges. Do not send a complaint or publish a case for this exercise.
+
 ## Our initial targets for discussion
 
 | Metric | Definition / denominator | Proposed target |

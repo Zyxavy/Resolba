@@ -8,6 +8,8 @@ The proposed stack uses FastAPI with Python and PostgreSQL with PostGIS. SvelteK
 
 [Editable Excalidraw diagram](assets/diagrams/architecture.excalidraw)
 
+See [how Resolba routes reports across services](service-workflow.md) for the proposed pilot workflow.
+
 ## Our application modules and how they interact
 
 | Module | Responsibility | Interfaces |
@@ -23,6 +25,8 @@ The proposed stack uses FastAPI with Python and PostgreSQL with PostGIS. SvelteK
 | notifications | opt-in delivery, reminders | `notify`, `unsubscribe` |
 
 Core domain services depend on interfaces, not FastAPI routes or external HTTP clients. Partner adapters translate to core commands. Repository interfaces and transactions isolate storage. Avoid direct cross-module writes. Suggested structure `backend/app/{api,domain,services,adapters,db,workers}`, `frontend/src/{routes,lib,service-worker}` (SvelteKit candidate; adapt if React selected), `tests/{unit,integration,e2e}`, `migrations`, `infra`.
+
+The registry holds [House proposals](integrations.md#house-proposal-records) alongside other source records. Reviewers can enter references manually. Intake never waits for the House portal. A later batch import can use the same registry without changing the reporting form.
 
 ## How we save changes consistently
 

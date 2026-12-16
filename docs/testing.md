@@ -35,6 +35,12 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C27 worker update with unsent draft; no Background Sync | F23/N08 | manual retry or retry while the app is open works, schema migrated or safe recovery; private caches empty |
 | C28 dropped response after commit, concurrent retries, changed body and token | F03/F23 | same scoped receipt; 409 mismatch; other token cannot retrieve existing receipt; no token leakage |
 | C29 failed/partial image, restart, duplicate attachment and sanitized derivative | F04/F24 | text retained, same attachment ID reconciled, provenance preserved, no unapproved publication |
+| C30 House portal blocked during direct intake | F02/F05 | Reporter receives a receipt after the report is saved. The reviewer can continue triage without a match. |
+| C31 House proposal and BetterGov budget entry share a title and numeric key but differ in location | F05/F06 | The reviewer sees separate sources and a location discrepancy. Resolba assigns no contract or office automatically. |
+| C32 Synthetic search matches a road name, a municipality and a barangay in another province | F02/F05 | Reviewers can distinguish the stated sites. The search term alone selects no proposal. |
+| C33 Several PDFs on one synthetic proposal share a filename prefix | F05/F06 | Reviewers see each file under one proposal. The prefix creates no contract link. |
+| C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
+| C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
 
 ## Test layers and continuous integration (CI)
 

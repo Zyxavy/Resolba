@@ -18,6 +18,8 @@ This proposed logical model precedes production migrations. Use universally uniq
 | external_references | id, source_record_id, project_id nullable, contract_id nullable, mapping_state, method, reviewer_id nullable, reviewed_at, confidence_note | pending rows may have no mapping; approved rows target exactly one project or contract; one active approved mapping per reference unless documented one-to-many mapping added later |
 | project_geometry | project_id, source_record_id, geometry, crs, geometry_type, coverage_note, effective_at | WGS84 geometry; no automatic replacement of source coordinate |
 
+Use `house_transparency` and `dpwh_proposals` as Resolba's internal source and dataset names. Keep the stage as `proposal` even after a reviewer links an award. If the publisher supplies no stable key, use a local key tied to the dated document and row or page. Keep filenames and any shared prefix in the sanitized snapshot. Reviewers can use the prefix to find related files. It cannot establish a project or contract match on its own. Review links across editions. Never reuse a BetterGov House reading ID as a House proposal key.
+
 BetterGov's `(bettergov, dpwh, house-reading:848)` identifies a source record. DPWH's `(dpwh, awarded_contract, 220B0106)` identifies a contract. The two examples demonstrate different identifier formats. Their relationship is unverified. A budget line may lead to no physical project, one project or several procurement packages. Keep unresolved mappings pending.
 
 Keep the exact reference submitted with each report, even if its mapping is pending. A case can point to a project, contract or source reference. Record and display the match state. Preserve historical submissions when a source version changes.

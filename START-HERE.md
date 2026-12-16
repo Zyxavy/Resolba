@@ -4,6 +4,8 @@ Version 0.3, 12 December 2026.
 
 Resolba groups reports and evidence about public works into cases, sends them to the responsible offices, and records what agencies and independent reviewers find.
 
+Kent Andrew Parejas leads the project. Mayne Russel Marasigan is the full-stack developer. The accepted fellowship proposal sets the commitments. This handbook gives the team, mentors, government partners and contributors the proposed design and open decisions. The team will review it on a feature branch before merging. Agency approval of the design is pending.
+
 ## Read in this order
 
 | Document | Purpose |
@@ -14,6 +16,7 @@ Resolba groups reports and evidence about public works into cases, sends them to
 | [Product vision](docs/product-vision.md) | Scope, value proposition, principles |
 | [Product requirements](docs/requirements.md) | Priorities, user journeys and testable acceptance criteria |
 | [Stakeholders and discovery](docs/stakeholders.md) | Responsibilities, interviews, decisions needed |
+| [Service workflow diagrams](docs/service-workflow.md) | Partner services, routing, agency responses and the Tacloban example |
 | [Case workflow](docs/case-workflow.md) | State transitions, routing, moderation, resolution, disputes |
 | [Domain model](docs/domain-model.md) | Records, relationships, constraints and provenance |
 | [Architecture](docs/architecture.md) | Deployment, modules, transactions and failure recovery |
@@ -38,6 +41,14 @@ Resolba groups reports and evidence about public works into cases, sends them to
 - **Pending** means a dependency or policy requires partner approval or validation.
 
 P0 is required for release. Deliver P1 if the core workflow is stable and partners agree. P2 is optional or deferred. Fellowship acceptance criteria take precedence. Keep the COMPASS-compatible deliverable in P0 and report live integration status separately.
+
+## Our next team meeting
+
+1. Review research R01–R14 and architecture decision records 001–014. Run the frontend prototype comparison before choosing a framework. Accept, amend or reject each proposed change.
+2. Confirm the legal operator and government focal persons before taking real reports.
+3. Ask BetterGov to confirm who owns the central reporting service and how it maps identifiers. Activate production links after authorization.
+4. Agree a pilot with CFMC (Citizen Feedback Management Center) and one district office, the moderation responsibility, safe public fields and status mapping.
+5. Freeze the smallest end-to-end working workflow and turn P0 items into issues.
 
 ## Public project description
 

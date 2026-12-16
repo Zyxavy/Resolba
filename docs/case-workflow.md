@@ -6,6 +6,8 @@ Before the pilot, agree on terminology with the Citizen Feedback Management Cent
 
 ## Report triage: screening and prioritizing submissions
 
+For a [House proposal](integrations.md#house-proposal-records), check the Program of Work against the awarded scope before assessing a reported omission. Compare the proposed location, contract location and field observation separately. A difference calls for review. A proposal alone establishes neither a duty to build nor the office responsible for a complaint. Confirm the recipient through the routing rules below.
+
 A report starts as `received`, moves to `under_review`, then becomes `linked`, `needs_information`, `rejected` or `referred`.
 
 A report is the citizen's original submission, not a government case. Our reviewers screen and prioritize submissions by checking their relevance, urgency, responsible office, project reference and evidence. They then decide whether to request more information, link it to a case, reject it or refer it elsewhere. `linked` records the reviewed relationship to a case. `needs_information` returns to `under_review` on additional details or reviewer action. `rejected` and `referred` need a reason, safe explanation and authorized reviewer; appeals or new evidence can return to review. If a matching case does not exist, create it and link in one transaction. A restricted report may still be processed privately. Case count is not report count.
