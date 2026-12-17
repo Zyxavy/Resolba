@@ -26,7 +26,7 @@ We will not provide emergency dispatch, financial audit conclusions, determinati
 
 ## Guiding principles
 
-- Interoperate before rebuilding; use the actual process of the CFMC (Citizen Feedback Management Center) and BetterGov's existing link contract (R02–R05).
+- Interoperate before rebuilding; use the actual process of the CFMC (Citizens Feedback Management Center) and BetterGov's existing link contract (R02–R05).
 - Reduce agency effort by consolidating duplicates without losing original submissions.
 - Preserve provenance and label uncertainty. We never equate a proposed budget line with a completed contract.
 - Keep government response, independent confirmation and publication as distinct decisions.
@@ -44,6 +44,6 @@ Use `Saved on device` for a local draft and `Received by Resolba` once the serve
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DEO** (District Engineering Office); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **API** (application programming interface); **UI** (user interface).
+**CFMC** (Citizens Feedback Management Center); **DEO** (District Engineering Office); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **API** (application programming interface); **UI** (user interface).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

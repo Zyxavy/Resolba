@@ -6,7 +6,7 @@ We prepared this short brief from the context in our private fellowship preparat
 
 ## Why we are building Resolba
 
-We were accepted into the BetterGovPH Fellowship to address infrastructure monitoring with the Department of Public Works and Highways (DPWH) and Bisto Proyekto. The challenge asks fellows to improve public works reporting from submission to resolution, build on the DPWH Citizen Feedback Management Center (CFMC), connect with the Department of Budget and Management (DBM) COMPASS platform, and make the resulting information publicly accessible to citizen monitors and the general public.
+We were accepted into the BetterGovPH Fellowship to address infrastructure monitoring with the Department of Public Works and Highways (DPWH) and Bisto Proyekto. The challenge asks fellows to improve public works reporting from submission to resolution, build on the DPWH Citizens Feedback Management Center (CFMC), connect with the Department of Budget and Management (DBM) COMPASS platform, and make the resulting information publicly accessible to citizen monitors and the general public.
 
 Our proposal describes the DPWH Transparency Portal, Sumbong sa Pangulo, Hotline 16502 and Bisto.ph. We plan to connect how these channels receive reports and how offices respond. Our preparation guide found no shared public case history that followed reports across the channels through resolution. Confirm that premise with partners because the guide did not cover every internal or newer service. BetterGov's repository describes a planned central reporting form. Its ownership and deployment still need agreement.
 
@@ -30,7 +30,9 @@ We now propose refining this model: distinguish physical projects, budget record
 
 ## Our team and constraints
 
-I, Kent Andrew Parejas, lead the project and coordinate partner discussions and backend development. Mayne Russel Marasigan leads frontend development, user experience and security. We bring experience from BetterPalo and other software projects. We are a two-person student team, so we must confirm our available hours, funding and the fellowship schedule with mentors. We aim to test the smallest complete workflow with willing partners in Leyte before the final March 2027 demonstration, subject to authorization and resources.
+As Project Lead and Backend Engineer, I (Kent Andrew Parejas) coordinate partner discussions and lead backend development. Mayne Russel Marasigan is our Frontend & Security Engineer and leads user experience, privacy and security testing.
+
+We bring experience from BetterPalo and other software projects. We are a two-person student team, so we must confirm our available hours, funding and the fellowship schedule with mentors. We aim to test the smallest complete workflow with willing partners in Leyte before the final March 2027 demonstration, subject to authorization and resources.
 
 ## What we need to confirm with partners
 

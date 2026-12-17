@@ -4,11 +4,13 @@ Each requirement has an identifier that links it to the release scope, implement
 
 This is the proposed release baseline. The accepted proposal and repository README establish scope (R01). The interview guide provides background. Stakeholders must approve the proposed identifiers, case model and safeguards before real-data operation.
 
+See the [MVP build plan](mvp.md) for the proposed rehearsal, interface gaps and release evidence. An anonymous receipt confirms that Resolba saved the report. The receiving office must separately confirm whether it accepts anonymous referrals.
+
 ## Users and their reporting journeys
 
 **Citizen (anonymous):** enters via partner link or direct lookup; sees source and stage; selects issue category, describes observable problem, adds optional safe photos and location; can indicate unknown contract; can save an opt-in offline draft, explicitly queue it, then gets a durable receipt using a pre-generated private recovery token; follows sanitized case timeline; submits confirmation or dispute without needing an account. The token is not a public link. If lost, no identity-based recovery is promised unless an optional verified contact exists.
 
-**CFMC (Citizen Feedback Management Center) reviewer:** reviews incoming submissions and potential risks, checks which office is responsible and whether the report is linked to the correct project and contains enough information, and requests clarification when possible. The reviewer records a reason for rejecting abusive content, or links an accepted report to a case. They send it through an approved agency channel, reconcile external tracking references and review what can safely be published. They do not certify fixes.
+**CFMC (Citizens Feedback Management Center) reviewer:** reviews incoming submissions and potential risks, checks which office is responsible and whether the report is linked to the correct project and contains enough information, and requests clarification when possible. The reviewer records a reason for rejecting abusive content, or links an accepted report to a case. They send it through an approved agency channel, reconcile external tracking references and review what can safely be published. They do not certify fixes.
 
 **DEO (District Engineering Office) staff:** see only assigned cases; records acknowledgment, inspection/action and decision with a documented reason; attaches safe supporting documents; may refer with reason to correct office. Official case updates require an authorized account or validated external event. Staff cannot verify their own work as independent evidence.
 
@@ -71,12 +73,12 @@ Construction quality/defect; incomplete or delayed work; suspected nonexistence 
 | Gate | Required evidence |
 |---|---|
 | G1 | Stakeholder authorization for the pilot and controller and processor agreements |
-| G2 | Passing P0 end-to-end tests and role and privacy tests that deny prohibited actions |
+| G2 | Pass the [required software tests](testing.md#leyte-release-checks), including access denials and privacy checks. Use fictional records. |
 | G3 | Publication and redaction review and a backup restore drill |
 | G4 | Live routing evidence or a labeled sandbox, plus approved integration and export mapping or a documented blocker |
 | G5 | Evaluation and an operational owner |
 
-Complete G1 through G3 before collecting real public reports. Official integration requires partner acceptance.
+Complete G1 through G3 before collecting real public reports. Assess F15 during G4 and G5. Official integration requires partner acceptance.
 
 ## Offline scope and priority
 
@@ -84,6 +86,6 @@ We treat F23 and F24 as core release requirements, rather than optional offline 
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DEO** (District Engineering Office); **COMPASS** (government budget, procurement and project data platform); **MCP** (Model Context Protocol); **API** (application programming interface); **PWA** (progressive web app); **WCAG** (Web Content Accessibility Guidelines); **CSV** (comma-separated values); **JSON** (JavaScript Object Notation); **PRD** (product requirements document); **SLA** (service-level agreement); **RPO** (recovery point objective); **RTO** (recovery time objective); **TLS** (Transport Layer Security); **LCP** (Largest Contentful Paint); **INP** (Interaction to Next Paint); **CLS** (Cumulative Layout Shift); **JS** (JavaScript); **HTML** (HyperText Markup Language); **CSS** (Cascading Style Sheets); **REST** (Representational State Transfer); **RAM** (random-access memory); **URL** (Uniform Resource Locator); **ID** (identifier).
+**CFMC** (Citizens Feedback Management Center); **DEO** (District Engineering Office); **COMPASS** (government budget, procurement and project data platform); **MCP** (Model Context Protocol); **API** (application programming interface); **PWA** (progressive web app); **WCAG** (Web Content Accessibility Guidelines); **CSV** (comma-separated values); **JSON** (JavaScript Object Notation); **PRD** (product requirements document); **SLA** (service-level agreement); **RPO** (recovery point objective); **RTO** (recovery time objective); **TLS** (Transport Layer Security); **LCP** (Largest Contentful Paint); **INP** (Interaction to Next Paint); **CLS** (Cumulative Layout Shift); **JS** (JavaScript); **HTML** (HyperText Markup Language); **CSS** (Cascading Style Sheets); **REST** (Representational State Transfer); **RAM** (random-access memory); **URL** (Uniform Resource Locator); **ID** (identifier).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

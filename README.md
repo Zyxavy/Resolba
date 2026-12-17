@@ -37,6 +37,8 @@ People can file reports through several services. Following what happens after s
 - In a randomized study of over 600 Indonesian road projects, guaranteed government audits reduced missing expenditures, while grassroots monitoring alone had little average effect. [J-PAL](https://www.povertyactionlab.org/evaluation/combating-corruption-community-development-indonesia), [Olken 2007](https://econpapers.repec.org/RePEc:ucp:jpolec:v:115:y:2007:p:200-249)
 - In Peru, telling district governments that a civil society group, backed by the national comptroller, was monitoring their projects lowered project costs without causing delays. [EGAP](https://egap.org/resource/the-oversight-of-corruption-and-inefficiency-in-local-public-works-in-peru/)
 
+For the December review, see the [meeting brief](docs/meeting.md), [MVP build plan](docs/mvp.md) and [DPWH service guide review](docs/dpwh-feedback.md).
+
 ## What the fellowship proposal covers
 
 The handbook proposes reviewed matching for budget and contract references, case consolidation, and offline drafts. It also gives agency closure and independent verification separate statuses. [Case workflow](docs/case-workflow.md), [offline reporting](docs/offline-reporting.md)
@@ -77,7 +79,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 | User | What they do |
 |---|---|
 | Citizens and Bisto Proyekto volunteers | Report problems, follow projects, confirm locations and fixes |
-| DPWH district offices and the Citizen Feedback Management Center | Receive, route and resolve reports |
+| DPWH district offices and the Citizens Feedback Management Center | Receive, route and resolve reports |
 | Journalists, auditors and COMPASS users | View the public record and download open data |
 
 ## Connections to existing systems
@@ -113,7 +115,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 
 ## Roadmap
 
-This is the fellowship proposal schedule. The start date depends on orientation. The handbook proposes an earlier controlled pilot if partners agree. [Roadmap and backlog](docs/roadmap.md)
+This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/roadmap.md#capacity-check) proposes a rehearsal first. A controlled pilot depends on staffing and approval. [Roadmap and backlog](docs/roadmap.md)
 
 | Month | Milestone |
 |---|---|
@@ -126,8 +128,8 @@ This is the fellowship proposal schedule. The start date depends on orientation.
 
 | Person | Role | Responsibilities |
 |---|---|---|
-| Kent Andrew Parejas | Team lead | Back end and API, location and photo verification, BetterGov portal integration, district office dashboard |
-| Mayne Russel Marasigan | Full-stack developer | React and TypeScript frontend, security and privacy, reporting and location verification screens, testing |
+| Kent Andrew Parejas | Project Lead and Backend Engineer | Project planning, partner coordination, backend services and APIs, BetterGov integration, location and photo checks |
+| Mayne Russel Marasigan | Frontend & Security Engineer | React and TypeScript frontend, reporting and location verification screens, district office dashboard UI, security, privacy and testing |
 
 - Kent Andrew Parejas. [Portfolio](https://zyxavy.github.io/Portfolio/), [GitHub](https://github.com/Zyxavy)
 - Mayne Russel Marasigan placed second in a regional capture-the-flag cybersecurity competition. [GitHub](https://github.com/STR4T-coder)

@@ -4,15 +4,25 @@ First, build the smallest complete workflow for reporting a problem and tracking
 
 Proposed on 11 December 2026. The start date and available hours depend on the fellowship schedule, exams and funding. Kent leads partner coordination and backend development. Mayne leads frontend development, security and testing. The team and mentors must approve scope changes. Finish P0 before taking on optional work.
 
-## Milestones
+## Capacity check
+
+The 16 December review counts 22 required items. Fourteen medium items take 42 to 70 person-days. Seven large items take 42 to 70. One small item takes 1 to 2. That totals **85 to 142 person-days**. Count joint estimates as total labor across both people. The team still needs to confirm that assumption.
+
+With six focused hours per person-day, the range is 510 to 852 hours. Suppose Kent and Mayne each have 15 hours per week for 12 weeks and reserve 20% for coordination, exams and interruptions. That leaves 288 focused hours, or 48 person-days. Even the low estimate needs another 37 person-days. At that pace, the full estimate takes about 22 to 36 weeks before external delays. Fitting the low estimate into 12 weeks would require about 27 hours per developer each week before the reserve.
+
+Confirm the hours each person can commit after any review shifts. Use the [48 person-day rehearsal plan](mvp.md) if those are the hours available. Ask mentors to choose among a longer schedule, staffed help and a smaller approved scope. Keep real intake closed until the release conditions hold. No work estimate includes waiting for partner agreements.
+
+## Proposed milestones after the capacity review
+
+The [fellowship schedule](../README.md#roadmap) remains the baseline. The checkpoints below replace the earlier planning assumption of a January launch. Record the mentor decision before changing a commitment.
 
 | Window | Outcome | Exit evidence |
 |---|---|---|
 | Dec / orientation | Discovery, approved workflow, identifier fixtures, dev environment | Q01–Q06 decisions tracked; redacted examples; ADR review; representative frontend prototype comparison and skeleton CI |
-| Jan early | Complete a sandbox case from direct or partner intake through screening, delivery, response and an approved public view | C01–C13 and offline slice C25–C29 passing against made-up test data; one partner usability session |
-| Jan late / Feb early | Authorized controlled pilot or labeled sandbox; basic geo checks, reviewed export | G1–G3 met before real data; C14–C16; actual delivery receipt if authorized |
-| Feb | Improve field UX and integration, review with DBM, add P1 only when P0 stable | Versioned data samples and mentor feedback, pilot metrics, no unresolved severe issues |
-| Mar | Evaluate, fix reliability issues, document the service, run a backup restore drill and hand it over | G4–G5, demo evidence, operational owner or safe shutdown |
+| January | Build intake, receipt recovery and reviewed grouping with fictional records. | Show C01 to C04 and C07. Update remaining estimates and name partner blockers. |
+| February | Rehearse agency exchange, independent review, offline reporting and photo failure. | Demonstrate C08 to C11 and C25 to C29. Run privacy checks and confirm the remaining field prerequisites. |
+| Before any live invitation | Finish P0 implementation, verify all required tests, review exports and rehearse restore. | Require G1 through G3 and staff coverage. Run the four-week trial only if time and authorization permit. Otherwise continue with fictional cases. |
+| March | Present the actual workflow, defects and evidence available. | Report G4 and G5 separately. Hand over to an operator or follow the shutdown plan. Identify unmet commitments and owners. |
 
 ## Backlog (issue-ready)
 
@@ -35,8 +45,8 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 | B13 | P0 | Approved public view, moderation and redaction UI | Mayne + Kent | L | B08,B10 | F10,F13/C12–13 |
 | B14 | P0 | Basic geospatial checks and reviewed flags | Kent | M | B05 | F12/C15, unknown handled |
 | B15 | P0 | Public exports and COMPASS mapping | Kent | M | B13,B05 | F11, versioned samples, mentor review requested |
-| B16 | P0 | Pilot onboarding and test run | Both | M | B02,B11–15,B26,B27,B28 | F15/G1–G4, honest pilot status |
-| B17 | P0 | Security/accessibility/load/restore tests | Mayne + Kent | L | B13,B15,B26–28 | C13,C20–29, no severe risk |
+| B16 | P0 | Pilot onboarding and test run | Both | M | B02,B11–15,B26,B27,B28 | Rehearse with invented cases. Require B17 and G1 through G3 for the live portion. Record F15 and G4 separately. |
+| B17 | P0 | Security/accessibility/load/restore tests | Mayne + Kent | L | B13,B15,B26–28 | C13, C20 through C44 and the other required checks pass. No high or critical privacy or security risk remains. |
 | B18 | P0 | Handover, deployment, metrics and demo | Both | M | B16,B17 | G5 and documented ownership |
 | B19 | P1 | Reviewed location observations | Kent + Mayne | M | B14,B08 | F16/C16 |
 | B20 | P1 | Follow-up opt-in | Mayne | M | B07,B13 | F17/C17 |
@@ -54,12 +64,14 @@ Issue template: problem, user story, acceptance IDs, dependency, implementation 
 
 ## What we will defer if our time is limited
 
+Use the [post-pilot experiments](stretch-goals.md) to price and sequence optional work. Confirm the priority of location publication, similarity checks, notices and the Model Context Protocol server with mentors. These appear in the original proposal.
+
 Defer B24, B23, B22, B21, B20 and B29 first (unless formal path required). Keep B25–B28; simplify offline shell and individual-file retries before adding advanced synchronization. B19 reduce to manually reviewed observations if required by fellowship. Keep basic coordinate checks, documented interfaces, accessible end-to-end loop, safety and real pilot goal. Narrow pilot to one office and one dataset rather than drop security or evidence safeguards. If integration access blocked, retain adapter contract and sandbox with explicit limitation; escalate to mentor early, not at Demo Day.
 
 The added P0 scope is a proposed trade-off, not an increase in promised capacity. We will re-estimate the work together, reduce optional analytics and keep pilot narrow. B26 depends on final B27 behavior for end-to-end acceptance; frontend can prototype against fixtures in parallel. We propose limiting B25 to one or two focused person-days; if results inconclusive choose the better-maintained team/partner stack and record rationale.
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **MCP** (Model Context Protocol); **PIA** (Privacy Impact Assessment); **ADR** (architecture decision record); **PWA** (progressive web app); **UX** (user experience); **UI** (user interface); **CI** (continuous integration); **ID** (identifier).
+**CFMC** (Citizens Feedback Management Center); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **MCP** (Model Context Protocol); **PIA** (Privacy Impact Assessment); **ADR** (architecture decision record); **PWA** (progressive web app); **UX** (user experience); **UI** (user interface); **CI** (continuous integration); **ID** (identifier).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

@@ -2,7 +2,7 @@
 
 A report is a citizen's submission. A case is an issue an agency can act on and may combine several reports. The public timeline records the agency's response and any independent confirmation separately. An administrative closure or a period without a response leaves the outcome unverified.
 
-Before the pilot, agree on terminology with the Citizen Feedback Management Center (CFMC). The proposed workflow gives screening and prioritization, agency action, and independent verification their own decisions. Publication requires a separate decision under the approved disclosure policy.
+Before the pilot, agree on terminology with the Citizens Feedback Management Center (CFMC). The proposed workflow gives screening and prioritization, agency action, and independent verification their own decisions. Publication requires a separate decision under the approved disclosure policy.
 
 ## Report triage: screening and prioritizing submissions
 
@@ -50,7 +50,9 @@ Moderators can approve a sanitized public notice that a dispute is under review.
 
 Record delivery as `queued`, `sending`, `sent`, `delivered`, `failed` or `manual_review`. Define valid delivery evidence for each partner adapter. A successful HTTP or email send is only an attempt until the required receipt arrives. Retry transient failures with increasing delays and random variation. Deduplicate external identifiers, correct permanent rejections before retrying, and reconcile delayed callbacks.
 
-Start the acknowledgment clock at confirmed delivery. After acknowledgment, an overdue date can apply to the next progress update. Record the policy version, due dates, pause reasons and working calendar. Set thresholds only after partners agree. Use `no response recorded as of ...` for missing responses and track internal delivery failures separately. Show an official service-level agreement only if the agency provides one.
+For the [DPWH pilot](dpwh-feedback.md), keep the internal follow-up timer separate from agency processing rules. A desk entry, a sent memorandum, an office receipt and an acceptance are different events. A status inquiry can end with an answer. Do not count it as a repair. Keep the official deadline unknown until the office confirms the channel, classification and timing rules.
+
+Start the internal acknowledgment clock at confirmed delivery. After acknowledgment, an overdue date can apply to the next progress update. Record the policy version, due dates, pause reasons and working calendar. Set thresholds only after partners agree. Use `no response recorded as of ...` for missing responses and track internal delivery failures separately. Show an official service-level agreement only if the agency provides one.
 
 ## Handling duplicate reports and reviewing content
 
@@ -62,6 +64,6 @@ Three people report a broken railing using different channels. A reviewer links 
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **PII** (personally identifiable information); **UX** (user experience); **SLA** (service-level agreement); **HTTP** (Hypertext Transfer Protocol); **ID** (identifier).
+**CFMC** (Citizens Feedback Management Center); **PII** (personally identifiable information); **UX** (user experience); **SLA** (service-level agreement); **HTTP** (Hypertext Transfer Protocol); **ID** (identifier).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

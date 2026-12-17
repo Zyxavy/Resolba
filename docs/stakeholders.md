@@ -54,6 +54,6 @@ We will maintain dates, evidence links, outcomes, owners and review deadlines fo
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DEO** (District Engineering Office); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **DPO** (Data Protection Officer); **PIA** (Privacy Impact Assessment); **API** (application programming interface); **UX** (user experience); **UI** (user interface); **RACI** (responsible, accountable, consulted and informed); **ID** (identifier).
+**CFMC** (Citizens Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DEO** (District Engineering Office); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **DPO** (Data Protection Officer); **PIA** (Privacy Impact Assessment); **API** (application programming interface); **UX** (user experience); **UI** (user interface); **RACI** (responsible, accountable, consulted and informed); **ID** (identifier).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

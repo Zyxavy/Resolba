@@ -70,6 +70,6 @@ Keep replay mapping while report is retained and token valid; if retention/revoc
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DPWH** (Department of Public Works and Highways); **PII** (personally identifiable information); **EXIF** (Exchangeable Image File Format); **WGS84** (World Geodetic System 1984); **FK** (foreign key); **ID** (identifier); **GiST** (Generalized Search Tree).
+**CFMC** (Citizens Feedback Management Center); **DPWH** (Department of Public Works and Highways); **PII** (personally identifiable information); **EXIF** (Exchangeable Image File Format); **WGS84** (World Geodetic System 1984); **FK** (foreign key); **ID** (identifier); **GiST** (Generalized Search Tree).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

@@ -10,7 +10,7 @@ This glossary defines terms used in the handbook. Individual documents also expa
 | API | application programming interface | A documented way for software systems to exchange requests and data. |
 | CAPTCHA | Completely Automated Public Turing test to tell Computers and Humans Apart | An anti-abuse challenge; accessible alternatives are required. |
 | CDN | content delivery network | Distributed infrastructure for serving approved web assets. |
-| CFMC | Citizen Feedback Management Center | The DPWH office responsible for handling citizen feedback; its actual workflow must be confirmed. |
+| CFMC | Citizens Feedback Management Center | The DPWH office responsible for handling citizen feedback; its actual workflow must be confirmed. |
 | CI | continuous integration | Automated checks run when code changes. |
 | CLS | Cumulative Layout Shift | A measure of unexpected visual layout movement. |
 | COMPASS | government budget, procurement and project data platform | DBM's disclosure and interoperability platform; we have not confirmed its integration interface. |

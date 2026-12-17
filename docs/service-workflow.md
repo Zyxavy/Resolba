@@ -46,9 +46,15 @@ flowchart TB
 
 </details>
 
+## Rehearse a DPWH referral
+
+Open the [offline walkthrough](assets/leyte-rehearsal.html) in a browser. The screen shows fictional records, a private receipt and a public preview for comparison. It simulates each step in memory. It cannot save a real report, authenticate a user or reach an agency.
+
+The [DPWH service guide review](dpwh-feedback.md) explains why the receiving desk and the assigned office have separate records. The diagrams summarize the proposed exchange. Check each handoff before changing the case.
+
 ## How routing works
 
-The DPWH Citizen Feedback Management Center (CFMC) and reviewer check the issue, site, scope and office responsibilities. If ownership is unclear, keep the case in triage. A missing contract ID is acceptable when the receiving office can act on the available context. A report linked to a case already under investigation follows that case.
+The DPWH Citizens Feedback Management Center (CFMC) and reviewer check the issue, site, scope and office responsibilities. If ownership is unclear, keep the case in triage. A missing contract ID is acceptable when the receiving office can act on the available context. A report linked to a case already under investigation follows that case.
 
 ![Report routing workflow](assets/diagrams/report-routing.png)
 
@@ -79,14 +85,18 @@ sequenceDiagram
         R->>R: Retry or reconcile manually
     else Delivery confirmed
         C-->>R: Return delivery reference
-        C->>O: Assign case
+        C->>O: Send Request for Action when applicable
+        O-->>C: Confirm office receipt if available
         alt Office requests reassignment
             O-->>C: Explain why another office should handle it
             C-->>R: Confirm successor and reason
             R->>R: Return to routing and retain history
         else Office accepts responsibility
-            O-->>R: Acknowledge case through CFMC
-            O-->>R: Provide progress and dated decision
+            O-->>C: Accept responsibility explicitly
+            C-->>R: Relay acknowledgment
+            O-->>C: Return progress or a dated decision
+            C-->>Citizen: Communicate reply through the agreed channel
+            C-->>R: Share the permitted update
             alt Office reports a fix
                 R->>V: Request assessment of available evidence
                 V-->>R: Confirm, dispute or leave unverified

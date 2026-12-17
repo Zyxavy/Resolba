@@ -26,6 +26,8 @@ Review delivery errors, moderation backlog, service health and backups daily. Re
 
 ## Sustainability and cost model
 
+The operator sets a monthly cap and names the person who checks spending. Confirm [hosting and recovery responsibilities](data-governance.md#hosting-review-for-the-leyte-pilot) before procurement.
+
 Do not allocate the shared fellowship pool as if awarded solely to Resolba. Budget components: managed PostgreSQL/PostGIS, API + worker compute, private object storage/egress, backups, domain, monitoring, optional messages, moderation/coordination hours. Estimate using pilot case count * average photos * compressed and original bytes * retention months, plus exports/backup overhead; get vendor quotes only after architecture and jurisdiction approved. Set cost alerts and hard quotas. Avoid paid satellite imagery and AI by default. Operator must own ongoing budget and moderation; software being MIT does not make operations free.
 
 ## Materials we will provide at handover

@@ -4,6 +4,20 @@ Resolba will connect to platforms partners already use. We need to agree with ea
 
 BetterGov's repository documents the verified link contract. Live service availability and agreements remain pending. The other interfaces below are proposals. Use approved test data and credentials.
 
+## Integration order for Leyte
+
+The team can test each exchange locally with [rehearsal records](../specs/leyte/README.md). As of 16 December 2026, the team has checked public records and documentation. No partner has approved a live exchange. Request the smallest artifact in each row before committing to a connector.
+
+| Order and owner | Request | First test | If access stalls |
+|---|---|---|---|
+| 1. Kent and CFMC | One redacted complaint, referral memorandum, recipient list, receipt and reply. Ask which reports staff can accept without contact details. | Compare the [existing workflow](existing-solutions.md) with one simulated referral and one reassignment. | Disable external delivery. Let staff rehearse locally. |
+| 2. Kent and the pilot office | One award, site reference, current office code, accepted categories and effective dates. | Review an approved match, an unknown contract and a case outside the office's remit. | Keep the recipient pending. For research use the [quarterly files](data-sources.md). |
+| 3. Mayne and BetterGov | Test portal origin, project ID, owner of the reporting form and permitted return destination. | Resolve the stage and title, then take the source offline. Check direct filing and one receipt. | Leave the portal link disabled. Test direct entry and fixture lookup. |
+| 4. Mayne and independent reviewers | A redacted Bisto inspection and a statement of consent, access and reuse rights. | Confirm whether the observation concerns the same asset and cycle. Check independence. | Test with invented evidence. Keep real verification pending or unavailable. |
+| 5. Kent and DBM | Review of the public sample, project keys, accepted delivery channel and correction procedure. | Compare the case row with the source record. Request a decision on each field and one withdrawal. | Retain the versioned export and record the blocker. |
+
+Ask for these artifacts in parallel. The order governs which dependency to resolve first. Store live approvals and personal contacts in the operator's restricted records. Put only the decision, date, scope and next review in the project log.
+
 ## BetterGov (verified contract, R02–R04)
 
 Existing portals link to a central form; no portal-side API (application programming interface) submission required. Default destination `https://budget.bettergov.ph/report`. Parameters: `portal` (config ID), `dataset` (`dpwh`, `fmr`, `hfep`, `nia`), `project` (API ID), `from` (return page URL). Example synthetic URL:
@@ -34,9 +48,17 @@ The [House Transparency Portal](https://transparency.congress.gov.ph/projects.ph
 
 Ask the House for a sample Leyte export with stable proposal identifiers, revision dates and links to supporting documents. Check whether the identifiers survive budget revisions. Agree on reuse terms and a refresh schedule before importing batches. If the publisher offers automated access, request a documented feed or an exception for the importer. Stop automated requests on a challenge. Show the date of the last successful import and keep prior records available.
 
-## Department of Public Works and Highways (DPWH) / Citizen Feedback Management Center (CFMC)
+## Department of Public Works and Highways (DPWH) / Citizens Feedback Management Center (CFMC)
 
-Ask whether existing case management tool can accept and emit events. Adapter options in order: existing authenticated official API; approved batch import/export with signed receipt; agreed manual intake by focal person using a reference and documented acknowledgment. Do not create a second mandatory inbox. Use a dashboard only where agency needs it.
+Use the [DPWH guide review](dpwh-feedback.md) to compare a simple inquiry with a complex referral. Rehearse the process locally before trying one authorized manual exchange. Keep portal observations, desk complaints and prior 8888 tickets distinct. An action officer checks a private route table keyed by asset or coverage area, issue category and validity period. It names the recipient office, channel, anonymity policy, evidence of delivery and fallback contact. Require exactly one applicable rule and staff confirmation. Hold conflicting, expired and unknown routes for CFMC review.
+
+The [published complaint procedure](https://www.dpwh.gov.ph/DPWH/sites/default/files/04242023_feedback_and_complaints_mechanism.pdf#page=1) requests contact details. A Resolba receipt covers what Resolba saved. If the receiving office requires identity, show the reason privately and offer its official channel. Do not silently collect contact details or mark the case delivered. If a person already filed elsewhere, let authorized staff reconcile the prior reference before sending again.
+
+For each referral, store the desk reference, the Request for Action reference if issued and the destination receipt as distinct private records. Link each to its issuing office, case, source time, recording time and the evidence staff reviewed. A sent memorandum cannot confirm delivery. Record the office's reply separately from the time the action officer relayed it. Track publication approval independently.
+
+Each staffed day, the liaison reviews the outgoing list against the recipient's register by event ID and external reference. Record the actual channel, recipient, proof, event time, time entered, operator and unresolved differences. For a timeout, ask the desk whether it has the item before retrying. A reviewer may log a receipt. Only a person authorized to represent the office or an authenticated partner event can record an official response.
+
+Once the desk confirms the workflow, ask whether its existing case tool can exchange authenticated events. If it cannot, test an approved batch transfer with a signed receipt or keep the agreed manual process. Reuse the agency inbox where possible.
 
 The proposed outbound message includes `event_id`, `case_ref`, `source_reference`, `contract_ref` when matched, issue category, approved description, observation date, approved evidence references, recipient office, routing reason and version. Include personal or contact data only when lawful, necessary and explicitly authorized.
 
@@ -48,7 +70,12 @@ Confirm what Bisto currently captures, rights and consent, identifiers and safet
 
 ## Department of Budget and Management (DBM) COMPASS and public data
 
-EO 126 (R09) supports interoperability and protected disclosure; no technical endpoint is implied. Ask DBM (Department of Budget and Management) for versioned contract, keys, ID namespace, disclosure scope and approval. P0 deliverable: versioned JSON/CSV cases + project mapping sample and documented schema, reviewed by mentor; mark sandbox vs live acceptance separately. Offer read-only pull by default; build push only against specified contract. Keep timestamps, source provenance, verification/disposition and redaction state distinct. No original photos, receipt IDs, contact or precise reporter GPS (Global Positioning System). Do not conflate case disposition with infrastructure project progress.
+Separate two directions of exchange.
+
+- **Read budget context.** The [COMPASS documentation](https://compass.gov.ph/api-docs) lists keyed access to financial datasets. Its National Expenditure Program records support filters such as fiscal year and department code. If DBM grants access, let a server job retrieve only the approved scope. Save the year, code, unit, release and retrieval date with the source. Stop on a permission error and respect rate limits. Never submit citizen text as a search term. An agency total cannot identify a road segment.
+- **Offer reviewed cases.** [DBM describes citizen reporting as a 2027 target](https://www.dbm.gov.ph/index.php/management-2/4316-sec-kim-filipinos-to-track-where-gov-t-money-goes-through-dbm-compass). We found no confirmed case submission contract in those financial records. Take the [synthetic case and project mapping](../specs/leyte/README.md) to DBM. Ask for the current implementing guidelines, accepted identifiers, update frequency and how to replace a withdrawn record. Log the response or blocker. No live key or write test was used in this review.
+
+EO 126 establishes the disclosure policy described in [R09](research.md). The team will submit the versioned JSON and CSV examples, project mapping and schema for mentor review. Record sandbox review and live acceptance separately. Offer read-only access first. Send updates only through a channel DBM approves. Exclude original photos, receipt IDs, contact details and precise reporter coordinates. Keep the agency's response separate from physical project progress.
 
 ### Open Contracting for Infrastructure Data Standard (OC4IDS) mapping proposal (R06)
 
@@ -73,6 +100,6 @@ For each adapter: fixture and versioned schema, auth and rotation, idempotent du
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **OC4IDS** (Open Contracting for Infrastructure Data Standard); **MCP** (Model Context Protocol); **PII** (personally identifiable information); **API** (application programming interface); **GPS** (Global Positioning System); **CSV** (comma-separated values); **JSON** (JavaScript Object Notation); **NEP** (National Expenditure Program); **EO** (Executive Order); **SSRF** (server-side request forgery); **HTTPS** (Hypertext Transfer Protocol Secure); **URL** (Uniform Resource Locator); **ID** (identifier); **mTLS** (mutual Transport Layer Security).
+**CFMC** (Citizens Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **OC4IDS** (Open Contracting for Infrastructure Data Standard); **MCP** (Model Context Protocol); **PII** (personally identifiable information); **API** (application programming interface); **GPS** (Global Positioning System); **CSV** (comma-separated values); **JSON** (JavaScript Object Notation); **NEP** (National Expenditure Program); **EO** (Executive Order); **SSRF** (server-side request forgery); **HTTPS** (Hypertext Transfer Protocol Secure); **URL** (Uniform Resource Locator); **ID** (identifier); **mTLS** (mutual Transport Layer Security).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

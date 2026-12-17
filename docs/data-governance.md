@@ -23,6 +23,16 @@ Use purpose-specific access; assign data owner, processor, lawful basis, notice,
 
 Map flow from browser, portal and Bisto to storage, reviewers, agency and public. Identify retaliation, doxxing, incidental PII, linkability, location inference, children, sensitive facilities, abuse and third-party exports. Assess necessity/proportionality per field, mitigation, residual risk, owner and approval. Obtain partner sharing agreement and vendor processing terms, hosting location and access conditions. Name a contact for access, correction, objection, deletion/blocking and complaints; verify requester without overcollection. Record decision and response; DPO resolves applicable timelines and exemptions. No live data until signed approval.
 
+## Hosting review for the Leyte pilot
+
+Before a live deployment, the operator and its Data Protection Officer should record which organization controls the original report, which office holds the referral and which organization approves publication. Ask the originating agency to classify the records it handles. A public budget listing and a private complaint about it need separate decisions.
+
+[Executive Order 119, sections 1, 2, 5, 7, 8 and 15](https://lawphil.net/executive/execord/eo2026/eo_119_2026.html) sets different residency rules for government data by classification. It addresses government use of private providers and a phased transition. An agency that classifies data as Confidential generally needs domestic storage. The order describes an exception with prior committee approval and safeguards. It permits secure cloud storage for some other classes under specified conditions. Ask the agency to confirm applicability, current guidance and cross-border obligations. Do not assume every community draft is government data or that every cloud location qualifies.
+
+Use [National Privacy Commission Circular 2023-06](https://privacy.gov.ph/wp-content/uploads/2024/03/NPC-Circular-Repeal-16-01-Signed.pdf), especially sections 4, 5 and 21, to review the privacy impact assessment and continuity plan. The [Commission's FAQ](https://privacy.gov.ph/wp-content/uploads/2024/12/v12-19-2024_FAQ-NPC-Circular-2023-06_NNJ_JDN.pdf) explains the scope for public and private organizations.
+
+For G1, record the operator, processor, purpose, lawful basis, classification where applicable, permitted locations, subprocessors, retention and deletion evidence for each copy. Include the browser, logs, quarantine, backups, monitoring and support access. For G3, test restore, withdrawal and response to a disclosure. Repeat the review before sharing a phone number, using imagery or changing the host. Obtain separate approval for procurement and processing.
+
 ## Our proposed data retention schedule for discussion
 
 These are proposed retention defaults. Records law, agency policy and legal holds take precedence under documented authority.

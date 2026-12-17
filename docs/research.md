@@ -4,6 +4,16 @@ The source register supports specific design proposals. It identifies what the s
 
 The evidence review is dated 11 December 2026, with editorial revisions on 12 December. Its scope is limited to the design questions below. A systematic literature review and legal opinion are outside its scope. The private interview guide and its PDF copy are one contextual source. The [context brief](project-context.md) summarizes it for internal and partner discussion. Agency approval must come through the relevant decision process.
 
+## Findings on 16 December 2026
+
+| Question | What changed | Evidence and remaining limit |
+|---|---|---|
+| Does the agency already manage referrals? | A published DPWH guide describes an action officer, an existing database and a Request for Action. Test reuse before building an inbox. | [DPWH guide review](dpwh-feedback.md). The portal announcement describes anonymous observations. Confirm whether the receiving desk accepts referrals without contact details. |
+| What can we check when search fails? | The third-quarter mPhilGEPS file exposes bid and lot data. Eleven bids in a narrow Tacloban sample have missing award details. | [Data sources, checksum and selection method](data-sources.md). One quarter cannot rule out an award. |
+| Can we send a case to COMPASS? | The public documentation covers financial records. Use the case and project sample to request a mapping review. | [Exchange plan](integrations.md#integration-order-for-leyte). The team has no approved submission channel. |
+| Where can the team run the service? | Classify government records with the originating agency and inventory all copies. | [Hosting review](data-governance.md#hosting-review-for-the-leyte-pilot). The operator and the live quote remain open. |
+| Which optional work is feasible? | Trial opt-in messages, local image comparisons and scene review separately. | [Post-pilot research](stretch-goals.md). No accuracy, delivery or savings claim follows from a vendor specification. |
+
 ## Decision matrix
 
 | ID | Question | Finding / decision | Strength and limitation |
@@ -25,7 +35,7 @@ The evidence review is dated 11 December 2026, with editorial revisions on 12 De
 ## Corrections to the accepted proposal
 
 1. **Budget records are not awarded works.** The BetterGov 2027 portal compares proposed budget versions and uses dataset/project IDs such as `house-reading:848`. Its documentation notes missing municipal identifiers. A budget row may never become a contract. Show budget stage, source and match confidence; do not imply construction has commenced. The central form resolves the reference server-side. Never infer a contract from similar names alone.
-2. **CFMC (Citizen Feedback Management Center) integration is central.** The accepted challenge calls for building on the existing feedback center. A delivery adapter and reconciled case identifiers must precede any claim of official routing. Dashboard is optional if an internal agency tool already exists. We have not independently confirmed the live CFMC workflow or interface. We will ask for redacted examples.
+2. **CFMC (Citizens Feedback Management Center) integration is central.** The accepted challenge calls for building on the existing feedback center. A delivery adapter and reconciled case identifiers must precede any claim of official routing. Dashboard is optional if an internal agency tool already exists. We have not independently confirmed the live CFMC workflow or interface. We will ask for redacted examples.
 3. **Record agency closure and independent verification separately.** An agency's administrative response and the community's verification are distinct. Administrative completion never counts as independently verified closure. A decision to reject, refer or mark duplicate is not a fix. A non-response flag cannot establish misconduct.
 4. **Evidence does not prove fraud.** A GPS (Global Positioning System) observation indicates a capture/device position, not necessarily asset extent or truth of the report. Similar photos may have legitimate explanations. Publish reviewed factual discrepancies with context, no automatic allegations.
 5. **Report history needs privacy controls.** We never put original descriptions or personal details in immutable public logs. Record redaction and corrections as safe audit events; retain or dispose of source records according to approved rules and holds.
@@ -35,7 +45,7 @@ The evidence review is dated 11 December 2026, with editorial revisions on 12 De
 
 - The actual legal operator, controller/processor roles, funding allocation, domain, hosting and ongoing staffing.
 - A government pilot agreement, official routing permissions, CFMC current workflow and official service targets.
-- The current production status of BetterGov's central service; the repository docs describe it as not built, but operational work may exist elsewhere. The API (application programming interface) documentation website was inaccessible through web retrieval; its repository documentation was accessible. We have not exercised a live endpoint.
+- The current production status of BetterGov's central service; the repository docs describe it as not built, but operational work may exist elsewhere. The [15 December lookup](#bettergov-budget-match) confirmed a public project record. We have no evidence of a live reporting exchange.
 - Bisto's data model, consent and location-verification workflow; no direct Bisto API access or agreement.
 - The official COMPASS (government budget, procurement and project data platform) implementing interface, credentials, accepted schema or approval process.
 - Validated DPWH (Department of Public Works and Highways) mapping across identifier systems, authoritative geometry/licensing, photo access, the precision of detection thresholds or field performance.
@@ -145,6 +155,6 @@ The follow-up architecture discussion motivates ADR (architecture decision recor
 
 ## Abbreviations used in this document
 
-**CFMC** (Citizen Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **OC4IDS** (Open Contracting for Infrastructure Data Standard); **DPO** (Data Protection Officer); **API** (application programming interface); **ADR** (architecture decision record); **GPS** (Global Positioning System); **WCAG** (Web Content Accessibility Guidelines); **EO** (Executive Order); **RA** (Republic Act); **CRS** (coordinate reference system); **ID** (identifier); **OWASP** (Open Worldwide Application Security Project); **W3C** (World Wide Web Consortium); **CoST** (Infrastructure Transparency Initiative).
+**CFMC** (Citizens Feedback Management Center); **DPWH** (Department of Public Works and Highways); **DBM** (Department of Budget and Management); **COMPASS** (government budget, procurement and project data platform); **OC4IDS** (Open Contracting for Infrastructure Data Standard); **DPO** (Data Protection Officer); **API** (application programming interface); **ADR** (architecture decision record); **GPS** (Global Positioning System); **WCAG** (Web Content Accessibility Guidelines); **EO** (Executive Order); **RA** (Republic Act); **CRS** (coordinate reference system); **ID** (identifier); **OWASP** (Open Worldwide Application Security Project); **W3C** (World Wide Web Consortium); **CoST** (Infrastructure Transparency Initiative).
 
 For explanations of these and other technical terms, see our [glossary](glossary.md).

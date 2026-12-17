@@ -42,6 +42,22 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
 | C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
 
+## Leyte release checks
+
+Use the [three-report rehearsal](../specs/leyte/README.md) and invented copies of the [source edge cases](data-sources.md). The required set covers C01 through C15 and C20 through C44. C16 through C19 follow their optional features unless mentors promote them. Record the expected result, actual result, build, evidence link and owner for each failed check. Separate local results, partner tests and real deliveries.
+
+| Test | Trace | Pass condition |
+|---|---|---|
+| C36. Quarterly procurement file contains two identical headers and a literal `NULL` award. | F01, F11 | Preserve both columns, leading zeros and the lot. No award appears. A warning page cannot replace the previous data. |
+| C37. Anonymous referral needs contact details or an existing ticket turns up. | F02, F07, F14 | Hold the referral or reconcile it privately. Show the next option. Create no additional official ticket and disclose no identity. |
+| C38. Desk replies after a timeout and repeats an event. | F07, F08 | Reconcile with the desk once. Preserve delivery and acknowledgment as separate facts. An unknown sender cannot update the case. |
+| C39. Three reports concern two defects on one asset. | F06, F09, F10 | Keep three private receipts. Publish only the reviewed railing case. Reopen a disputed fix without exposing the other defect. |
+| C40. Restore an old snapshot after a withdrawal. | F11, F13, N05 | Check the current public page, JSON, CSV and media before reopening reads. Old workers cannot recreate the withdrawn version. |
+| C41. Intake pauses with an uncertain queued report. | F03, F15, F23 | Refuse new work with an explanation. Let a valid retry recover an existing receipt. Keep unsent text available for a safe user decision. |
+| C42. An officer sends a Request for Action without proof of delivery to the destination office. | F07, F08 | Keep the desk entry and memorandum separately. Require proof for the destination and explicit acceptance before acknowledgment. |
+| C43. A document inquiry gets an answer or a defect gets a progress note. | F08, F09 | Separate reply and relay times. Neither message constitutes a repair. Withhold unapproved public text. |
+| C44. An 8888 reference or a transaction class arrives without an approved clock policy. | F07, F10 | Reconcile the prior ticket. Do not start a new timer or compute an official overdue flag using the Resolba receipt. |
+
 ## Test layers and continuous integration (CI)
 
 Unit: pure workflow, labels, policy, permissions, distance helpers. Integration: PostgreSQL/PostGIS real migrations, transactional event/outbox, object storage quarantine, duplicate requests and adapter contract stubs. End-to-end: citizen, reviewer, DEO (District Engineering Office), independent reviewer and public flows in browser. Security: dependency/secret scan, auth matrix, upload, injection, SSRF, privacy regression. Accessibility: automated axe or equivalent plus manual keyboard, screen reader and mobile tests. Contract: validate draft OpenAPI against implementation, fixture JSON, partner mapping and pinned OC4IDS (Open Contracting for Infrastructure Data Standard) package. Load: synthetic representative records and concurrent pilot users; capture p50/p95, error and queue lag. Recovery: restore to isolated environment, verify redaction ledger before opening access.
