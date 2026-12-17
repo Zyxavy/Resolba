@@ -1,6 +1,6 @@
 # Glossary and reading guide
 
-This glossary defines terms used in the handbook. Individual documents also expand abbreviations. Examples, diagrams and the API specification use the original technical identifiers.
+This glossary defines terms used in the handbook. Examples, diagrams and the API specification use the original technical identifiers.
 
 ## Abbreviations and names
 

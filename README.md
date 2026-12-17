@@ -2,7 +2,7 @@
 
 Resolba is an open-source project for reporting problems with Philippine public works. The proposed service will accept reports through partner portals and a direct form, link them to official project records where possible, group related reports into cases, and route cases to the responsible office. A public timeline will show the agency's response and any independent verification based on reviewed photos or site observations.
 
-Resolba is in the design phase. The [design and delivery handbook](START-HERE.md) covers the proposed case workflow, offline reporting, data safeguards and Leyte pilot. The pilot and live partner connections require approval.
+Resolba is in the design phase. Start with the [human guides](docs/for-humans/README.md), [technical reference](docs/technical/README.md) or [agent instructions](docs/for-agents/README.md). The [design and delivery handbook](START-HERE.md) covers the proposed case workflow, offline reporting, data safeguards and Leyte pilot. The pilot and live partner connections require approval.
 
 ## The challenge
 
@@ -37,11 +37,11 @@ People can file reports through several services. Following what happens after s
 - In a randomized study of over 600 Indonesian road projects, guaranteed government audits reduced missing expenditures, while grassroots monitoring alone had little average effect. [J-PAL](https://www.povertyactionlab.org/evaluation/combating-corruption-community-development-indonesia), [Olken 2007](https://econpapers.repec.org/RePEc:ucp:jpolec:v:115:y:2007:p:200-249)
 - In Peru, telling district governments that a civil society group, backed by the national comptroller, was monitoring their projects lowered project costs without causing delays. [EGAP](https://egap.org/resource/the-oversight-of-corruption-and-inefficiency-in-local-public-works-in-peru/)
 
-For the December review, see the [meeting brief](docs/meeting.md), [MVP build plan](docs/mvp.md) and [DPWH service guide review](docs/dpwh-feedback.md).
+For the December review, see the [meeting brief](docs/for-humans/planning/meeting.md), [MVP build plan](docs/for-humans/planning/mvp.md) and [DPWH service guide review](docs/for-humans/research/dpwh-feedback.md).
 
 ## What the fellowship proposal covers
 
-The handbook proposes reviewed matching for budget and contract references, case consolidation, and offline drafts. It also gives agency closure and independent verification separate statuses. [Case workflow](docs/case-workflow.md), [offline reporting](docs/offline-reporting.md)
+The handbook proposes reviewed matching for budget and contract references, case consolidation, and offline drafts. It also gives agency closure and independent verification separate statuses. [Case workflow](docs/for-humans/workflows/case-workflow.md), [offline reporting](docs/for-humans/workflows/offline-reporting.md)
 
 ### Shared reporting service
 
@@ -115,7 +115,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 
 ## Roadmap
 
-This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/roadmap.md#capacity-check) proposes a rehearsal first. A controlled pilot depends on staffing and approval. [Roadmap and backlog](docs/roadmap.md)
+This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) proposes a rehearsal first. A controlled pilot depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
 
 | Month | Milestone |
 |---|---|

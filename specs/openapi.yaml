@@ -5,7 +5,7 @@ info:
   description: >-
     Proposed API for filing reports and tracking cases. Deployment and partner approval are pending.
     Public responses contain approved fields. Private endpoints check access to each resource.
-    See docs/case-workflow.md and docs/data-governance.md. Uploads, membership administration,
+    See [case rules](../docs/technical/case-rules.md) and [data governance](../docs/technical/data-governance.md). Uploads, membership administration,
     publication, case merges and splits, and partner callbacks need separate contracts before implementation.
 servers:
   - url: https://example.invalid/api/v1

@@ -1,0 +1,22 @@
+# Technical reference
+
+The design describes proposed behavior. Use the [requirements](requirements.md) to identify the release criteria and [tests](testing.md) to check them. The [decision log](../adr/README.md) records alternatives and unresolved choices.
+
+## Trace a submission
+
+| Question | Reference |
+|---|---|
+| Which component owns a write? | [Architecture](architecture.md) and [data model](domain-model.md) and [import checks](source-checks.md) |
+| What happens if a phone loses the reply? | [Offline protocol](offline-protocol.md) and [screen behavior](ux.md) |
+| Who can link, route, close or reopen a case? | [Case rules](case-rules.md) |
+| Which fields cross a partner boundary? | [Integrations](integrations.md) and [example exchanges](../../specs/leyte/README.md) |
+| What can we infer from a photo or coordinate? | [Evidence and location checks](verification.md) |
+| Who can read or publish a record? | [Security controls](security.md) and [data governance](data-governance.md) |
+
+## Build and release
+
+Start with the [backlog](backlog.md). Compare the [draft API](../../specs/openapi.yaml) with the [unresolved interfaces](implementation.md) before implementing a task. The [MVP plan](../for-humans/planning/mvp.md) estimates a rehearsal with fictional data.
+
+Before collecting real reports, review the [release gates](requirements.md#release-gates), [operations plan](operations.md) and [pilot evaluation](pilot-evaluation.md). Keep [optional experiments](experiments.md) separate from release evidence.
+
+The [glossary](../glossary.md) explains identifiers. The [source register](../for-humans/research/sources.md) records the evidence behind the design.
