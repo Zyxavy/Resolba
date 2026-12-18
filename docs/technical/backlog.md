@@ -15,8 +15,8 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 | B07 | P0 | Intake UI and receipt recovery | @STR4T-coder | M | B04,B06 | C01 through C04 browser tasks |
 | B08 | P0 | Private evidence pipeline and approval | @STR4T-coder + @Zyxavy | L | B03,B02 design | F04/C05,C13 |
 | B09 | P0 | Staff auth and assignment scopes | @STR4T-coder + @Zyxavy | M | B03 | F14/C09,C23 |
-| B10 | P0 | Triage, case merge and state machine | @Zyxavy | L | B06,B09 | F05 through F06,F08 through F09/C06 through C11 |
-| B11 | P0 | Staff inbox and response UI | @STR4T-coder | L | B09,B10 | scoped case updates with conflict recovery |
+| B10 | P0 | Rule-based triage, explained match and route suggestions, reviewed merges and state transitions | @Zyxavy | L | B06,B09 | F05 through F06,F08 through F09/C06 through C11 |
+| B11 | P0 | Staff queue with exception flags, match comparison, approvals and responses | @STR4T-coder | L | B09,B10 | C06 to C09, scoped updates and conflict recovery |
 | B12 | P0 | Outbox and approved delivery adapter | @Zyxavy | M | B10,B01 | F07/C08, real delivery gated |
 | B13 | P0 | Approved public view, moderation and redaction UI | @STR4T-coder + @Zyxavy | L | B08,B10 | F10,F13/C12 through C13 |
 | B14 | P0 | Basic geospatial checks and reviewed flags | @Zyxavy | M | B05 | F12/C15, unknown handled |

@@ -12,6 +12,16 @@ A reviewer links both reports to one case. The office can then respond once, and
 
 If the office says it repaired the railing, we record that decision against the railing case. A publisher can share a reviewed summary while an independent check is pending. Neither the broken step nor the whole bridge becomes verified because of that update.
 
+## How we’ll reduce the review workload
+
+We want reviewers to spend their time deciding whether two reports describe the same problem. Resolba can do the initial checks as soon as a report arrives. It can flag missing details, compare the description and location with existing cases and suggest the office responsible for the site. We can start with simple rules and text comparisons.
+
+For example, a reviewer might see “Same bridge, same entrance, both reports mention a loose railing.” They can confirm the match quickly. If one report mentions a broken step, the reviewer can see why it deserves a separate case.
+
+In our first release, an authorized person still approves every case link and official referral. We’ll give conflicting matches, uncertain routes and sensitive reports a closer review. If the queue grows, we’ll track how long residents wait as well as how much time staff spend per report.
+
+Our longer-term goal is to let routine submissions proceed automatically and focus human review on exceptions. Before changing any approval step, we’ll need evidence that we can do so reliably and permission from the responsible partners. The [review rules](../../technical/case-rules.md#automated-triage) explain how we’ll evaluate that decision.
+
 ## What we need from a partner office
 
 We propose starting with one district office and one approved project list. Together, we’ll choose an existing public asset and a non-emergency defect the office agrees to handle. If a resident asks about a proposed project, staff will review the documents before drawing any conclusions about work on the ground.

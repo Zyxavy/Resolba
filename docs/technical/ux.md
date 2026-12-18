@@ -4,6 +4,12 @@ People should be able to file a report on a low-end phone without installing an 
 
 Design for phones in English and Filipino first. Check local language needs with Bisto and local participants. The accessibility target is WCAG 2.2 Level AA (R13), with conformance still to be tested. Basic reporting works without an account, map, photo or GPS.
 
+## Suggesting a public case
+
+When a site is available, offer similar cases from the approved public view only. Show the reviewed summary and public status. Never expose private matches, identities, precise private coordinates or unpublished counts. Skip suggestions when offline or unavailable. Keep the original form usable without a map.
+
+“I observed this too” starts a new observation with the public case as a proposed match. “Add supporting evidence” lets the resident provide details with an optional attachment for private review. “Report a different issue” clears the suggestion and keeps the draft. Recheck publication at submission. If a case has been withdrawn, drop the suggestion and keep the report. A public case ID never grants private access.
+
 ## Screen inventory
 
 | Screen | Key content and behavior |

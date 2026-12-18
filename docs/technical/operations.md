@@ -60,3 +60,9 @@ Keep staff routes, private responses, case data, media and authorization headers
 Limit database job leases, renew them with heartbeats and hold failed jobs for review after retries. Alert on queue delays and abandoned uploads. Confirm frontend hosting costs, storage transfer charges and evidence retention with the operator.
 
 See the [glossary](../glossary.md) for terms and abbreviations.
+
+## Measuring the review workload
+
+Compare manual and assisted review on equivalent sets of fictional reports with known outcomes. Use the same mix of routine, ambiguous and sensitive examples. Record active staff minutes per new report including corrections, time to first review, oldest waiting report and the share requiring closer review. Exclude retries. Report sample sizes and counts of incorrect links, missed matches and wrong routes alongside time saved.
+
+Agree on queue limits and backup staffing before intake. If demand exceeds capacity, notify the operator, add coverage or pause new intake with an alternative channel. Keep existing receipt access available. Never bypass approval to clear a backlog.

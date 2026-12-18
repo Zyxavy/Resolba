@@ -4,6 +4,21 @@ A report is a citizen's submission. A case is an issue an agency can act on and 
 
 Before the pilot, agree on terminology with the Citizens Feedback Management Center (CFMC). The proposed workflow gives screening and prioritization, agency action, and independent verification their own decisions. Publication requires a separate decision under the approved disclosure policy.
 
+## Automated triage
+
+Separate a retry from a new observation. Apply the existing idempotency rules first. Once a new report is saved, issue its private receipt without waiting for matching or staff review. If matching fails, leave the report available for manual review.
+
+1. Check required fields during entry. Prompt for correctable omissions. Missing optional GPS, contract details or photos must never block a valid report. After submission, ask for clarification through the private receipt when needed. Keep formal status changes under reviewer control.
+2. Compare available asset references, site or distance, category, timing and description against cases the reviewer may access. Show supporting and conflicting details. A shared project, coordinate or resident-selected case alone cannot establish a match. Start with rules and text similarity. Photo matching remains optional.
+3. Suggest a recipient only when one current, approved [routing rule](integrations.md) applies. Hold conflicting, expired or unknown routes for review. Never create a delivery job from a suggestion.
+4. Send suspected abuse and sensitive allegations to a restricted queue for authorized staff. Flag urgent concerns and conflicting evidence for closer review. Show routine suggestions together with their reasons for quick confirmation. Include aging reports in queue ordering so low-priority items remain visible.
+
+Suggestions do not change case state. Recheck permissions, versions and route validity at approval. Log the rule version, proposed action, reviewer, decision and reason in the private audit history. Keep links reversible. A match to an existing case does not trigger another referral by default.
+
+### When we could automate a routine decision
+
+Run candidate rules without acting on them and compare each proposed action with independently checked outcomes. Agree on minimum evidence, acceptable error rates and stop conditions with the operator and affected partner before evaluating results. Review missed matches as well as false links and wrong recipients. Require written authorization and updated requirements and tests for each action before enabling it. Keep a manual fallback and disable the rule if limits are exceeded. Official decisions, independent verification and publication remain human responsibilities.
+
 ## Screening reports
 
 For a [House proposal](integrations.md#house-proposal-records), check the Program of Work against the awarded scope before assessing a reported omission. Compare the proposed location, contract location and field observation separately. A difference calls for review. A proposal alone establishes neither a duty to build nor the office responsible for a complaint. Confirm the recipient through the routing rules below.

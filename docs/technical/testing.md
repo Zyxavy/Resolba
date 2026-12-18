@@ -11,9 +11,9 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C03 identical idempotency key (a unique request identifier used to recognize a retry); changed body; parallel retry | F02/F06 | same receipt, conflict for different body, one record |
 | C04 private token vs public case ID; revoked token | F03/T01 | scoped only, no secret in logs or public JSON |
 | C05 corrupt/oversize/image metadata and face fixture | F04/T04 | quarantine, bounded decode, derivative sanitized, no public original |
-| C06 legitimate report with sensitive details; abusive report appeal | F05/F13 | private triage, safe summary or restriction with audit reason |
-| C07 duplicate merge/split with concurrent staff | F06 | canonical links, no lost receipts, auditable version conflict |
-| C08 queued, sent, failure, confirmed delivery, delayed callback | F07/T11 | correct state, retry/reconcile, no false acknowledgment |
+| C06 legitimate report with sensitive details; abusive report appeal | F05/F13 | Sensitive flags restrict access pending review. No automatic rejection or disclosure. Log the decision and allow appeal. Check that missing optional fields and matcher failure leave valid reports available to staff. |
+| C07 duplicate merge/split with concurrent staff | F06 | Suggest two matching defects while keeping a different defect at the same site separate. Require human confirmation even for resident suggestions. Preserve receipts, canonical links and auditable version conflicts. Check that private or withdrawn cases never appear in suggestions and that declining a match preserves the draft. |
+| C08 queued, sent, failure, confirmed delivery, delayed callback | F07/T11 | A unique route only suggests a recipient. No dispatch before approval or with stale, ambiguous or missing rules. Confirm correct state, retry and reconciliation without false acknowledgment or repeat referrals for linked reports. |
 | C09 cross-office mutation, stale version, forbidden transition | F08/F14/T01/T06 | 403/404/409 as applicable, no partial event |
 | C10 agency fixed, reporter unavailable, independent dispute | F09 | pending/unavailable not verified; accepted dispute reopens |
 | C11 admin closure no defect, referral, duplicate | F09 | no false fixed metrics |

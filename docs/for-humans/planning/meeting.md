@@ -2,6 +2,8 @@
 
 **Can we help one partner office handle a case from start to finish?** We want residents to know when we’ve saved their report, which office accepted it, what the office did and whether someone independent checked the result.
 
+We’ll ask who can approve matches and referrals, how many reports staff handle each week and which checks take the most time. We need those answers to decide where automation would help and who can cover the queue when it grows.
+
 ## Agenda
 
 | Minutes | Decision | Recommended starting point |
