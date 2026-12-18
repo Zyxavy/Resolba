@@ -12,7 +12,7 @@ This draft assumes a deployment that still needs to be built and tested. The ope
 
 Configure the database URL, storage credentials, signing keys, approved origins and partner endpoints, policy version, notification provider and monitoring destination. Scope and rotate keys in a secret manager. Keep environment files and logs out of Git.
 
-1. Review the commit and migration. Take an encrypted backup and rehearse the migration in staging. Add the new schema before moving data. Remove obsolete fields only after clients switch.
+1. Review the commit and migration. Take an encrypted backup and test the migration in staging. Add the new schema before moving data. Remove obsolete fields only after clients switch.
 2. Test receipt recovery, the public view and access boundaries. Deploy compatible API, worker, frontend and service worker versions. Monitor errors and queue delays.
 3. Roll back the application first. Restore the database only with approval. Reapply the deletion and redaction ledger before reopening access. Verify withdrawals and cache removal after either recovery path.
 
@@ -32,7 +32,7 @@ Review delivery errors, moderation backlog, service health and backups daily. Re
 
 ## Sustainability and cost model
 
-The operator sets a monthly cap and names the person who checks spending. Confirm [hosting and recovery responsibilities](data-governance.md#hosting-review-for-the-leyte-pilot) before procurement.
+The operator sets a monthly cap and names the person who checks spending. Confirm [hosting and recovery responsibilities](data-governance.md#hosting-review) before procurement.
 
 Confirm Resolba's share of fellowship funds before budgeting. Price PostgreSQL and PostGIS, API and worker compute, private storage, outbound transfers, backups, the domain, monitoring, messages and staff time. Estimate storage using case volume, photos per case, bytes per retained copy and retention months. Include exports and backups.
 

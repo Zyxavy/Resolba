@@ -2,7 +2,7 @@
 
 People should be able to file a report on a low-end phone without installing an app or knowing procurement terms. The form should explain the next step and show whether a draft is on the device or a report has reached Resolba.
 
-Design for phones in English and Filipino first. Check local language needs with Bisto and Leyte participants. The accessibility target is WCAG 2.2 Level AA (R13), with conformance still to be tested. Basic reporting works without an account, map, photo or GPS.
+Design for phones in English and Filipino first. Check local language needs with Bisto and local participants. The accessibility target is WCAG 2.2 Level AA (R13), with conformance still to be tested. Basic reporting works without an account, map, photo or GPS.
 
 ## Screen inventory
 

@@ -1,6 +1,6 @@
 # How Resolba connects reports to agency action
 
-This is the proposed Leyte pilot workflow. We tested a BetterGov project lookup. Partner reporting links, agency exchanges and public exports still need approval.
+We propose following a resident’s report from the first submission to the office’s reply and an independent check. So far, we’ve tested a BetterGov project lookup. Partner reporting links, agency exchanges and public exports still need approval.
 
 ## Where each service fits
 
@@ -46,15 +46,15 @@ flowchart TB
 
 </details>
 
-## Rehearse a DPWH referral
+## How a DPWH referral works
 
-Open the [offline walkthrough](../../assets/leyte-rehearsal.html) in a browser. The screen shows fictional records, a private receipt and a public preview for comparison. It simulates each step in memory. It cannot save a real report, authenticate a user or reach an agency.
+We track the referral separately from the office’s reply. This lets us tell a resident whether we sent the report, whether it arrived and whether the office accepted responsibility.
 
-The [DPWH service guide review](../research/dpwh-feedback.md) explains why the receiving desk and the assigned office have separate records. The diagrams summarize the proposed exchange. Check each handoff before changing the case.
+The [DPWH service guide review](../research/dpwh-feedback.md) explains why the receiving desk and the assigned office have separate records. The diagrams summarize the proposed exchange. We’ll check each handoff before changing the case.
 
 ## How routing works
 
-The DPWH Citizens Feedback Management Center (CFMC) and reviewer check the issue, site, scope and office responsibilities. If ownership is unclear, keep the case in triage. A missing contract ID is acceptable when the receiving office can act on the available context. A report linked to a case already under investigation follows that case.
+The DPWH Citizens Feedback Management Center (CFMC) and reviewer check the issue, site, scope and office responsibilities. If we can’t identify the responsible office, we keep the case under review. A missing contract ID is acceptable when the receiving office can act on the available context. A report linked to a case already under investigation follows that case.
 
 ![Report routing workflow](../../assets/diagrams/report-routing.png)
 
@@ -62,7 +62,7 @@ The DPWH Citizens Feedback Management Center (CFMC) and reviewer check the issue
 
 ## How partners exchange updates
 
-The sequence below follows a new case. CFMC can use an agreed system connection, a batch exchange or a designated staff member.
+For a new case, we need to agree with CFMC on how to exchange updates. CFMC can use an agreed system connection, a batch exchange or a designated staff member.
 
 ![Partner exchange for a verified repair](../../assets/diagrams/partner-sequence.png)
 
@@ -116,7 +116,7 @@ sequenceDiagram
 
 ## A routing example from Tacloban
 
-The [Marasbaras proposal](../research/sources.md#dpwh-proposal-and-procurement-search) lists 115.91 metres while the DPWH attachments describe 751 metres. A reviewer could ask CFMC to identify the office that can explain which scope applies. Keep the district office, regional implementer and budget office labels separate. A clarification can resolve the document question without establishing that construction took place.
+The [Marasbaras proposal](../research/sources.md#dpwh-proposal-and-procurement-search) lists 115.91 metres while the DPWH attachments describe 751 metres. A reviewer could ask CFMC to identify the office that can explain which scope applies. We’ll keep the district office, regional implementer and budget office labels separate. A clarification can resolve the document question without establishing that construction took place.
 
 ![Tacloban proposal comparison](../../assets/diagrams/tacloban-proposal.png)
 

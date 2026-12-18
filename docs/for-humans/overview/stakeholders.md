@@ -1,29 +1,29 @@
-# Stakeholder discovery and governance
+# Who we need to work with
 
-We will document how partner organizations work before asking them to adopt a new process. Each organization must agree to its proposed responsibilities.
+We’ll ask each organization to show us how it handles a report today. That will help us decide where Resolba can save staff time and which responsibilities need formal approval.
 
-The assignments below are proposed. Kent leads partner coordination. Russel leads privacy, security and user-experience discovery. Confirm partner delegates at orientation.
+These are the roles we’re proposing. Each partner still needs to agree to its part.
 
-| Stakeholder | Interest | Ask / decision needed | Acceptance evidence |
+| Stakeholder | Interest | What we need to agree on | How we’ll confirm it |
 |---|---|---|---|
-| BetterGov | Shared service, static portal integration, maintainability | Are we assigned the central service? Who hosts `budget.bettergov.ph/report`? Agree link, identifiers, scope (DPWH initially), optional read-back | Written scope, sample payloads, test portal and maintainer review |
-| DPWH CFMC | Existing process, triage, reporting | Walk through anonymized case from intake to closure; identify current statuses, category codes, escalation, official record ownership and integration channel | Workflow map signed by focal person, authorized test channel, receipt and reference mapping |
-| DEO pilot | Workload and action | Select one willing office, nominate users, existing dashboard/API? Review case grouping, routing, closure and safety referrals | Named office, permissions, user test, accepted case response |
+| BetterGov | Shared service, static portal integration, maintainability | Are we assigned the central service? Who hosts `budget.bettergov.ph/report`? Can we agree on the link, identifiers, initial DPWH scope and whether the portal can read updates? | Written scope, sample payloads, test portal and maintainer review |
+| DPWH CFMC | Existing process, triage, reporting | Can we follow an anonymized case from intake to closure? Which statuses and category codes do staff use? Who owns the record, handles escalation and manages the exchange? | Workflow map signed by focal person, authorized test channel, receipt and reference mapping |
+| DEO pilot | Workload and action | Which office and staff could join us? Can we use their dashboard or API for grouping, routing, closure and safety referrals? | Named office, permissions, user test, accepted case response |
 | Bisto | Safe and useful monitoring | What is already collected? Can observations be reused with permission? Who reviews independent confirmation? | Consent/authorization policy, pilot cohort and mock export |
-| DBM COMPASS | Disclosure, schema and provenance | Required version, IDs, endpoint, credentials, data restrictions, review/approval process | Written mapping/feedback, test-environment result or documented blocker |
-| WeSolve | Community inclusion, delivery, sustainability | Funding, pilot and mentoring support; long-term moderation and ownership | Milestones, budget/ownership plan |
+| DBM COMPASS | Disclosure, schema and provenance | Which version, identifiers, endpoint and credentials should we use? What can we share and who approves it? | Written mapping/feedback, test-environment result or documented blocker |
+| WeSolve | Community inclusion, delivery, sustainability | Who can fund and mentor the pilot? Who will operate and moderate the service afterward? | Milestones, budget/ownership plan |
 | DPO/legal/operator | lawful handling, safety, rights | Controller/processor roles, purpose and lawful basis per field, notices, sharing, retention, incident handling | Approved PIA, agreements, named response owner |
-| Citizens/volunteers | Ease, trust and protection | Test anonymous form, receipt recovery, public timeline, low data mode; avoid unsafe visits | Consent-based usability notes, tracked changes |
+| Citizens/volunteers | Ease, trust and protection | Can residents submit anonymously, recover a receipt and follow the public timeline with limited data and without unsafe visits? | Consent-based usability notes, tracked changes |
 
 ## How we will conduct partner discussions
 
-Ask partners to walk through their current process before showing the proposed interface. Cover intake channels, case IDs, routing, office assignments, receipts, progress, escalation, rejection, referral, duplicate handling and disposition. Ask which fields are public or private, and how disputes and retention work.
+Before we show our proposed interface, we’ll ask staff to trace a case from intake to closure. We want to see how they assign identifiers, route reports, issue receipts and share progress. We’ll ask how they handle duplicates, escalation, rejection, referrals and disputes, which fields they can publish and how long they keep records.
 
-Request examples with personal details removed. Record each finding as confirmed, proposed or unknown, with its source and date. Get permission before recording audio. Review the findings with each designated contact.
+We’ll ask for examples with personal details removed and get permission before recording audio. For each finding, we’ll note the source, date and whether the answer is confirmed, proposed or still unknown.
 
 ## Proposed responsibilities
 
-| Activity | Kent | Russel | CFMC/DEO | BetterGov/DBM | Operator/DPO | Bisto |
+| Activity | @Zyxavy | @STR4T-coder | CFMC/DEO | BetterGov/DBM | Operator/DPO | Bisto |
 |---|---|---|---|---|---|---|
 | Scope and routing | R | C | A* | C | C | C |
 | API and data mapping | R | C | C | A* | C | C |
@@ -50,6 +50,6 @@ R means responsible, A means accountable, C means consulted, and I means informe
 | Q09 | Deadline/calendar and referral policy | CFMC | Overdue display beyond descriptive timestamps |
 | Q10 | Scope, hours, exams, release schedule | our team and mentors | Sprint plan |
 
-We will maintain dates, evidence links, outcomes, owners and review deadlines for each decision in GitHub issues. We never include sensitive data in public issues.
+We’ll track dates, evidence links, outcomes, owners and review deadlines for each decision in GitHub issues. We’ll never include sensitive data in public issues.
 
 See the [glossary](../../glossary.md) for terms and abbreviations.

@@ -27,7 +27,7 @@ For each field, document necessity, proportionality, mitigation, remaining risk,
 
 Name a contact for access, correction, objection, deletion, blocking and complaints. Verify the requester with the minimum necessary data. Record the decision and response. The Data Protection Officer determines deadlines and exemptions. Require signed approval before handling live data.
 
-## Hosting review for the Leyte pilot
+## Hosting review
 
 Before a live deployment, the operator and its Data Protection Officer should record which organization controls the original report, which office holds the referral and which organization approves publication. Ask the originating agency to classify the records it handles. A public budget listing and a private complaint about it need separate decisions.
 

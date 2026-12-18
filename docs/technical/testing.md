@@ -42,9 +42,9 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
 | C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
 
-## Leyte release checks
+## Release checks
 
-Use the [three-report rehearsal](../../specs/leyte/README.md) and invented copies of the [source edge cases](source-checks.md). The required set covers C01 through C15 and C20 through C44. C16 through C19 follow their optional features unless mentors promote them. Record the expected result, actual result, build, evidence link and owner for each failed check. Separate local results, partner tests and real deliveries.
+Use invented copies of the [source edge cases](source-checks.md). The required set covers C01 through C15 and C20 through C44. C16 through C19 follow their optional features unless mentors promote them. Record the expected result, actual result, build, evidence link and owner for each failed check. Separate local results, partner tests and real deliveries.
 
 | Test | Trace | Pass condition |
 |---|---|---|
@@ -69,7 +69,7 @@ Use the [three-report rehearsal](../../specs/leyte/README.md) and invented copie
 - Use realistic fictional records and concurrent pilot users for load tests. Record median and 95th percentile latency, errors and queue delays.
 - Restore backups in isolation. Reapply and check the redaction ledger before opening access.
 
-Require lint, type, test and migration checks on protected branches. Kent and Russel review each other's changes and check that no secrets enter the repository. Deploy to staging, run smoke tests and verify the rollback plan. Real pilot authorization is separate from code release.
+Require lint, type, test and migration checks on protected branches. @Zyxavy and @STR4T-coder review each other's changes and check that no secrets enter the repository. Deploy to staging, run smoke tests and verify the rollback plan. Real pilot authorization is separate from code release.
 
 Record the date, commit, environment, expected and actual results, evidence and defect owner. Release when P0 tests pass and all critical or high privacy and security risks are resolved. The authorized operator accepts any remaining risk. Assess WCAG, security and OC4IDS conformance before making those claims.
 

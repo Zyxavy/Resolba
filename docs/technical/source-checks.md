@@ -1,6 +1,6 @@
-# Checking a Leyte import
+# Checking project imports
 
-Use the [Leyte data guide](../for-humans/research/data-sources.md) to identify the issuing office and the source for each field.
+Use the [project data guide](../for-humans/research/data-sources.md) to identify the issuing office and the source for each field.
 
 ## A way to check PhilGEPS without a working search
 
@@ -24,7 +24,7 @@ For a repeat check, the reviewer should follow these steps.
 
 ## First register and acceptance checks
 
-Kent can request a small sample while Russel tests the same cases with invented records. Keep public research references separate from the synthetic reports. Do not send complaints about these examples.
+@Zyxavy can request a small sample while @STR4T-coder tests the same cases with invented records. Keep public research references separate from the synthetic reports. Do not send complaints about these examples.
 
 | Desk check | Expected result |
 |---|---|
@@ -37,7 +37,7 @@ For the first import, use a reviewer-prepared table with one row per source revi
 
 ## Who maintains the register
 
-- Kent checks the approved office list before the first send and after any reassignment. The reviewer checks open matches weekly and when a source changes.
+- @Zyxavy checks the approved office list before the first send and after any reassignment. The reviewer checks open matches weekly and when a source changes.
 - At each quarterly release, compare geographic code changes and procurement records. Record which periods the review covers. Keep a dated correction if a later source changes an earlier decision.
-- Russel tests a repeated import, a missing quarter, an HTML warning in place of data, a changed header, a literal null and a changed station range. A retry must leave the same number of source records. A new edition must preserve the earlier decision for review.
+- @STR4T-coder tests a repeated import, a missing quarter, an HTML warning in place of data, a changed header, a literal null and a changed station range. A retry must leave the same number of source records. A new edition must preserve the earlier decision for review.
 - Confirm storage, attribution, reuse and publication rights per source. Until then, cite the source and keep public samples synthetic. Exclude contact information, signatures, raw files and reporter locations from the register.

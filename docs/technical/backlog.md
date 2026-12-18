@@ -6,33 +6,33 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 
 | ID | Priority | Issue / outcome | Owner | Size | Depends on | Done when |
 |---|---|---|---|---|---|---|
-| B01 | P0 | Interview CFMC/BetterGov/DBM; capture policy | Kent | M | none | Q01 through Q05 tracked, redacted samples |
-| B02 | P0 | PIA, operator and pilot safety | Russel + Kent | M | B01 | Q06, G1 approval before live |
-| B03 | P0 | Repo skeleton, Compose, CI, test fixtures | Kent | M | none | repeatable dev, no secrets |
-| B04 | P0 | Accessible intake prototype and UX test | Russel | M | B01,B25 | F01 through F03, N01 through N02 design tested |
-| B05 | P0 | Project/source reference model and importer | Kent | L | B03 | F01/C14; unresolved mapping between identifier systems supported |
-| B06 | P0 | Intake, scoped receipt, idempotency | Kent | M | B03,B05 | F02 through F03/C02 through C04 |
-| B07 | P0 | Intake UI and receipt recovery | Russel | M | B04,B06 | C01 through C04 browser tasks |
-| B08 | P0 | Private evidence pipeline and approval | Russel + Kent | L | B03,B02 design | F04/C05,C13 |
-| B09 | P0 | Staff auth and assignment scopes | Russel + Kent | M | B03 | F14/C09,C23 |
-| B10 | P0 | Triage, case merge and state machine | Kent | L | B06,B09 | F05 through F06,F08 through F09/C06 through C11 |
-| B11 | P0 | Staff inbox and response UI | Russel | L | B09,B10 | scoped case updates with conflict recovery |
-| B12 | P0 | Outbox and approved delivery adapter | Kent | M | B10,B01 | F07/C08, real delivery gated |
-| B13 | P0 | Approved public view, moderation and redaction UI | Russel + Kent | L | B08,B10 | F10,F13/C12 through C13 |
-| B14 | P0 | Basic geospatial checks and reviewed flags | Kent | M | B05 | F12/C15, unknown handled |
-| B15 | P0 | Public exports and COMPASS mapping | Kent | M | B13,B05 | F11, versioned samples, mentor review requested |
-| B16 | P0 | Pilot onboarding and test run | Both | M | B02,B11 through B15,B26,B27,B28 | Rehearse with invented cases. Require B17 and G1 through G3 for the live portion. Record F15 and G4 separately. |
-| B17 | P0 | Security/accessibility/load/restore tests | Russel + Kent | L | B13,B15,B26 through B28 | C13, C20 through C44 and the other required checks pass. No high or critical privacy or security risk remains. |
+| B01 | P0 | Interview CFMC/BetterGov/DBM; capture policy | @Zyxavy | M | none | Q01 through Q05 tracked, redacted samples |
+| B02 | P0 | PIA, operator and pilot safety | @STR4T-coder + @Zyxavy | M | B01 | Q06, G1 approval before live |
+| B03 | P0 | Repo skeleton, Compose, CI, test fixtures | @Zyxavy | M | none | repeatable dev, no secrets |
+| B04 | P0 | Accessible intake prototype and UX test | @STR4T-coder | M | B01,B25 | F01 through F03, N01 through N02 design tested |
+| B05 | P0 | Project/source reference model and importer | @Zyxavy | L | B03 | F01/C14; unresolved mapping between identifier systems supported |
+| B06 | P0 | Intake, scoped receipt, idempotency | @Zyxavy | M | B03,B05 | F02 through F03/C02 through C04 |
+| B07 | P0 | Intake UI and receipt recovery | @STR4T-coder | M | B04,B06 | C01 through C04 browser tasks |
+| B08 | P0 | Private evidence pipeline and approval | @STR4T-coder + @Zyxavy | L | B03,B02 design | F04/C05,C13 |
+| B09 | P0 | Staff auth and assignment scopes | @STR4T-coder + @Zyxavy | M | B03 | F14/C09,C23 |
+| B10 | P0 | Triage, case merge and state machine | @Zyxavy | L | B06,B09 | F05 through F06,F08 through F09/C06 through C11 |
+| B11 | P0 | Staff inbox and response UI | @STR4T-coder | L | B09,B10 | scoped case updates with conflict recovery |
+| B12 | P0 | Outbox and approved delivery adapter | @Zyxavy | M | B10,B01 | F07/C08, real delivery gated |
+| B13 | P0 | Approved public view, moderation and redaction UI | @STR4T-coder + @Zyxavy | L | B08,B10 | F10,F13/C12 through C13 |
+| B14 | P0 | Basic geospatial checks and reviewed flags | @Zyxavy | M | B05 | F12/C15, unknown handled |
+| B15 | P0 | Public exports and COMPASS mapping | @Zyxavy | M | B13,B05 | F11, versioned samples, mentor review requested |
+| B16 | P0 | Pilot onboarding and test run | Both | M | B02,B11 through B15,B26,B27,B28 | Test with invented cases. Require B17 and G1 through G3 for the live portion. Record F15 and G4 separately. |
+| B17 | P0 | Security/accessibility/load/restore tests | @STR4T-coder + @Zyxavy | L | B13,B15,B26 through B28 | C13, C20 through C44 and the other required checks pass. No high or critical privacy or security risk remains. |
 | B18 | P0 | Handover, deployment, metrics and demo | Both | M | B16,B17 | G5 and documented ownership |
-| B19 | P1 | Reviewed location observations | Kent + Russel | M | B14,B08 | F16/C16 |
-| B20 | P1 | Follow-up opt-in | Russel | M | B07,B13 | F17/C17 |
-| B21 | P1 | Bisto ingest and partner notices | Kent | M | B12,B01 | approved adapter, F18 through F19 |
-| B22 | P2 | Photo similarity calibration | Kent | M | B08,B19 | F20/C18 labeled sample |
-| B23 | P2 | Read-only MCP adapter | Kent | S | B15 | F21/C19 |
+| B19 | P1 | Reviewed location observations | @Zyxavy + @STR4T-coder | M | B14,B08 | F16/C16 |
+| B20 | P1 | Follow-up opt-in | @STR4T-coder | M | B07,B13 | F17/C17 |
+| B21 | P1 | Bisto ingest and partner notices | @Zyxavy | M | B12,B01 | approved adapter, F18 through F19 |
+| B22 | P2 | Photo similarity calibration | @Zyxavy | M | B08,B19 | F20/C18 labeled sample |
+| B23 | P2 | Read-only MCP adapter | @Zyxavy | S | B15 | F21/C19 |
 | B24 | P2 | Satellite/station feasibility | Both | S | B14 | F22 rights and data assessment |
 | B25 | P0 | Compare SvelteKit and React prototypes and record the decision | Both | S | none | Same reporting slice on low-end phone, measured budgets and maintenance fit |
-| B26 | P0 | PWA shell, IndexedDB drafts and explicit outbox | Russel | L | B04,B06,B07 | F23/C25 through C27, storage and update tests |
-| B27 | P0 | Per-report retry scope and lost receipt recovery | Kent | M | B06 | F03/F23/C25,C28, atomic replay and secret protection |
+| B26 | P0 | PWA shell, IndexedDB drafts and explicit outbox | @STR4T-coder | L | B04,B06,B07 | F23/C25 through C27, storage and update tests |
+| B27 | P0 | Per-report retry scope and lost receipt recovery | @Zyxavy | M | B06 | F03/F23/C25,C28, atomic replay and secret protection |
 | B28 | P0 | Low-data evidence, independent retries, provenance | Both | M | B08,B26,B27 | F24/C29, text survives failed uploads |
 | B29 | P1 | Approved formal original resumable upload | Both | M | B28,B02 | formal path policy and complete digest; defer if no approval |
 

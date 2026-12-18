@@ -1,6 +1,6 @@
 # Backend changes
 
-Kent leads backend work. Read the [architecture](../technical/architecture.md), [data model](../technical/domain-model.md) and [case rules](../technical/case-rules.md) for transaction boundaries and permissions.
+@Zyxavy leads backend work. Read the [architecture](../technical/architecture.md), [data model](../technical/domain-model.md) and [case rules](../technical/case-rules.md) for transaction boundaries and permissions.
 
 For intake, trace the [retry protocol](../technical/offline-protocol.md) through a lost response, a changed body and the wrong credential. For case updates, test a stale version and reassignment to another office.
 

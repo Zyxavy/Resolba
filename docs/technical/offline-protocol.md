@@ -2,7 +2,7 @@
 
 After the first online visit, citizens can draft a report without a connection and choose to send it later. The app will show whether the draft is on the device, waiting to send, or received by the server. The reporting form must work on inexpensive phones.
 
-This proposed design covers architecture decisions 012 through 014. Russel owns the client and security work. Kent owns the backend interface and worker. Test storage and network behavior on supported devices and obtain privacy approval before the pilot.
+This proposed design covers architecture decisions 012 through 014. @STR4T-coder owns the client and security work. @Zyxavy owns the backend interface and worker. Test storage and network behavior on supported devices and obtain privacy approval before the pilot.
 
 ## What works online and offline
 

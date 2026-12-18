@@ -1,12 +1,12 @@
-# Leyte pilot data sources
+# How we check project records
 
-Research check, 16 December 2026. Start with a small register that one reviewer can check against the issuing office. Keep the reporting form available during source outages. A person who knows only the site can still file a report.
+When a resident knows where the problem is, we want them to be able to report it even if project search is unavailable. Based on our 16 December 2026 review, we’ll start with a small list of projects that one reviewer can verify with the issuing office.
 
 ## Why a bid can look like an award
 
-In the file for the third quarter of 2026, the team found 11 Tacloban bids with the literal text `NULL` in their award fields. A search that accepts any nonempty value would count them as awards. Keep the status unknown and ask the issuing office for the signed reference.
+In the file for the third quarter of 2026, we found 11 Tacloban bids with the literal text `NULL` in their award fields. A search that accepts any nonempty value would count them as awards. We’ll keep the status unknown and ask the issuing office for the signed reference.
 
-The [import checks](../../technical/source-checks.md) include the quarterly file, checksum, selection method and examples. Kent checks the approved office list. Russel tests imports with fictional records.
+The [import checks](../../technical/source-checks.md) include the quarterly file, checksum, selection method and examples. @Zyxavy checks the approved office list. @STR4T-coder tests imports with fictional records.
 
 ## What to request and where to check it
 

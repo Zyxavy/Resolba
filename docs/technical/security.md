@@ -2,7 +2,7 @@
 
 Check submissions, attachments and partner requests before use. Protect reporter identities and case records. Give staff access only to the records and actions their roles require.
 
-Russel leads the proposed security review. Kent leads backend fixes. Validate partner requests, user text, images, return links and other external inputs before use. P0 requires independent review where feasible. R14 informs upload controls.
+@STR4T-coder leads the proposed security review. @Zyxavy leads backend fixes. Validate partner requests, user text, images, return links and other external inputs before use. P0 requires independent review where feasible. R14 informs upload controls.
 
 ## Who can access and change information
 
@@ -54,7 +54,7 @@ Limit worker resources during scanning and re-encoding. Keep objects private and
 2. Contact the operator and Data Protection Officer immediately. The officer determines whom to notify and which deadlines apply under National Privacy Commission rules.
 3. Record the timeline, impact, containment, fixes and approved communications. Restore a clean backup if necessary. Test before reopening and omit personal data from the incident review.
 
-Rehearse one incident before the pilot. The operator must confirm emergency contacts, support hours and escalation steps.
+Simulate one incident before the pilot. The operator must confirm emergency contacts, support hours and escalation steps.
 
 ## Offline and synchronization threat controls
 

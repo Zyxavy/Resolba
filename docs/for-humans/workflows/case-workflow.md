@@ -1,12 +1,12 @@
 # Three reports about one footbridge
 
-Two people describe a loose railing at the east entrance. A third reports a broken step on the west approach. Try the [fictional rehearsal](../../assets/leyte-rehearsal.html) and compare the [sample records](../../../specs/leyte/README.md).
+Imagine two residents report a loose railing at the east entrance of a footbridge. A third reports a broken step on the west approach. We issue three receipts and open two cases. The bridge is the shared asset. Each case tracks a different problem.
 
-1. Give each resident a private receipt. If a connection fails after submission, recover the same receipt.
-2. Compare the location, timing and defect. Link the two railing reports to one case. Keep the step in its own private case. A reviewer can correct a bad grouping without losing either receipt.
-3. Confirm the responsible office. Record the referral, proof of delivery and acceptance of responsibility separately. A sent email alone proves only that someone sent it.
-4. Record the office's decision and reason. If it reports a repair, show that independent verification is pending. A publisher decides which details the public can see.
-5. If a reviewer accepts a dispute, reopen the case. Keep the earlier decision, start a new review cycle and withdraw any outdated public summary.
+1. Each resident gets a private receipt. If the connection drops after we save a report, we return the same receipt when the resident retries.
+2. A reviewer compares the location, timing and defect. We group the railing reports so the office can respond once. The broken step stays in a separate private case. If we group reports incorrectly, we can separate them without losing anyone’s receipt.
+3. We confirm which office should handle the case. Sending an email tells us when the referral left. We still need proof that it arrived and a separate acknowledgment that the office took responsibility.
+4. We record the office’s decision and its reason. If the office says it repaired the railing, we show that an independent check is still pending. A publisher reviews what the public can see.
+5. If a reviewer accepts a dispute, we reopen the case. We keep the earlier decision, start a new review and withdraw any outdated public summary.
 
 ![Case states, reassignment and reopening](../../assets/diagrams/case-workflow.png)
 

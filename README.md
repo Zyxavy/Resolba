@@ -1,8 +1,10 @@
 # Resolba
+ 
+Resolba is an open-source proposed integration and accountability layer for public infrastructure reporting. We aim to connect existing reporting channels, consolidate related citizen reports into cases, route them to the responsible government offices and allow citizens to track their progress through private receipts.
 
-Resolba is an open-source project for reporting problems with Philippine public works. The proposed service will accept reports through partner portals and a direct form, link them to official project records where possible, group related reports into cases, and route cases to the responsible office. A public timeline will show the agency's response and any independent verification based on reviewed photos or site observations.
+We also provide reviewed public case histories and distinguish agency-reported resolutions from independently verified repairs. Wherever possible, we intend to work with existing government systems to avoid duplicating their processes.
 
-Resolba is in the design phase. Start with the [human guides](docs/for-humans/README.md), [technical reference](docs/technical/README.md) or [agent instructions](docs/for-agents/README.md). The [design and delivery handbook](START-HERE.md) covers the proposed case workflow, offline reporting, data safeguards and Leyte pilot. The pilot and live partner connections require approval.
+Resolba is in the design phase. Start with the [human guides](docs/for-humans/README.md), [technical reference](docs/technical/README.md) or [agent instructions](docs/for-agents/README.md). The [design and delivery handbook](START-HERE.md) covers the proposed case workflow, offline reporting, data safeguards and release criteria. Field testing and live partner connections require approval.
 
 ## The challenge
 
@@ -115,24 +117,24 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 
 ## Roadmap
 
-This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) proposes a rehearsal first. A controlled pilot depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
+This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) explains what fits. Field testing depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
 
 | Month | Milestone |
 |---|---|
 | December 2026 | Confirm scope with BetterGov and DPWH mentors. Design the data model around DPWH contract IDs and build the report intake API. |
 | January 2027 | Build status tracking, the district office dashboard, citizen-confirmed closure and the first location verification workflow. |
 | February 2027 | Add coordinate checks, photo reuse detection, notices to district offices, OC4IDS-aligned exports and the MCP server. |
-| March 2027 | Field test with volunteers in Leyte, finish documentation and present at Demo Day. |
+| March 2027 | Field testing with volunteers if approved, finish documentation and present at Demo Day. |
 
 ## Team
 
 | Person | Role | Responsibilities |
 |---|---|---|
-| Kent Andrew Parejas | Project Lead and Backend Engineer | Project planning, partner coordination, backend services and APIs, BetterGov integration, location and photo checks |
-| Mayne Russel Marasigan | Frontend & Security Engineer | React and TypeScript frontend, reporting and location verification screens, district office dashboard UI, security, privacy and testing |
+| @Zyxavy | Project Lead and Backend Engineer | Project planning, partner coordination, backend services and APIs, BetterGov integration, location and photo checks |
+| @STR4T-coder | Frontend & Security Engineer | React and TypeScript frontend, reporting and location verification screens, district office dashboard UI, security, privacy and testing |
 
-- Kent Andrew Parejas. [Portfolio](https://zyxavy.github.io/Portfolio/), [GitHub](https://github.com/Zyxavy)
-- Mayne Russel Marasigan placed second in a regional capture-the-flag cybersecurity competition. [GitHub](https://github.com/STR4T-coder)
+- @Zyxavy. [Portfolio](https://zyxavy.github.io/Portfolio/), [GitHub](https://github.com/Zyxavy)
+- @STR4T-coder placed second in a regional capture-the-flag cybersecurity competition. [GitHub](https://github.com/STR4T-coder)
 
 The BetterLGU directory lists BetterPalo, an unofficial community portal for public services in Palo, Leyte. [BetterPalo](https://github.com/BetterPalo/BetterPalo)
 

@@ -6,10 +6,14 @@ Resolba is a proposed service for following Philippine public works reports. Res
 
 ## Choose a starting point
 
-- [Human guides](docs/for-humans/README.md) explain the fellowship, the proposed Leyte trial and the choices we need partners to make.
+- [Human guides](docs/for-humans/README.md) explain the fellowship, the proposed workflow and the choices we need partners to make.
 - [Technical reference](docs/technical/README.md) defines the records, permissions, interfaces, tests and operating procedures.
 - [Agent instructions](docs/for-agents/README.md) identify the files to consult and checks to run for each task.
 - The [glossary](docs/glossary.md) explains the terms and identifiers. The [decision log](docs/adr/README.md) records proposals, alternatives and reasons to revisit them.
+
+## Prepare for the meeting
+
+Use the [meeting brief](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
 
 ## Read the status of a claim
 

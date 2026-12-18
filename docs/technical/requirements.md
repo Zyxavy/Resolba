@@ -4,7 +4,7 @@ Each requirement has an identifier that links it to the release scope, implement
 
 This is the proposed release baseline. The accepted proposal and repository README establish scope (R01). The interview guide provides background. Stakeholders must approve the proposed identifiers, case model and safeguards before real-data operation.
 
-See the [MVP build plan](../for-humans/planning/mvp.md) for the proposed rehearsal, interface gaps and release evidence. An anonymous receipt confirms that Resolba saved the report. The receiving office must separately confirm whether it accepts anonymous referrals.
+See the [MVP build plan](../for-humans/planning/mvp.md) for the proposed prototype, interface gaps and release evidence. An anonymous receipt confirms that Resolba saved the report. The receiving office must separately confirm whether it accepts anonymous referrals.
 
 ## Users and their reporting journeys
 
@@ -87,7 +87,7 @@ Record the observation date, description and context. Accept reports without pho
 | Gate | Required evidence |
 |---|---|
 | G1 | Stakeholder authorization for the pilot and controller and processor agreements |
-| G2 | Pass the [required software tests](testing.md#leyte-release-checks), including access denials and privacy checks. Use fictional records. |
+| G2 | Pass the [required software tests](testing.md#release-checks), including access denials and privacy checks. Use fictional records. |
 | G3 | Publication and redaction review and a backup restore drill |
 | G4 | Live routing evidence or a labeled sandbox, plus approved integration and export mapping or a documented blocker |
 | G5 | Evaluation and an operational owner |
