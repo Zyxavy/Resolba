@@ -10,6 +10,12 @@ When a site is available, offer similar cases from the approved public view only
 
 “I observed this too” starts a new observation with the public case as a proposed match. “Add supporting evidence” lets the resident provide details with an optional attachment for private review. “Report a different issue” clears the suggestion and keeps the draft. Recheck publication at submission. If a case has been withdrawn, drop the suggestion and keep the report. A public case ID never grants private access.
 
+## Receipt and recovery
+
+Show “Received by Resolba” with a reference and timestamp only after the server confirms storage. Offer “Save recovery code” separately using the locally generated secret. Explain that anyone with the code could access the report and that losing it may mean losing access. Never silently save it to a shared device. Keep secrets out of URLs and receipt responses. Explain that this receipt does not establish delivery to an office.
+
+Leave alerts off. If enabled later, show a preview and describe who processes the contact before asking for consent. Keep tracking available if verification fails or the resident declines.
+
 ## Screen inventory
 
 | Screen | Key content and behavior |
@@ -18,7 +24,7 @@ When a site is available, offer similar cases from the approved public view only
 | Direct search | search reference/title, area, distinguish project/contract/budget; cannot find option |
 | Report form | issue category, short observation, optional date/site details, optional image/location/contact, safety note, preview of public vs private data |
 | Local drafts / outbox | opt-in local save, explicit queue consent, pending/sending/retry/needs attention, storage warning, cancel/delete before send; manual retry and actual receipt recovery |
-| Receipt | submitted timestamp, pre-generated private recovery credential with copy/save instruction, no public exposure, status link if approved; explain review and no official receipt yet |
+| Receipt | Show the reference and timestamp, offer a separate recovery code and explain that agency receipt is still pending. |
 | Private report tracking | report review status, linked case, request info, follow-up/appeal; authentication scope |
 | Public case | reviewed summary, source stage, accountable office, delivery/ack dates, timeline, agency decision and explanation, verification status, safe evidence, correction request |
 | Staff inbox | assigned organization, sortable age/priority, duplicate suggestions, filters, no unnecessary private details |

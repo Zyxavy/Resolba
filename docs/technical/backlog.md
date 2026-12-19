@@ -6,7 +6,7 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 
 | ID | Priority | Issue / outcome | Owner | Size | Depends on | Done when |
 |---|---|---|---|---|---|---|
-| B01 | P0 | Interview CFMC/BetterGov/DBM; capture policy | @Zyxavy | M | none | Q01 through Q05 tracked, redacted samples |
+| B01 | P0 | Confirm routing with CFMC, portal ownership with BetterGov, evidence permissions with Bisto Proyekto and export requirements with DBM | @Zyxavy | M | none | Q01 through Q05 tracked, redacted samples |
 | B02 | P0 | PIA, operator and pilot safety | @STR4T-coder + @Zyxavy | M | B01 | Q06, G1 approval before live |
 | B03 | P0 | Repo skeleton, Compose, CI, test fixtures | @Zyxavy | M | none | repeatable dev, no secrets |
 | B04 | P0 | Accessible intake prototype and UX test | @STR4T-coder | M | B01,B25 | F01 through F03, N01 through N02 design tested |
@@ -25,7 +25,7 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 | B17 | P0 | Security/accessibility/load/restore tests | @STR4T-coder + @Zyxavy | L | B13,B15,B26 through B28 | C13, C20 through C44 and the other required checks pass. No high or critical privacy or security risk remains. |
 | B18 | P0 | Handover, deployment, metrics and demo | Both | M | B16,B17 | G5 and documented ownership |
 | B19 | P1 | Reviewed location observations | @Zyxavy + @STR4T-coder | M | B14,B08 | F16/C16 |
-| B20 | P1 | Follow-up opt-in | @STR4T-coder | M | B07,B13 | F17/C17 |
+| B20 | P1 | Optional SMS or email alerts with verified opt-in and unsubscribe | @STR4T-coder | M | B07,B13 | F17/C17 |
 | B21 | P1 | Bisto ingest and partner notices | @Zyxavy | M | B12,B01 | approved adapter, F18 through F19 |
 | B22 | P2 | Photo similarity calibration | @Zyxavy | M | B08,B19 | F20/C18 labeled sample |
 | B23 | P2 | Read-only MCP adapter | @Zyxavy | S | B15 | F21/C19 |

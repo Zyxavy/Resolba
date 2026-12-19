@@ -9,7 +9,7 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C01 valid partner link; tampered amount, unsupported dataset, unsafe from | F01/T08 | source lookup authoritative, unsupported scoped out, no redirect/fetch |
 | C02 no contract, no GPS or photo | F02 | receipt and triage; no invented match |
 | C03 identical idempotency key (a unique request identifier used to recognize a retry); changed body; parallel retry | F02/F06 | same receipt, conflict for different body, one record |
-| C04 private token vs public case ID; revoked token | F03/T01 | scoped only, no secret in logs or public JSON |
+| C04 private token vs public case ID; revoked token | F03/T01 | Show the receipt after commit without a contact. Deny reference-only, public ID, revoked token and verified contact alone. No secret in server responses, URLs, logs or exports. |
 | C05 corrupt/oversize/image metadata and face fixture | F04/T04 | quarantine, bounded decode, derivative sanitized, no public original |
 | C06 legitimate report with sensitive details; abusive report appeal | F05/F13 | Sensitive flags restrict access pending review. No automatic rejection or disclosure. Log the decision and allow appeal. Check that missing optional fields and matcher failure leave valid reports available to staff. |
 | C07 duplicate merge/split with concurrent staff | F06 | Suggest two matching defects while keeping a different defect at the same site separate. Require human confirmation even for resident suggestions. Preserve receipts, canonical links and auditable version conflicts. Check that private or withdrawn cases never appear in suggestions and that declining a match preserves the draft. |
@@ -22,8 +22,8 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C14 contract-to-project mapping ambiguity and source version change | F01/F11 | preserve source, no silent remap |
 | C15 missing/invalid/boundary/coastal/linear coordinates | F12 | versioned candidate or unknown, not accusation |
 | C16 unauthorized observer independence and conflicting location | F16 | insufficient/discrepant, no official overwrite |
-| C17 opt-in/unsubscribe | F17 | no unwanted notifications; unsubscribe works |
-| C18 photo similarity true and false candidates | F20 | review queue, report calibrated precision/recall |
+| C17 opt-in/unsubscribe | F17 | Test SMS and email with a fake sender. No alert before verified opt-in or after withdrawal, expiry or unsubscribe, including queued retries. No links, report details or credentials. Delivery cannot affect case status. |
+| C18 photo similarity true and false candidates | F20 | Review true and false matches and report precision and recall. Repeated copies of one image do not establish independent corroboration. |
 | C19 MCP prompt injection and private field request | F21 | public read-only data, no actions or leakage |
 | C20 keyboard/screen reader/zoom/slow network | N01/N02 | core tasks accessible with no compulsory map |
 | C21 pilot load and worker outage | N03/N04 | measured latency, queue recovery and no false status |
@@ -41,6 +41,12 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C33 Several PDFs on one synthetic proposal share a filename prefix | F05/F06 | Reviewers see each file under one proposal. The prefix creates no contract link. |
 | C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
 | C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
+
+## Additional scenarios for existing checks
+
+- **C06** — Submit legitimate reports from a shared network and a burst of repeated claims. Check proportionate limits, an accessible fallback, private review and appeal. A missing GPS tag alone cannot cause rejection.
+- **C08** — Repeat the exchange with an authorized manual route and a file import. A repeated acknowledgment must not create a second event. With permission withdrawn, block dispatch and keep the last supported status.
+- **F22 / B24** — For the optional [imagery experiment](experiments.md#satellite-imagery-and-road-stations), include obscured scenes, an unchanged comparison area and a site smaller than the available resolution. Confirm that no result updates a case automatically.
 
 ## Release checks
 

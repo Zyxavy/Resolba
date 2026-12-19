@@ -48,6 +48,12 @@ Use short-lived sessions and coarse risk signals to limit anonymous intake. Peop
 
 Limit worker resources during scanning and re-encoding. Keep objects private and issue short-lived signed access only to authorized callers. Strip metadata and inspect visible identifiers. Serve a redacted copy only after checking permission and publication status.
 
+## Abuse prevention without mandatory identification
+
+Rate-limit submissions, uploads, recovery attempts and verification codes separately. Combine short-lived signals such as bursts, repeated content and failed attempts. If abuse persists, consider a privacy-reviewed challenge with an accessible alternative. Preserve drafts and authorized retries. Avoid persistent device fingerprints and permanent network blocklists.
+
+Scan uploads in isolation before staff access. Treat repeated photos, unusual coordinates and implausible timing as review leads. Check whether accounts share the same underlying source before counting corroboration. Missing metadata, shared networks and report volume alone cannot justify rejection or establish truth. Keep suspected abuse private, log the decision and support appeals through the receipt. See the [triage rules](case-rules.md#automated-triage).
+
 ## How we respond to incidents
 
 1. Preserve the minimum evidence needed to assess harm. Classify privacy and safety risks. Disable affected credentials or adapters, withdraw exposed records and isolate storage.

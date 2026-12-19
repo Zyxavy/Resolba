@@ -1,10 +1,10 @@
 # Who we need to work with
 
-We’ll ask each organization to show us how it handles a report today. That will help us decide where Resolba can save staff time and which responsibilities need formal approval.
+We'll ask each organization to show us how it handles a report today. That will help us decide where Resolba can save staff time and which responsibilities need formal approval.
 
-These are the roles we’re proposing. Each partner still needs to agree to its part.
+These are the roles we're proposing. Each partner still needs to agree to its part.
 
-| Stakeholder | Interest | What we need to agree on | How we’ll confirm it |
+| Stakeholder | Interest | What we need to agree on | How we'll confirm it |
 |---|---|---|---|
 | BetterGov | Shared service, static portal integration, maintainability | Are we assigned the central service? Who hosts `budget.bettergov.ph/report`? Can we agree on the link, identifiers, initial DPWH scope and whether the portal can read updates? | Written scope, sample payloads, test portal and maintainer review |
 | DPWH CFMC | Existing process, triage, reporting | Can we follow an anonymized case from intake to closure? Which statuses and category codes do staff use? Who owns the record, handles escalation and manages the exchange? | Workflow map signed by focal person, authorized test channel, receipt and reference mapping |
@@ -15,11 +15,27 @@ These are the roles we’re proposing. Each partner still needs to agree to its 
 | DPO/legal/operator | lawful handling, safety, rights | Controller/processor roles, purpose and lawful basis per field, notices, sharing, retention, incident handling | Approved PIA, agreements, named response owner |
 | Citizens/volunteers | Ease, trust and protection | Can residents submit anonymously, recover a receipt and follow the public timeline with limited data and without unsafe visits? | Consent-based usability notes, tracked changes |
 
+## Our first conversations
+
+@Zyxavy will lead the discussions and document how each partner identifies a report and returns a reply. @STR4T-coder will review the forms, evidence collection and access rules. We'll follow the [December schedule](../planning/roadmap.md#december-coordination-plan) and offer written questions if staff are unavailable.
+
+### BetterGov
+
+We'll ask a maintainer to open a project page and show what happens when a resident chooses to report an issue. Who owns the central form? Is Resolba meant to run it or connect to it? Which reference survives the handoff when a project has no award yet? We'll request a sample link and ask which repositories, hosting arrangements and maintenance practices we can use.
+
+### Bisto Proyekto
+
+We'll ask a volunteer coordinator to walk us through a fictional inspection. What can a volunteer record when the signal drops or the site is unsafe? How does the team check the observation? We'll ask for a blank form and the rules for consent and reuse. We'll also ask who can assess a repair independently and how they handle conflicts of interest.
+
+### Department of Public Works and Highways
+
+We'll ask the Citizens Feedback Management Center or a district engineering office to trace a redacted complaint. How do staff handle an anonymous report, a second report about the same defect or a referral to the wrong office? We'll ask to see what proves delivery, who accepts responsibility and how the resident gets a reply. We'll confirm which exchange methods the office permits before we build a connection.
+
 ## How we will conduct partner discussions
 
-Before we show our proposed interface, we’ll ask staff to trace a case from intake to closure. We want to see how they assign identifiers, route reports, issue receipts and share progress. We’ll ask how they handle duplicates, escalation, rejection, referrals and disputes, which fields they can publish and how long they keep records.
+Before we show our proposed interface, we'll ask staff to trace a case from intake to closure. We want to see how they assign identifiers, route reports, issue receipts and share progress. We'll ask how they handle duplicates, escalation, rejection, referrals and disputes, which fields they can publish and how long they keep records.
 
-We’ll ask for examples with personal details removed and get permission before recording audio. For each finding, we’ll note the source, date and whether the answer is confirmed, proposed or still unknown.
+We'll ask for examples with personal details removed and get permission before recording audio. For each finding, we'll note the source, date and whether the answer is confirmed, proposed or still unknown.
 
 ## Proposed responsibilities
 
@@ -50,6 +66,6 @@ R means responsible, A means accountable, C means consulted, and I means informe
 | Q09 | Deadline/calendar and referral policy | CFMC | Overdue display beyond descriptive timestamps |
 | Q10 | Scope, hours, exams, release schedule | our team and mentors | Sprint plan |
 
-We’ll track dates, evidence links, outcomes, owners and review deadlines for each decision in GitHub issues. We’ll never include sensitive data in public issues.
+We'll track dates, evidence links, outcomes, owners and review deadlines for each decision in GitHub issues. We'll never include sensitive data in public issues.
 
 See the [glossary](../../glossary.md) for terms and abbreviations.

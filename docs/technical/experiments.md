@@ -1,5 +1,11 @@
 # How to test optional work
 
+## Optional notification channels
+
+Keep alerts off by default. Compare an operator-approved gateway first, then evaluate [Semaphore](https://semaphore.co/docs) for SMS and [Amazon SES](https://aws.amazon.com/ses/) for transactional email. Start with a simulated sender. Review processing locations, retention, costs, sender approval and abuse handling before involving a provider.
+
+For either channel, verify the destination after consent, encrypt it separately from report content and expire subscriptions. Use a generic subject and message with no links, tracking pixels, identifiers, credentials or report details. A verification code confirms control of the contact only. Suppress failed or revoked destinations and reconcile pending sends before retrying. Provider delivery events cannot change case status. Never use an alert subscription to reset a tracking secret.
+
 ## SMS for people who ask for updates
 
 Start with the private tracking page. Ask participants whether a text would help and whether someone else reads their phone. Keep the page available without a phone number. Ask the agency whether it already runs an approved gateway. If it does, compare its terms with [Semaphore](https://semaphore.co/) before buying credits.
@@ -26,6 +32,8 @@ Start with the private tracking page. Ask participants whether a text would help
 **Later question.** Can a detector help reviewers find visible pavement damage? The [RDD2022 research release](https://github.com/sekilab/RoadDamageDetector) provides labeled road images across six countries. The release has no Philippine sample. Check image and model licenses separately. Compare a candidate detector with manual review on a separate set of licensed, nonpersonal local images labeled by a local engineer. Include shadows, puddles and intact pavement. Record missed damage, false alarms by condition and reviewer time. Defer model spending until a partner supplies labels and a review budget. Keep human privacy checks on every public photo. Do not train on private reports or infer engineering quality, identity or fraud.
 
 ## Satellite imagery and road stations
+
+Start with manual comparison in Copernicus Browser. We could use QGIS to inspect alignment and PostGIS to retain versioned project boundaries. If a larger sample supports automation, evaluate Python with Rasterio and NumPy for aligned raster comparisons. Keep the result as supporting evidence only. Never send reporter coordinates or private photos to an imagery service.
 
 **First exclude unsuitable cases.** The [Tacloban proposal](../for-humans/research/sources.md#tacloban-palo-diversion-road-document-review) has conflicting station ranges and lacks a confirmed construction window. The shorter section measures 115.91 metres. It spans about 12 pixel widths along its length at [Sentinel-2's 10 metre visible resolution](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html). That cannot establish whether crews built a narrow drain. Keep this example as a test where the reviewer must return "insufficient evidence."
 

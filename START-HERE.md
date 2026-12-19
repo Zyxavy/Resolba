@@ -13,7 +13,7 @@ Resolba is a proposed service for following Philippine public works reports. Res
 
 ## Prepare for the meeting
 
-Use the [meeting brief](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
+Start with the [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) and [partner questions](docs/for-humans/overview/stakeholders.md#our-first-conversations). Use the [meeting brief](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
 
 ## Read the status of a claim
 

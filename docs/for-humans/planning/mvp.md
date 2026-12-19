@@ -4,6 +4,8 @@ Decision draft, 16 December 2026. [Meeting brief](meeting.md) · [Workflow diagr
 
 Our MVP focuses on allowing citizens to report infrastructure defects, even with unreliable connectivity. We group related reports into cases, route them to the responsible office, and allow citizens to track progress. We also distinguish government-reported resolutions from independently verified repairs. We intend to work with existing government systems wherever possible to avoid duplicating their processes.
 
+We’ll show a private receipt on the resident’s device after we save the report. The reference identifies the submission. A separate recovery code lets the resident follow it without sharing contact details. Our [panel questions](../overview/panel-questions.md) explain what we can offer if a partner cannot connect or requires identification.
+
 ## How a report becomes a case
 
 Imagine two residents report the same loose railing on a footbridge. The first resident loses their connection after we save the report. When they retry, we return the original receipt. The second resident gets a separate receipt for their own report.

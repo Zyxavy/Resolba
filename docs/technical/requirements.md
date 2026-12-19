@@ -12,7 +12,7 @@ See the [MVP build plan](../for-humans/planning/mvp.md) for the proposed prototy
 
 A resident opens a partner link or searches directly. Show the source and stage. Accept a category and observable description even if the contract is unknown. Photos and location are optional. Ask separately before saving a draft and queuing it.
 
-Generate a private recovery token before submission. The resident can recover the receipt, follow the reviewed timeline and submit a confirmation or dispute without an account. Keep the token out of public links. Without an optional verified contact, support cannot promise identity-based recovery.
+Generate a private recovery token before submission. The resident can recover the receipt, follow the reviewed timeline and submit a confirmation or dispute without an account. Keep the token out of public links. Show the receipt on the submitting device after commit. A reference alone cannot grant access. Explain that losing the only copy of the secret may permanently prevent access. Optional alerts do not authorize recovery.
 
 ### Feedback center reviewer
 
@@ -50,12 +50,12 @@ Show the reviewed description, stage, responsible office, redacted timeline and 
 | F14 | P0 | Role-based access | Test denial across offices, reporter credentials, private media and moderation roles. Verify that revocation takes effect. |
 | F15 | P0 | Pilot and handover | Document the authorized trial, deployment and operator handover. If the trial cannot proceed, label the test environment and record the unmet field goal. |
 | F16 | P1 | Community location observations | Keep the observed point, accuracy, time, source, project reference and review result. Preserve official coordinates and conflicting observations. |
-| F17 | P1 | Follow case and receive updates | Verify the contact after explicit consent. Test unsubscribe. Exclude personal details from subjects and link parameters. |
+| F17 | P1 | Follow case and receive updates | Keep SMS and email off by default. Verify the chosen contact after consent. Send only generic alerts without links, references or secrets. Respect unsubscribe before dispatch. Keep private tracking available without contact details. |
 | F18 | P1 | Bisto integration | Check permission and consent. Import the same observation twice and verify one record and a clear delivery outcome. |
 | F19 | P1 | Partner-backed notices | Confirm partner approval, frequency and receipt evidence. Protect small groups in aggregate counts. Exclude unsupported claims and unsolicited bulk messages. |
 | F20 | P2 | Photo similarity | Restrict suggested matches to reviewers. Validate the threshold on labeled examples. Never publish a match automatically. |
 | F21 | P2 | MCP read-only interface | Read only the approved public view. Require authentication where applicable. Exclude administrative operations, private data and external writes. |
-| F22 | P2 | Satellite imagery / road-station check | Confirm licensing, coverage and reliable geometry. A change near a contract date cannot establish what caused it. |
+| F22 | P2 | Satellite imagery / road-station check | Confirm licensing, coverage, dates and reliable geometry. Compare suitable scenes with unchanged areas and independent observations. Never change verification status from imagery alone. A change near a contract date cannot establish what caused it. |
 | F23 | P0 | Offline-capable citizen PWA | After the first online visit, save drafts by consent and ask separately before queuing. Recover the queue after restart while storage remains available. Offer foreground and manual retry. Wait for server commit before issuing a receipt. Handle storage failure, deletion and expiry. |
 | F24 | P0 | Reliable low-data evidence transfer | Keep the text receipt valid after image failure. Use stable evidence IDs and bounded retries per file. Record the source and processing history of sanitized copies. Require approval for original files. |
 

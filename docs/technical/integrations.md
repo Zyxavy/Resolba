@@ -4,6 +4,14 @@ Resolba will connect to platforms partners already use. We need to agree with ea
 
 BetterGov's repository documents the verified link contract. Live service availability and agreements remain pending. The other interfaces below are proposals. Use approved test data and credentials.
 
+## When a partner cannot provide an API
+
+Map each partner’s identifiers, record types, timestamps and status meanings to our project, report, case and event records through a separate adapter. Preserve the issuing system and original reference. Keep an unknown status pending review. A budget proposal cannot substitute for an award, and a public project link cannot authorize a transfer.
+
+Use an approved API, a structured CSV or JSON exchange, or a named liaison using an approved channel. Apply the same field restrictions, recipient checks, duplicate protection and delivery evidence to each. For manual exchanges, record the sender, recipient, date, external reference and evidence privately. Reconcile uncertain sends before retrying. Do not copy raw reports into ordinary email.
+
+Without permission, disable the exchange. Offer direct entry only where the operator has independent authority to collect reports. Show the official channel and the last supported status. Never manufacture a partner acknowledgment or infer a refusal from silence.
+
 ## Integration order
 
 The team can test each exchange locally with fictional records. As of 16 December 2026, the team has checked public records and documentation. No partner has approved a live exchange. Request the smallest artifact in each row before committing to a connector.

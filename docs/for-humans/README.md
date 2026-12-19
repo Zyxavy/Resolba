@@ -2,6 +2,8 @@
 
 Our [footbridge example](workflows/case-workflow.md) shows why we handle reports and cases separately. Three residents report two defects on one bridge. Each resident gets a private receipt, and the office can respond once per defect.
 
+For onboarding, our [panel questions](overview/panel-questions.md) cover partner access, anonymous reporting, abuse prevention and what satellite imagery can tell us.
+
 ## Understand the proposal
 
 - [Project context](overview/project-context.md) explains the fellowship commitments and our assumptions about partner responsibilities.

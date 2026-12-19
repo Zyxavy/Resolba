@@ -117,7 +117,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 
 ## Roadmap
 
-This is the fellowship proposal schedule. The start date depends on orientation. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) explains what fits. Field testing depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
+The table records the original fellowship proposal. Our [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) starts with onboarding on 21 December. We need mentor approval for changes to the proposed deliverables. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) explains what fits. Field testing depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
 
 | Month | Milestone |
 |---|---|

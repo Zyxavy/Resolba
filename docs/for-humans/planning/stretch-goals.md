@@ -16,6 +16,18 @@ At the pilot review, we’ll count cases affected by each problem and ask review
 
 We’ll use fictional records until the operator approves each purpose, data source, recipient, retention period and deletion test. Each experiment needs its own off switch. Failure must leave intake, case status and private tracking intact. We’ll record counts and unknowns alongside rates. We haven’t run these tests yet.
 
+## Optional updates
+
+We’ll start with the private tracking page. If residents want reminders, we’ll ask whether the operator already has an approved gateway. We could evaluate [Semaphore](https://semaphore.co/docs) for Philippine SMS and [Amazon SES](https://aws.amazon.com/ses/) for email. Neither provider has been selected.
+
+Residents would opt in, verify their chosen contact and be able to unsubscribe. A shared phone might show a message on its lock screen, so we’d keep it simple. “Resolba has an update. Open your saved tracking page.” We’d leave out the link, report number, recovery code, location and complaint details.
+
+## Satellite imagery
+
+We’d start with five large sites where an engineer can confirm the boundaries and work dates. In [Copernicus Browser](https://browser.dataspace.copernicus.eu/), we’d compare Sentinel-2 images from before construction and after a documented milestone. The visible bands show roughly 10 metres per pixel. That can help us spot large earthworks, while a narrow drain could be smaller than a pixel.
+
+We’d compare nearby unchanged areas and check for clouds, shadows, flooding and seasonal differences. Reviewers would record **visible change**, **no discernible change** or **insufficient evidence**, then compare their findings with independent observations. If fewer than three sites yield usable pairs, we’ll defer automation. Even a clear change can’t tell us who built it or whether the work meets engineering standards.
+
 ## What to check first
 
 For texts, we’ll check consent, opt-out and the price per delivered update. For photos, we’ll test false matches on labeled examples. For satellite imagery, we’ll check whether the scene shows the site clearly enough and whether the license permits reuse. See the [experiment plans and sources](../../technical/experiments.md).
