@@ -1,25 +1,27 @@
-# Resolba team meeting
+# Fellowship onboarding notes
 
-**Can we help one partner office handle a case from start to finish?** We want residents to know when we’ve saved their report, which office accepted it, what the office did and whether someone independent checked the result.
+We attended onboarding on Monday, 21 December 2026, from 5 to 6 pm Philippine time. The fellowship expects a production-ready service, field testing and live deployment. The [submission schedule](deliverables.md) is tentative.
 
-We’ll ask who can approve matches and referrals, how many reports staff handle each week and which checks take the most time. We need those answers to decide where automation would help and who can cover the queue when it grows.
+## What we learned
 
-## Agenda
+- @Zyxavy and @STR4T-coder remain the team for now. The organizers may change assignments. We can't recruit another member at present.
+- Mentors will help us coordinate with departments and agencies. We don't have assigned mentors yet. We expect more clarity in the first week of January 2027, but the agencies haven't confirmed a date or granted access.
+- We'll use Viber for fellowship coordination. We'll keep credentials, private reports and partner contact details out of shared notes.
+- Funding depends on the budget allocation. The organizers haven't specified weekly hours or provided an Inception Report outline. They'll schedule technical and learning sessions in 2027.
+- The organizers didn't name a required repository, technology stack, hosting provider or policy on AI use. We haven't identified a related fellowship team to work with yet.
 
-| Minutes | Decision | Recommended starting point |
-|---|---|---|
-| 0 to 5 | Which problem are we testing? | Follow a concern across systems without asking the resident to start over. Test what the office can already do. |
-| 5 to 12 | What should we build? | We’ll focus on private receipts, case grouping, office responses and independent checks. |
-| 12 to 18 | Who can receive it? | Ask the DPWH Citizens Feedback Management Center for a named desk, one district partner, a redacted referral, acceptable anonymous cases and evidence of receipt. Start with a manual exchange if authorized. |
-| 18 to 25 | What fits by March? | Agree weekly development hours and support coverage. Choose the prototype, extra help or a revised deadline. Get mentor agreement for any changed deliverable. |
-| 25 to 30 | Who owns the next step? | Record the owner and due date for each open question below. Agree when to review the first working receipt and the agency's answer. |
+## What we'll ask next
+
+What evidence will the fellowship accept for field testing and deployment? Who can authorize real reports and provide a hosting environment? Who will review cases and support residents after handover?
+
+We'll prepare the [partner questions](../overview/stakeholders.md#our-first-conversations) while we wait for introductions. Our first development task is the [receipt recovery test](roadmap.md).
 
 ## What the research changes
 
-- [DPWH already records and refers concerns](../overview/existing-solutions.md). We’ll ask staff to demonstrate that process. We’ll build only the missing steps for receipts, case grouping and public updates. A formal complaint can require contact details. Never promise that an anonymous report has reached the agency.
+- [DPWH already records and refers concerns](../overview/existing-solutions.md). We'll ask staff to demonstrate that process. We'll build only the missing steps for receipts, case grouping and public updates. A formal complaint can require contact details. Never promise that an anonymous report has reached the agency.
 - [PhilGEPS publishes quarterly files](../../technical/source-checks.md). Reviewers can use them when search fails. The Tacloban sample contains bids with missing award details. We still need one confirmed award and one example of a referral.
-- The [Tacloban road documents](../research/sources.md#dpwh-proposal-and-procurement-search) describe 115.91 metres and 751 metres under related records. We’ll use them to test whether reviewers preserve both scopes and ask for the applicable revision. We’ll keep the real proposal out of the complaint exercise.
-- [BetterGov, Bisto and COMPASS](../../technical/integrations.md#integration-order) have different roles. We’ll test the BetterGov project link, seek permission for Bisto observations and ask DBM to review a redacted export. A public budget lookup gives us no permission to file or publish a complaint.
+- The [Tacloban road documents](../research/sources.md#dpwh-proposal-and-procurement-search) describe 115.91 metres and 751 metres under related records. We'll use them to test whether reviewers preserve both scopes and ask for the applicable revision. We'll keep the real proposal out of the complaint exercise.
+- [BetterGov, Bisto and COMPASS](../../technical/integrations.md#integration-order) have different roles. We'll test the BetterGov project link, seek permission for Bisto observations and ask DBM to review a redacted export. A public budget lookup gives us no permission to file or publish a complaint.
 
 ## Numbers to settle
 
@@ -28,16 +30,17 @@ We’ll ask who can approve matches and referrals, how many reports staff handle
 | How much development fits? | At 15 hours each per week for 12 weeks, with 20% set aside, the team has 48 person-days. The [capacity estimate](roadmap.md#capacity-check) estimates 85 to 142. The low estimate leaves a gap of 37 person-days. |
 | How much field work can we support? | Reserve four review hours per week. Propose a four-week trial capped at 20 reports and 10 actionable cases. Stop if the queue exceeds staffed capacity or any serious safety or privacy concern arises. |
 
-## Leave with a decision record
+## Open decisions
 
 | Proposed lead | Bring back | Decision and date |
 |---|---|---|
 | @Zyxavy | The current CFMC route, evidence of receipt, anonymity policy and district contact. Ask BetterGov who owns the central form. @STR4T-coder can then test the entry link. | Open |
+| @STR4T-coder and @Zyxavy | Ask Bisto Proyekto for a blank inspection form, consent rules and independent review criteria. | Open |
 | @STR4T-coder | The minimum fields, shared-phone test, privacy review owner, hosting locations and restore plan. | Open |
-| Both developers and mentors | Weekly hours and the agreed March deliverable. Resolve the priority of verified locations, photo checks, notices and the read-only query service in the fellowship proposal. | Open |
+| Both developers and mentors | Available hours and the release scope for April. Resolve the priority of verified locations, photo checks, notices and the read-only query service in the fellowship proposal. | Open |
 | Operator and pilot partners | A named moderator, independent reviewer and backup, approved expenses, ongoing owner and stop procedure. | Open |
 | @Zyxavy and DBM mentor | Feedback on a proposed export, project identifiers and withdrawals. | Open |
 
-We’ll record each decision with its owner, due date and supporting evidence in the [decision log](../../adr/README.md). We’ll keep personal contacts in the operator's restricted records.
+We'll record each decision with its owner, due date and supporting evidence in the [decision log](../../adr/README.md). We'll keep personal contacts in the operator's restricted records.
 
-After the meeting, we’ll use the [build plan](mvp.md), [release checks](../../technical/testing.md#release-checks). If the office cannot accept reports or we lack time to finish safeguards, we’ll demonstrate the workflow with fictional data and record the field goal as unmet. We’ll pick the first [stretch experiment](stretch-goals.md) after reviewing the pilot evidence.
+We'll track progress against the [build plan](mvp.md) and [release checks](../../technical/testing.md#release-checks).

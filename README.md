@@ -39,7 +39,7 @@ People can file reports through several services. Following what happens after s
 - In a randomized study of over 600 Indonesian road projects, guaranteed government audits reduced missing expenditures, while grassroots monitoring alone had little average effect. [J-PAL](https://www.povertyactionlab.org/evaluation/combating-corruption-community-development-indonesia), [Olken 2007](https://econpapers.repec.org/RePEc:ucp:jpolec:v:115:y:2007:p:200-249)
 - In Peru, telling district governments that a civil society group, backed by the national comptroller, was monitoring their projects lowered project costs without causing delays. [EGAP](https://egap.org/resource/the-oversight-of-corruption-and-inefficiency-in-local-public-works-in-peru/)
 
-For the December review, see the [meeting brief](docs/for-humans/planning/meeting.md), [MVP build plan](docs/for-humans/planning/mvp.md) and [DPWH service guide review](docs/for-humans/research/dpwh-feedback.md).
+See the [onboarding notes](docs/for-humans/planning/meeting.md), [MVP build plan](docs/for-humans/planning/mvp.md) and [DPWH service guide review](docs/for-humans/research/dpwh-feedback.md).
 
 ## What the fellowship proposal covers
 
@@ -117,7 +117,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 
 ## Roadmap
 
-The table records the original fellowship proposal. Our [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) starts with onboarding on 21 December. We need mentor approval for changes to the proposed deliverables. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) explains what fits. Field testing depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
+The table records the original fellowship proposal. At onboarding on 21 December, the fellowship confirmed production readiness, field testing and live deployment as requirements. The [tentative schedule](docs/for-humans/planning/deliverables.md) places the Final Output on 2 April 2027. We need mentor approval for changes to the proposed deliverables. The [capacity review](docs/for-humans/planning/roadmap.md#capacity-check) explains what fits. Field testing depends on staffing and approval. [Roadmap](docs/for-humans/planning/roadmap.md) and [backlog](docs/technical/backlog.md)
 
 | Month | Milestone |
 |---|---|

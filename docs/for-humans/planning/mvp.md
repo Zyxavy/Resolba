@@ -1,6 +1,8 @@
 # What the team should build first
 
-Decision draft, 16 December 2026. [Meeting brief](meeting.md) · [Workflow diagrams](../workflows/service-workflow.md) · [Roadmap](roadmap.md)
+[Onboarding notes](meeting.md) · [Fellowship deliverables](deliverables.md) · [Workflow diagrams](../workflows/service-workflow.md) · [Roadmap](roadmap.md)
+
+The fellowship requires a production-ready service, field testing and live deployment. The 48 person-day example below covers a prototype only. We still need to agree on a release scope that fits our available hours.
 
 Our MVP focuses on allowing citizens to report infrastructure defects, even with unreliable connectivity. We group related reports into cases, route them to the responsible office, and allow citizens to track progress. We also distinguish government-reported resolutions from independently verified repairs. We intend to work with existing government systems wherever possible to avoid duplicating their processes.
 

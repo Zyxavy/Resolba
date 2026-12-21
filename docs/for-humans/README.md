@@ -2,7 +2,7 @@
 
 Our [footbridge example](workflows/case-workflow.md) shows why we handle reports and cases separately. Three residents report two defects on one bridge. Each resident gets a private receipt, and the office can respond once per defect.
 
-For onboarding, our [panel questions](overview/panel-questions.md) cover partner access, anonymous reporting, abuse prevention and what satellite imagery can tell us.
+Our [panel questions](overview/panel-questions.md) cover partner access, anonymous reporting, abuse prevention and what satellite imagery can tell us.
 
 ## Understand the proposal
 
@@ -21,7 +21,7 @@ Our [research findings](research/research.md) explain which decisions we can mak
 
 ## Plan the work
 
-1. We’ll bring the [meeting brief](planning/meeting.md) to the team discussion.
+1. We’ll use the [onboarding notes](planning/meeting.md) to prepare our [fellowship deliverables](planning/deliverables.md).
 2. We’ll compare the [first demonstration](planning/mvp.md) with the [available hours](planning/roadmap.md#capacity-check).
 3. We’ll check the [release requirements](../technical/requirements.md#release-gates) before discussing [optional experiments](planning/stretch-goals.md).
 

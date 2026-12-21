@@ -17,6 +17,8 @@ These are the roles we're proposing. Each partner still needs to agree to its pa
 
 ## Our first conversations
 
+The fellowship is coordinating with agencies. Mentors will help with introductions once assigned. We expect an update in early January 2027. We still need each partner to confirm access and permitted uses.
+
 @Zyxavy will lead the discussions and document how each partner identifies a report and returns a reply. @STR4T-coder will review the forms, evidence collection and access rules. We'll follow the [December schedule](../planning/roadmap.md#december-coordination-plan) and offer written questions if staff are unavailable.
 
 ### BetterGov
@@ -62,7 +64,7 @@ R means responsible, A means accountable, C means consulted, and I means informe
 | Q05 | COMPASS interface and required fields | DBM | Production COMPASS acceptance |
 | Q06 | Controller, lawful basis, sharing, retention, PIA | Operator/DPO | Any real citizen data |
 | Q07 | Geometry/photo rights and datasets | DPWH/Bisto | Verification expansion |
-| Q08 | Funding, staffing, post-March owner | WeSolve/BetterGov | Sustainable public launch |
+| Q08 | Funding, staffing, operator after handover | WeSolve/BetterGov | Sustainable public launch |
 | Q09 | Deadline/calendar and referral policy | CFMC | Overdue display beyond descriptive timestamps |
 | Q10 | Scope, hours, exams, release schedule | our team and mentors | Sprint plan |
 

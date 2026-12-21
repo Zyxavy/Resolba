@@ -1,6 +1,6 @@
 # Resolba design and delivery handbook
 
-Review draft, 16 December 2026.
+Updated after onboarding on 21 December 2026.
 
 Resolba is a proposed service for following Philippine public works reports. Residents keep private receipts. Offices can answer related reports together. The public timeline separates the office's decision from an independent check of the repair.
 
@@ -11,9 +11,9 @@ Resolba is a proposed service for following Philippine public works reports. Res
 - [Agent instructions](docs/for-agents/README.md) identify the files to consult and checks to run for each task.
 - The [glossary](docs/glossary.md) explains the terms and identifiers. The [decision log](docs/adr/README.md) records proposals, alternatives and reasons to revisit them.
 
-## Prepare for the meeting
+## After onboarding
 
-Start with the [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) and [partner questions](docs/for-humans/overview/stakeholders.md#our-first-conversations). Use the [meeting brief](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
+Start with the [tentative fellowship deadlines](docs/for-humans/planning/deliverables.md). Review the [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) and [partner questions](docs/for-humans/overview/stakeholders.md#our-first-conversations). Use the [onboarding notes](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
 
 ## Read the status of a claim
 

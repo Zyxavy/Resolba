@@ -1,5 +1,9 @@
 # Engineering backlog
 
+## Reporting checkpoints
+
+Use the [tentative submission dates](../for-humans/planning/deliverables.md) for planning. For the Inception Report, record progress on B01 through B04, the decisions still open and the staffing gap. For the Progress Report, attach test results for the implemented workflow and list any simulated exchanges. For the Final Output, document field results, the deployed version and handover. A passing local test cannot establish live deployment.
+
 ## Estimates and dependencies
 
 The estimates cover focused work in person-days. Small means 1 to 2, medium means 3 to 5, and large means 6 to 10. They exclude stakeholder waiting time and coordination. Split large issues before the sprint and confirm team hours before committing.
