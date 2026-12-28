@@ -12,7 +12,11 @@ When a site is available, offer similar cases from the approved public view only
 
 ## Receipt and recovery
 
-Show “Received by Resolba” with a reference and timestamp only after the server confirms storage. Offer “Save recovery code” separately using the locally generated secret. Explain that anyone with the code could access the report and that losing it may mean losing access. Never silently save it to a shared device. Keep secrets out of URLs and receipt responses. Explain that this receipt does not establish delivery to an office.
+Before sending on a shared phone, say “Keep this tab open until you get a receipt. If you close it first, the recovery code alone can’t retrieve the receipt.” Keep the request in memory. Offer a deliberate way to copy the code. If secure randomness is unavailable, explain that sending requires a supported browser and leave the text editable.
+
+After a lost reply, say “We couldn’t confirm receipt. Retry this submission in this tab.” Offer retry only with the original operation. If it is gone, explain “Your report may already have reached Resolba. Check for a saved receipt before filing again.” Offer approved help where available. Never claim that an office has received it.
+
+Show “Received by Resolba” with the reference and timestamp only after confirmed storage. Offer “Save recovery code” separately. Explain that private tracking needs both the reference and code, and anyone with both can open the report. Never silently save them on a shared device. Keep the secret out of URLs and server responses.
 
 Leave alerts off. If enabled later, show a preview and describe who processes the contact before asking for consent. Keep tracking available if verification fails or the resident declines.
 

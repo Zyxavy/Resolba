@@ -8,7 +8,7 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 |---|---|---|
 | C01 valid partner link; tampered amount, unsupported dataset, unsafe from | F01/T08 | source lookup authoritative, unsupported scoped out, no redirect/fetch |
 | C02 no contract, no GPS or photo | F02 | receipt and triage; no invented match |
-| C03 identical idempotency key (a unique request identifier used to recognize a retry); changed body; parallel retry | F02/F06 | same receipt, conflict for different body, one record |
+| C03 identical idempotency key (a unique request identifier used to recognize a retry); changed body; parallel retry | F02/F03/F06 | same receipt, conflict for different body, one record |
 | C04 private token vs public case ID; revoked token | F03/T01 | Show the receipt after commit without a contact. Deny reference-only, public ID, revoked token and verified contact alone. No secret in server responses, URLs, logs or exports. |
 | C05 corrupt/oversize/image metadata and face fixture | F04/T04 | quarantine, bounded decode, derivative sanitized, no public original |
 | C06 legitimate report with sensitive details; abusive report appeal | F05/F13 | Sensitive flags restrict access pending review. No automatic rejection or disclosure. Log the decision and allow appeal. Check that missing optional fields and matcher failure leave valid reports available to staff. |
@@ -42,10 +42,47 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 | C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
 | C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
 
+## Receipt and unmatched intake fixtures
+
+Use an isolated local database, disabled dispatch and the [prototype categories](implementation.md). Generate fresh credentials in memory for each scenario. Never put the credentials in fixtures or captured output. The following two fictional requests must compare equal under the [retry rule](offline-protocol.md#when-two-submissions-match).
+
+```json
+{"category":"defect","description":"Loose railing","source_reference":{"dataset":"dpwh","project":"00042","portal":"example-portal"},"observed_at":"2026-12-20T08:00:00+08:00"}
+```
+
+```json
+{
+  "observed_at": "2026-12-20T08:00:00+08:00",
+  "source_reference": {"portal":"example-portal","project":"00042","dataset":"dpwh"},
+  "description": "Loose railing",
+  "category": "defect"
+}
+```
+
+Start each row independently after the first request commits with 201 and its reply is dropped, except where the row specifies an empty database. Count all reports after the action. Use the original token and key unless stated.
+
+| Check | Action | Expected result | Reports |
+|---|---|---|---|
+| **C03, C28** | Retry with the second body after triage advances | 200, same ID, original time and initial triage state. Private status shows current triage. | 1 |
+| **C03** | From empty, submit both requests concurrently | One 201 and one 200, identical receipt | 1 |
+| **C03, C28** | Separately change the key, add a space inside the description, remove the portal, or replace the timestamp with `2026-12-20T00:00:00Z` | 409 for each independent change, no receipt | 1 |
+| **C03** | From empty, repeat the project member within the source object | 400 before saving | 0 |
+| **C28, C41** | Retire the category, make lookup unavailable or pause intake, then replay | 200 in each case with original receipt | 1 |
+| **C41** | Pause intake and attempt a new submission with fresh credentials | 503, keep unsent input available | 1 |
+| **C04, C28** | Revoke or expire the original credential, then replay | 410, no replacement | 1 |
+| **C04, C28** | Read the private receipt with a different token | 404, no report details | 1 |
+| **C28** | Simulate an independent resident posting the same key and body with a new token while intake is open | 201, distinct receipt with no information about the original | 2 |
+
+For C04, C25, C26 and C28, repeat the lost reply in the same tab and after restarting with a consented queue. Expect 200 and one record. Close a shared tab without storage and return with only the code. Expect recovery guidance, no automatic request, one existing record and no local private data. A saved draft without queue consent must stay unsent. With secure randomness disabled from the start, check that the text remains editable and neither queueing nor transmission occurs.
+
+For C02, C14, C30 and C32, start empty with lookup unavailable. Submit the first fixture and then a second fictional report with a new token and key using only `category` = `defect`, `description` = `Loose railing` and `site_context` = `east railing by the footbridge`. Expect two 201 responses, two private receipts and no automatic match or dispatch. Read both reports back before and after a source revision. Preserve the portal, dataset, leading zeros and site text. Verify that public output and logs omit the raw input.
+
 ## Additional scenarios for existing checks
 
 - **C06** — Submit legitimate reports from a shared network and a burst of repeated claims. Check proportionate limits, an accessible fallback, private review and appeal. A missing GPS tag alone cannot cause rejection.
 - **C08** — Repeat the exchange with an authorized manual route and a file import. A repeated acknowledgment must not create a second event. With permission withdrawn, block dispatch and keep the last supported status.
+- **F18 / B21** — With a fictional authorized partner, replay an observation twice and check one record and one delivery outcome. Withdraw permission and check that further imports stop.
+- **F19 / B21** — Simulate a missing approval, a frequency limit and a small group. Suppress unauthorized notices and identifying counts. A timeout must never count as delivery.
 - **F22 / B24** — For the optional [imagery experiment](experiments.md#satellite-imagery-and-road-stations), include obscured scenes, an unchanged comparison area and a site smaller than the available resolution. Confirm that no result updates a case automatically.
 
 ## Release checks
@@ -63,6 +100,14 @@ Use invented copies of the [source edge cases](source-checks.md). The required s
 | C42. An officer sends a Request for Action without proof of delivery to the destination office. | F07, F08 | Keep the desk entry and memorandum separately. Require proof for the destination and explicit acceptance before acknowledgment. |
 | C43. A document inquiry gets an answer or a defect gets a progress note. | F08, F09 | Separate reply and relay times. Neither message constitutes a repair. Withhold unapproved public text. |
 | C44. An 8888 reference or a transaction class arrives without an approved clock policy. | F07, F10 | Reconcile the prior ticket. Do not start a new timer or compute an official overdue flag using the Resolba receipt. |
+
+### Evidence beyond the numbered scenarios
+
+| Requirement | Procedure | Evidence |
+|---|---|---|
+| **F18, F19, F22** | [Partner and imagery scenarios](#additional-scenarios-for-existing-checks) | Separate conditional results for each feature |
+| **N09, N10** | [Device and build comparison](#short-framework-prototype-comparison-and-performance-checks) | Build sizes, lab timings and field sample status |
+| **N04** | C21 before intake, then operator monitoring | Record recovery during simulated outages. Report availability only after an agreed monthly observation period, with exclusions documented. |
 
 ## Test coverage and continuous integration
 
@@ -85,7 +130,9 @@ Compare production builds of React and SvelteKit with TypeScript. Build the same
 
 Prefer an Android phone with 2 GB of memory. Record its model, operating system and browser. Repeat cold and warm runs on constrained 4G, slow 3G and offline. Measure compressed HTML, CSS, JavaScript and font bytes on the initial route. Exclude optional map tiles and user evidence. Report JavaScript bytes separately. Measure time to a usable form, interaction latency, memory where available, task completion and recovery.
 
-Report lab medians and ranges against N09 and N10. Estimate a field 75th percentile only with a meaningful privacy-safe sample. Compare team experience, partner component reuse, hosting and maintenance. Record results in [decision 011](../adr/README.md). Both candidates must pass C25 through C29.
+Report lab medians and ranges against N09 and N10. Estimate a field 75th percentile only with a meaningful privacy-safe sample. Compare team experience, partner component reuse, hosting and maintenance. Record results in [decision 011](../adr/README.md). For B25, require both candidates to pass the client steps of C25 through C29 in both candidates against the same simulated API. Record each observed result and label simulated receipt, reconciliation and sanitization responses. If the time limit or missing device prevents a measurement, record the gap and keep the choice provisional.
+
+For B17, repeat C25 through C29 on the selected implementation with real local storage, database and evidence processing after B26 through B28. Only these integrated runs can satisfy those release checks. Record the N09 build measurements and N10 lab results separately from field evidence.
 
 Test rate limits and backoff, interrupted uploads, denied location, use without installation, stale lookup records, foreground-only retries, logout, caches and actual browser storage limits. Use Pytest for the backend, Vitest for the frontend and Playwright for browser flows. Test manually on real devices before the pilot.
 

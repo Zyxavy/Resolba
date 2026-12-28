@@ -9,8 +9,8 @@ The operator and Data Protection Officer will review this draft. Philippine RA 1
 | Data class | Purpose | Public | Authorized reviewer | Restricted |
 |---|---|---|---|---|
 | Official source record | identify project and provenance | approved source refs/title/stage | full permitted source | license-restricted raw records |
-| Original report | triage, response | never raw; approved summary only | assigned case staff as necessary | unsafe content restricted |
-| Contact | receipt recovery, opt-in updates | never | not by default | designated support only |
+| Original report including submitted reference and site context | triage, response | never raw; approved summary only | assigned case staff as necessary | unsafe content restricted |
+| Contact | opt-in updates only in the proposed workflow, no private access | never | not by default | designated support only |
 | Private tracking credential | authenticate reporter | never | never | hashed digest only, system |
 | Original photo / precise device GPS | assess evidence | never by default | authorized evidence reviewer | sensitive material and legal holds |
 | Redacted derivative / asset location | public accountability | approved only, safety-reviewed | approved and contextual data | original still restricted |

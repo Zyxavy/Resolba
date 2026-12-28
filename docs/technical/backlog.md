@@ -13,7 +13,7 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 | B01 | P0 | Confirm routing with CFMC, portal ownership with BetterGov, evidence permissions with Bisto Proyekto and export requirements with DBM | @Zyxavy | M | none | Q01 through Q05 tracked, redacted samples |
 | B02 | P0 | PIA, operator and pilot safety | @STR4T-coder + @Zyxavy | M | B01 | Q06, G1 approval before live |
 | B03 | P0 | Repo skeleton, Compose, CI, test fixtures | @Zyxavy | M | none | repeatable dev, no secrets |
-| B04 | P0 | Accessible intake prototype and UX test | @STR4T-coder | M | B01,B25 | F01 through F03, N01 through N02 design tested |
+| B04 | P0 | Accessible intake prototype and UX test | @STR4T-coder | M | B25 comparison for local work, B01 for partner validation | F01 through F03 and N01 through N02 tested locally with fictional categories. Record partner validation separately |
 | B05 | P0 | Project/source reference model and importer | @Zyxavy | L | B03 | F01/C14; unresolved mapping between identifier systems supported |
 | B06 | P0 | Intake, scoped receipt, idempotency | @Zyxavy | M | B03,B05 | F02 through F03/C02 through C04 |
 | B07 | P0 | Intake UI and receipt recovery | @STR4T-coder | M | B04,B06 | C01 through C04 browser tasks |
@@ -34,9 +34,9 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 | B22 | P2 | Photo similarity calibration | @Zyxavy | M | B08,B19 | F20/C18 labeled sample |
 | B23 | P2 | Read-only MCP adapter | @Zyxavy | S | B15 | F21/C19 |
 | B24 | P2 | Satellite/station feasibility | Both | S | B14 | F22 rights and data assessment |
-| B25 | P0 | Compare SvelteKit and React prototypes and record the decision | Both | S | none | Same reporting slice on low-end phone, measured budgets and maintenance fit |
+| B25 | P0 | Compare SvelteKit and React prototypes and record the decision | Both | S | none | Both candidates pass client steps of C25 through C29 with simulated responses. Record N09/N10 measurements, device and maintenance fit in ADR 011. Reserve integrated checks for B17 |
 | B26 | P0 | PWA shell, IndexedDB drafts and explicit outbox | @STR4T-coder | L | B04,B06,B07 | F23/C25 through C27, storage and update tests |
-| B27 | P0 | Per-report retry scope and lost receipt recovery | @Zyxavy | M | B06 | F03/F23/C25,C28, atomic replay and secret protection |
+| B27 | P0 | Per-report retry scope and lost receipt recovery | @Zyxavy | M | B06 | F03/F23/C03,C25,C28,C41, [replay fixtures](testing.md#receipt-and-unmatched-intake-fixtures) and secret protection |
 | B28 | P0 | Low-data evidence, independent retries, provenance | Both | M | B08,B26,B27 | F24/C29, text survives failed uploads |
 | B29 | P1 | Approved formal original resumable upload | Both | M | B28,B02 | formal path policy and complete digest; defer if no approval |
 

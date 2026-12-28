@@ -6,6 +6,12 @@
 
 The [proposal](../../../README.md) records fellowship commitments. The [onboarding notes](meeting.md) add production readiness, field testing and live deployment. The [requirements](../../technical/requirements.md) and [architecture decisions](../../adr/README.md) describe proposed behavior. This audit changes no commitment, priority, approval or test result.
 
+## Phase 1 follow-up
+
+The findings below describe the audited snapshot. The proposed [retry rules](../../technical/offline-protocol.md#when-two-submissions-match), [shared-phone guidance](../../technical/ux.md#receipt-and-recovery), [unmatched input mapping](../../technical/domain-model.md#unmatched-intake) and [acceptance fixtures](../../technical/testing.md#receipt-and-unmatched-intake-fixtures) now address the first three decisions. The [backlog](../../technical/backlog.md) separates local work from partner validation and the [test plan](../../technical/testing.md#evidence-beyond-the-numbered-scenarios) separates simulated, integrated and field evidence.
+
+Q10, the framework selection, retention policy and partner approvals remain open. The [interface checklist](../../technical/implementation.md) tracks contract work for later phases. No implementation checks have run.
+
 ## First implementation decisions
 
 ### 1. Define an identical retry

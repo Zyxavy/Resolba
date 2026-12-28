@@ -29,7 +29,13 @@ paths:
   /reports:
     post:
       operationId: submitReport
-      description: Submit an anonymous text report. The client generates a 256-bit secret for each report before sending it. A retry with the same secret, key and canonical body returns the original receipt. Rate limits and fresh abuse checks leave the retry scope unchanged. Contracts for scoped evidence uploads and optional contact are pending.
+      description: >-
+        Submit an anonymous text report. The client generates a 256-bit secret for each report before sending it.
+        Apply the [versioned retry comparison](../docs/technical/offline-protocol.md#when-two-submissions-match)
+        and [processing order](../docs/technical/offline-protocol.md#processing-order).
+        Check existing operations before current category, lookup or intake-pause rules.
+        A new token starts a separate scope. Rate limits and fresh abuse checks leave the scope unchanged.
+        Contracts for scoped evidence uploads and optional contact are pending.
       security: [{ReporterToken: []}]
       parameters:
         - {$ref: '#/components/parameters/IntakeIdempotency'}
@@ -47,17 +53,27 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Receipt'}
         '200':
-          description: Original durable receipt returned to a matching retry. The server creates no duplicate record and returns no token.
+          description: Original durable receipt including the initial triage state returned to a matching retry. The server creates no duplicate record and returns no token.
           headers:
             Cache-Control: {schema: {type: string, example: no-store}}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Receipt'}
-        '400': {$ref: '#/components/responses/Error'}
-        '410': {$ref: '#/components/responses/Error'}
-        '422': {$ref: '#/components/responses/Error'}
-        '503': {$ref: '#/components/responses/Error'}
-        '409': {$ref: '#/components/responses/Error'}
+        '400':
+          $ref: '#/components/responses/Error'
+          description: Malformed request, duplicate JSON member or invalid Unicode.
+        '410':
+          $ref: '#/components/responses/Error'
+          description: Known expired or revoked credential or retained deletion marker. Stop replay.
+        '422':
+          $ref: '#/components/responses/Error'
+          description: New input failed schema or category validation.
+        '503':
+          $ref: '#/components/responses/Error'
+          description: New intake paused or replay history unavailable. Preserve the operation.
+        '409':
+          $ref: '#/components/responses/Error'
+          description: Existing token scope with changed key or body. No replacement created.
         '429': {$ref: '#/components/responses/Error'}
   /reports/{receipt_id}:
     parameters:

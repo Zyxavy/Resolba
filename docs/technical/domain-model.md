@@ -24,11 +24,24 @@ BetterGov's `(bettergov, dpwh, house-reading:848)` identifies a source record. D
 
 Keep the exact reference submitted with each report, even if its mapping is pending. A case can point to a project, contract or source reference. Record and display the match state. Preserve historical submissions when a source version changes.
 
+### Unmatched intake
+
+Store the following [ReportInput](../../specs/openapi.yaml) values on the private report independently of any resolved match. Apply the original report’s access and retention rules to all of them. Exclude raw values from logs, public projections and exports.
+
+| Request | Private record |
+|---|---|
+| Required `category` and `description` | `category` and `private_description`, both required |
+| Optional `site_context` and `claimed_contract_ref` | Separate nullable text fields with the same names. Preserve leading zeros and free text. |
+| Optional `source_reference` | `submitted_reference` holds the exact dataset and project strings and the portal string if supplied. Preserve omitted fields. Keep `source_record_id` null until a source is resolved. |
+| Optional `observed_at` | Nullable observation time. Keep the server receipt time separate. Compare the original timestamp string on retry before conversion. |
+
+Require at least one of the three context fields. A later match must preserve the original submission. Keep mapping history separately and never fabricate a source snapshot for a failed lookup.
+
 ## Case and evidence
 
 | Entity | Fields (minimum) | Constraints |
 |---|---|---|
-| reports | id, receipt_id opaque, source_channel, source_event_id nullable, source_record_id nullable, claimed_contract_ref nullable, category, private_description, observed_at nullable, received_at, triage_state, private_location nullable, publication_state | partner idempotency scoped by channel+event ID; direct anonymous intake scoped by client token digest + stable key; require category+description and reference or location/context; no public exposure |
+| reports | id, receipt_id unique opaque, source_channel, source_event_id nullable, source_record_id nullable, submitted_reference nullable, site_context nullable, claimed_contract_ref nullable, category, private_description, observed_at nullable, received_at, triage_state, private_location nullable, publication_state | partner idempotency scoped by channel+event ID; direct anonymous intake scoped by client token digest + stable key; require category+description and reference or location/context; no public exposure |
 | report_access | report_id, token_digest, expires_at nullable, revoked_at, optional_contact_id | client-generated 256-bit secret never stored raw server-side; keyed digest, rotate/revoke; unique token |
 | contacts | id, encrypted_contact, verified_at, purpose, retention_until | separate restricted storage; optional; never exported |
 | cases | id, public_id, canonical_case_id nullable, category, processing_state, current_cycle_id nullable, version, created_at, updated_at | unique non-sequential public_id; no self redirect; merge graph acyclic |
@@ -66,11 +79,11 @@ Apply retention rules and legal holds to restricted records and backups. Exclude
 
 | Record | Fields / invariants |
 |---|---|
-| `intake_idempotency` | token_digest, idempotency_key, canonical_body_hash, report_id, created_at; unique token_digest for one report, unique scope+key; same token/key/body replays receipt, mismatched key/body conflicts; commit with report and access digest |
+| `intake_idempotency` | token_digest, idempotency_key, comparison_version, canonical_body_hash, report_id, initial_triage_state, created_at; unique token_digest for one report, unique scope+key; same token/key/body replays receipt, mismatched key/body conflicts; commit with report and access digest |
 | `evidence_uploads` (proposed) | report_id, client_evidence_id, expected_byte_count, received_hash, representation, state, expires_at; unique report+client_evidence_id; retry/reconcile same item; never equate transport completion with approval |
 | Client IndexedDB `drafts`, `outbox`, `evidence_blobs` | local IDs, schema version, request content snapshot, consent timestamp, stable key/token, state, attempt metadata, optional attachment blobs; local-only until actual transmission; separate from server domain records |
 
-Keep the retry mapping while the report exists and the token remains valid. If retention or revocation prevents recovery, reject the retry. Never create a replacement report silently. Keep secrets out of logs, exports and staff events.
+Reconstruct the original receipt from the immutable receipt ID and received time plus the initial triage state. Apply the [versioned comparison rule](offline-protocol.md#when-two-submissions-match). Keep the retry mapping while the report exists and the token remains valid. If retention or revocation prevents recovery, reject the retry. Never create a replacement report silently. Keep secrets out of logs, exports and staff events.
 
 Use server receipt time for intake. Treat observation and draft times as client claims. Record whether the device sent `client_processed` or `original` bytes, the transformation and version, the digest of received bytes and the declared location source and accuracy. A digest covers only the bytes the server received. See the [offline protocol](offline-protocol.md).
 

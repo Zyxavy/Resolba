@@ -24,11 +24,34 @@ Request persistent storage where supported. Handle denial, quotas, eviction and 
 
 ## How anonymous submissions and receipt recovery work
 
-1. Before the first send, use Web Crypto to generate a 256-bit secret and a random idempotency key for the report. Encode the 32-byte secret as 43 characters of unpadded base64url. When the user permits local storage, save the credentials with the fixed canonical input and consent. Use the approved online fallback if secure randomness is unavailable.
-2. Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. The server rechecks the source, issue category, limits and abuse controls. A fresh session, rate limit or challenge leaves the retry identity unchanged. Partner adapters use their own source-event deduplication rules.
-3. Commit the report, keyed token digest, scoped operation key, body hash and receipt in one transaction. The digest uniquely identifies the report. The server returns 201 for creation, 200 for a matching retry and 409 for a mismatch, without exposing another report. A different token cannot recover the original receipt. The server never stores the plaintext token or echoes it in the response. Keep headers, bodies and secrets out of logs. Keep the mapping while the report and credential are valid. Follow approved rules for revocation and expiry. Keep a minimal deletion marker where lawful and needed to prevent duplicate creation. Require reconciliation if retry history expires.
-4. If the response is lost after commit, retry with the same token, key and request body, even after a restart or an expired abuse-check session. The private status endpoint requires the receipt ID and the same token. Provide a way to copy or save the credential safely. Keep both the credential and receipt ID out of public links. If local storage or the credential is lost, recovery depends on whether an approved optional contact method is available. On shared devices, keep credentials in memory, warn that a reload clears them and offer a safe way to copy them before sending.
-5. Mark the report received only after an authenticated HTTPS response confirms the receipt. Keep ambiguous responses pending for retry and track attachments separately. Independently created submissions can still produce duplicates.
+Generate a fresh 256-bit secret and random operation key with Web Crypto before the first attempt. Encode the 32-byte secret as 43 characters of unpadded base64url. If secure randomness is unavailable, keep the form editable and disable submission and queueing. Explain how to try a supported browser. Never substitute a weaker secret.
+
+Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. Freeze the input and credentials before sending. Persist them together only with explicit consent to store the credential and queue the report. Keep shared-phone submissions in memory. A fresh abuse challenge or session never changes the operation. Partner events use separate source-event deduplication.
+
+### When two submissions match
+
+For version 1, compare the complete [ReportInput](../../specs/openapi.yaml) object before applying defaults or looking up a source. Reject malformed JSON, duplicate member names at any depth and invalid Unicode with 400. Compare decoded strings exactly. Ignore JSON formatting, escape spelling and object member order at every depth. Preserve spaces inside strings, case, leading zeros and timestamp spelling. Omission differs from an empty value. Never add source lookup results, server times, attachments or session data to the comparison.
+
+For the stored body hash, serialize valid input as compact UTF-8 JSON with keys sorted recursively in ascending code point order. Escape double quotes and backslashes with a backslash, and control characters U+0000 through U+001F as lowercase four-digit Unicode escapes. Leave other characters literal. Store the comparison version with the hash and retain that rule for existing retries.
+
+### Processing order
+
+1. Check request limits, header syntax, JSON parsing and abuse controls. A 429 leaves the operation unchanged. Use the keyed token digest to locate and serialize access to the operation. Never log credentials or request bodies.
+2. Reject known expired or revoked credentials and retained deletion markers with 410. If replay history cannot be checked, return 503 and reconcile before accepting new work. For 410 or an unresolved history gap, stop automatic retries and offer help. Never silently create a replacement. Retention and marker policy require operator approval before live use.
+3. For a valid existing operation, return 409 if the key or body differs. Otherwise return 200 with the original receipt, including its original triage state. Check this before applying a new intake pause, category change or source lookup. Use private status for current information.
+4. For a new operation, return 503 during an intake pause. Otherwise validate the schema and current category rules (422 on invalid input). Preserve an unresolved reference for review. Commit the report, access digest, scoped key, versioned body hash and original receipt atomically. Return 201 only after commit. If another request won the same scope, recheck the committed operation under steps 2 and 3. A different token identifies a separate scope and cannot retrieve the first receipt.
+5. Confirm receipt only on a valid HTTPS success response. Keep uncertain attempts pending. Retry attachments independently. Independently created submissions can still produce duplicates.
+
+### Recovery on the device
+
+| Situation | What the resident can do |
+|---|---|
+| Reply lost, original tab still open | Retry the frozen request with the same token and key. Keep it in memory on a shared phone. |
+| Reply lost, app restarted with an intact authorized queue | Restore the same operation and retry under the original consent. A saved draft alone grants no sending permission. |
+| Reply lost, tab closed without a saved queue or storage lost | A copied code alone cannot reconstruct the key and body. Show recovery guidance when the resident returns for help. Never infer failure, automatically recreate the submission or retain a hidden local marker. |
+| Receipt already obtained | Use the receipt ID and secret together for private status. Neither alone nor an alert contact authorizes access. Keep both out of public links. |
+
+Use the [shared-phone messages](ux.md#receipt-and-recovery) before sending and during recovery.
 
 ## How we transfer evidence
 
@@ -47,7 +70,7 @@ Before B28 and B29, agree on the upload contract. Formal transfers require polic
 
 Give the sync coordinator a short device-local lease so two tabs avoid concurrent sends. Enforce uniqueness on the server. Try sending when the app opens, the connection changes, the user retries or Background Sync runs on a supported browser. Confirm availability with the server.
 
-Retry timeouts, network failures and transient 5xx responses. Increase the delay with small random variations. The proposed range is 2 seconds to 5 minutes. After five consecutive failures, pause until the next foreground or manual attempt. For 429 responses, honor `Retry-After`. Stop and ask the user to act on invalid 4xx responses, conflicts or expired or revoked credentials. Send only queued drafts with consent and stop retries after cancellation. Show each item's progress and the total waiting to send.
+Retry timeouts, network failures and transient 5xx responses. Increase the delay with small random variations. The proposed range is 2 seconds to 5 minutes. After five consecutive failures, pause until the next foreground or manual attempt. For 429 responses, honor `Retry-After`. For an explicit pause or unresolved replay history, retain the operation and wait for service recovery before retrying. Stop and ask the user to act on invalid 4xx responses, conflicts or expired or revoked credentials. Send only queued drafts with consent and stop retries after cancellation. Show each item's progress and the total waiting to send.
 
 Delete local content and files after receipt and attachment reconciliation. Keep credentials only by choice. Check abandoned drafts on the next visit after the proposed seven-day expiry. Warn before deleting pending items. A closed browser cannot guarantee a timer. Clearing device data leaves server records intact.
 

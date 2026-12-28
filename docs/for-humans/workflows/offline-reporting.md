@@ -8,12 +8,14 @@ Imagine a resident opens our form online and loses signal at the footbridge. We 
 - **Waiting to send.** We ask separately whether the resident wants us to send the report when the connection returns. If the browser can’t send it in the background, the resident can retry manually.
 - **Received by Resolba.** We show this only after the server confirms the receipt. If the reply gets lost, we retry the same submission. A failed photo upload leaves the written report intact.
 
-We’ll remind residents to keep their private recovery secret somewhere safe. Clearing the phone can erase an unsent draft or the only copy of that secret. It won’t cancel a report we’ve already received.
+On a shared phone, keep the tab open until the receipt arrives. If the connection drops, retry in that tab. After a restart, retry works only if the resident chose to save and queue the report and the browser kept it. A saved draft alone won’t send itself.
+
+Keep the receipt reference and recovery code safe. Both are needed to check progress. If the tab closes before the receipt arrives and there’s no saved queue, the code alone can’t recover the submission. It may already have reached Resolba. Check for a saved receipt before filing again. Clearing the phone won’t cancel a report we’ve received.
 
 ![Offline draft, submission and receipt recovery](../../assets/diagrams/offline-reporting.png)
 
 ## How we’ll test receipt recovery
 
-We’ll disconnect the phone just after the server saves a report, reopen the app and retry. We should get the original receipt back. Then we’ll interrupt the photo upload and retry just the photo. We’ll ask the resident what they think the office knows at that point.
+With a saved and authorized queue, we’ll disconnect the phone just after the server saves a report, reopen the app and retry. We should get the original receipt back. Then we’ll interrupt the photo upload and retry just the photo. We’ll ask the resident what they think the office knows at that point.
 
 See the [offline protocol](../../technical/offline-protocol.md) for device storage, retries and upload rules. The [release tests](../../technical/testing.md) cover low storage and shared phones.

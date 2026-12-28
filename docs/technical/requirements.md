@@ -35,8 +35,8 @@ Show the reviewed description, stage, responsible office, redacted timeline and 
 | ID | Priority | Requirement | Acceptance test |
 |---|---|---|---|
 | F01 | P0 | Accept existing BetterGov link and direct lookup | Resolve the dataset and project on the server. Ignore altered titles and amounts. Let the resident correct a bad reference. Allow return links only to approved origins. |
-| F02 | P0 | Intake with or without verified contract | Accept a category, short description and reference or site context. Let the resident omit an account and photo. Queue unmatched records for review. Issue a receipt only after commit. |
-| F03 | P0 | Anonymous tracking and optional contact | Require a separate secret for private access. Before transmission the browser generates 256 bits of cryptographically secure randomness per report. Store a keyed digest on the server. Keep tokens out of responses, URLs, logs, analytics and exports. Return the same receipt for a matching authorized retry. |
+| F02 | P0 | Intake with or without verified contract | Accept a category, short description and reference or site context. Let the resident omit an account and photo. Preserve [submitted site and reference fields](domain-model.md#unmatched-intake) even when lookup fails. Queue unmatched records for review. Issue a receipt only after commit. |
+| F03 | P0 | Anonymous tracking and optional contact | Require a separate secret for private access. Before transmission the browser generates 256 bits of cryptographically secure randomness per report. Store a keyed digest on the server. Keep tokens out of responses, URLs, logs, analytics and exports. Apply the [retry and recovery rules](offline-protocol.md#processing-order). Return the original receipt for a matching authorized retry. Require both receipt ID and secret for private status. Disable sending and queueing without secure randomness. |
 | F04 | P0 | Safe evidence intake | Quarantine each image. Check type, size and decoding limits. Review metadata and prepare a sanitized copy. Require approval before publication. Keep the report usable without an image. |
 | F05 | P0 | Screening, prioritization and content review | Automatically check completeness and prioritize exceptions under the [triage rules](case-rules.md#automated-triage). Keep flagged sensitive material private. Let a reviewer request details, accept, restrict, reject or refer with a reason. Require separate publication approval. Exclude restricted content from exports. |
 | F06 | P0 | Consolidate reports | Suggest matches with reasons. Offer residents only approved public cases. Require an authorized human reviewer to confirm each link. Preserve receipts and event sources. Record reasons for merges and splits. Never discard a report during automatic matching. |
@@ -92,7 +92,7 @@ Record the observation date, description and context. Accept reports without pho
 | G4 | Live routing evidence or a labeled sandbox, plus approved integration and export mapping or a documented blocker |
 | G5 | Evaluation and an operational owner |
 
-Complete G1 through G3 before collecting real public reports. Assess F15 during G4 and G5. Official integration requires partner acceptance.
+Complete G1 through G3 before collecting real public reports. Assess F15 during G4 and G5. Official integration requires partner acceptance. A G4 sandbox result can document a blocked exchange. Track actual field testing, live deployment and operator handover separately under [F15 and the fellowship deliverables](../for-humans/planning/deliverables.md).
 
 ## Offline scope and priority
 
