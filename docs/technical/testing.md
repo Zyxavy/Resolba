@@ -44,6 +44,8 @@ Use synthetic records in the repository and continuous integration. Keep real pi
 
 ## Receipt and unmatched intake fixtures
 
+Run the [database checks](database.md#local-checks) first for the storage portion. Exercise HTTP responses, permissions, concurrent clients and device behavior separately.
+
 Use an isolated local database, disabled dispatch and the [prototype categories](implementation.md). Generate fresh credentials in memory for each scenario. Never put the credentials in fixtures or captured output. The following two fictional requests must compare equal under the [retry rule](offline-protocol.md#when-two-submissions-match).
 
 ```json

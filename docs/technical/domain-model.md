@@ -1,5 +1,7 @@
 # Domain model and data dictionary
 
+This page describes the logical records. The [field dictionary](data-dictionary.md) lists physical columns and nullability. The [database guide](database.md) explains how to exercise the [proposed schema](../../specs/schema.sql) with fictional data and which rules the service must implement.
+
 Resolba stores budget entries, awarded contracts, physical infrastructure, citizen reports and cases as separate records. It keeps source records and documents how reviewers establish each link. Similar names and identifiers warrant review before a match.
 
 This proposed logical model precedes production migrations. Use universally unique identifiers for internal records unless a field specifies otherwise. Enforce PostgreSQL constraints and foreign keys. Store timestamps in UTC with `timestamptz`, commit revisions in transactions, index public IDs, and use separate schemas for restricted and private records. Keep official reference strings verbatim and store a normalized search value separately. Preserve leading zeros.
