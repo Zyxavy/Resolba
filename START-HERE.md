@@ -13,6 +13,8 @@ Resolba is a proposed service for following Philippine public works reports. Res
 
 ## After onboarding
 
+The [28 December documentation audit](docs/for-humans/planning/documentation-audit.md) identifies decisions for the first receipt test and scope questions for mentors.
+
 Start with the [tentative fellowship deadlines](docs/for-humans/planning/deliverables.md). Review the [December coordination plan](docs/for-humans/planning/roadmap.md#december-coordination-plan) and [partner questions](docs/for-humans/overview/stakeholders.md#our-first-conversations). Use the [onboarding notes](docs/for-humans/planning/meeting.md) to compare the [MVP plan](docs/for-humans/planning/mvp.md) with the time we have and the decisions we need from partners.
 
 ## Read the status of a claim
