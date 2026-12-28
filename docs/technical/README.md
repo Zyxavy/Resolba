@@ -17,7 +17,7 @@ For storage work, start with the [database guide](database.md), [field dictionar
 
 ## Build and release
 
-Start with the [backlog](backlog.md). Compare the [draft API](../../specs/openapi.yaml) with the [unresolved interfaces](implementation.md) before implementing a task. The [MVP plan](../for-humans/planning/mvp.md) estimates a prototype with fictional data.
+Use the [API guide](api.md) for examples and offline contract checks. Start with the [backlog](backlog.md). Compare the [draft API](../../specs/openapi.yaml) with the [implementation checks](implementation.md) before implementing a task. The [MVP plan](../for-humans/planning/mvp.md) estimates a prototype with fictional data.
 
 Before collecting real reports, review the [release gates](requirements.md#release-gates) and [operations plan](operations.md). Keep [optional experiments](experiments.md) separate from release evidence.
 

@@ -8,9 +8,9 @@
 4. For [local tests](testing.md#receipt-and-unmatched-intake-fixtures), use fictional category codes `defect` and `location_mismatch` with no active route. B01 can proceed in parallel. Before live use, agree on pilot categories and an alternative for unsupported reports with CFMC. Confirm the policy version, coverage, recipient, delivery evidence and escalation owner before enabling any route.
 5. Start with private photographs. Enforce [the upload limits](security.md) and let a reviewer withhold an entire image. Approval of a text summary grants no media permission. Retain a private appeal path even if no public case exists.
 
-## Interfaces to settle before implementation
+## Interface review before implementation
 
-The [OpenAPI draft](../../specs/openapi.yaml) covers lookup, text intake, private status, staff transitions and assessments, public cases and exports. It omits the operations below. Review the proposed boundaries with the named owner, write the schema and a negative test, then implement the operation. The names here describe work for the team. They do not advertise live routes.
+The [OpenAPI draft](../../specs/openapi.yaml) now covers these proposed exchanges. Review the [contract guide and storage dependencies](api.md) with the named owners. Run the fictional examples and exercise each denial against the implementation before release.
 
 | Work and owner | Input and rule | Failure test |
 |---|---|---|
@@ -21,7 +21,7 @@ The [OpenAPI draft](../../specs/openapi.yaml) covers lookup, text intake, privat
 | Publication, @STR4T-coder and @Zyxavy, B13 and B15 | A publisher approves exact fields and media versions. A withdrawal blocks reads, replaces snapshots and records correction instructions. | A queued export, cache or restore cannot republish the old version. Check nested reference fields. |
 | Access, @STR4T-coder, B09 | Map approved identity, role, office and expiry. Require a second reviewer for a grant to publish. Document revocation and emergency withdrawal. | A revoked session loses access to lists, files, exports under review and individual cases. |
 
-For B07, specify the reviewed private timeline even when there is no public case (C04, C39). For B09 through B11, define scoped staff list and detail reads that supply the current version and cycle ID. Require a disposition for closure and reject stale changes (C09 through C11). For B13 and B15, define an explicit public reference field list, a closed export envelope and versioned CSV columns. Check for unexpected nested fields before and after restore (C13, C40). These remain draft contract tasks.
+Test the private timeline without a public case (C04, C39), staff reads and closure preconditions (C09 through C11), and nested public fields across JSON, CSV and restored revisions (C13, C40).
 
 Before release, the operator must decide whether to support optional contact and precise location collection. Leave those fields out of the prototype request. Use text context and test coordinates on the asset record. If an agency needs a named complaint, tell the person what that office requires and offer its official channel. Never silently convert anonymous intake into identified filing.
 

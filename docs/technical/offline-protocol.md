@@ -57,14 +57,14 @@ Use the [shared-phone messages](ux.md#receipt-and-recovery) before sending and d
 
 Save text first. Let the resident preview optional resizing or compression. Record the transformation, source and accuracy separately. Start with up to three images under the [upload limits](security.md). Transfer one at a time on low-memory devices.
 
-The following upload operations still need an OpenAPI contract.
+The [API contract](api.md) proposes the following pilot operations.
 
 1. Reserve a short-lived session with the report token, stable device-generated evidence ID, representation and size. Restrict the session to the authorized operations.
 2. Upload to quarantine. If the reply is ambiguous, query the session. Renew an expired session with the same evidence ID.
 3. Finalize the upload and check the server digest and size. Enforce report ownership and safe retries on reservation and completion.
 4. Show byte progress when available. Transfer completion leaves validation and publication pending. Retry failed files individually or continue with incomplete evidence. Preserve the text receipt.
 
-Before B28 and B29, agree on the upload contract. Formal transfers require policy approval. Preserve original bytes in restricted storage. Support resumable chunks or multipart uploads with expiry and reconciliation. Verify the full digest. Label compressed copies accurately. Require quarantine, bounded decoding, metadata review, a separate sanitized copy and human approval. See [verification](verification.md) and [security](security.md).
+For B28, validate the whole-file contract with interrupted transfers. Agree on a separate resumable contract before B29. Formal transfers require policy approval. Preserve original bytes in restricted storage. Support resumable chunks or multipart uploads with expiry and reconciliation. Verify the full digest. Label compressed copies accurately. Require quarantine, bounded decoding, metadata review, a separate sanitized copy and human approval. See [verification](verification.md) and [security](security.md).
 
 ## How we retry, remove local data, and update the app
 

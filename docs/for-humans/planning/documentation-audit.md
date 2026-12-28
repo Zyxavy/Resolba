@@ -57,6 +57,8 @@ The [project context](../overview/project-context.md) already identifies scope c
 
 ## Interfaces to settle before their features
 
+The [Phase 3 contract guide](../../technical/api.md) covers the gaps below from the 0.2 snapshot. Runtime authorization, persistence and partner acceptance remain pending.
+
 The [interface checklist](../../technical/implementation.md) already assigns evidence, follow-up, review, delivery, publication and access work. Keep it as the single list. Add these omissions to the corresponding tasks when revising the contract.
 
 | Area and owner | Gap in [OpenAPI 0.2](../../../specs/openapi.yaml) | Example acceptance check |

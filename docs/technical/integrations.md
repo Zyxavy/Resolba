@@ -76,6 +76,8 @@ The proposed outbound message includes `event_id`, `case_ref`, `source_reference
 
 The response includes the partner event ID, external case ID, status code, `occurred_at`, agency organization, disposition and reason, evidence references and revision. Verify inbound signatures and timestamps or use mutual TLS. Check for replays, validate the schema, and enforce the partner namespace and authorized mappings. Queue unknown statuses, conflicts and unmatched cases for reconciliation. Confirm CFMC permission before live sends. Verify agency acknowledgment separately from email transmission. In the reconciliation report, list unresolved delivery IDs, external references and age. Omit personal information.
 
+The [API guide](api.md#authorization-and-replay) describes the fictional outbound referral and authenticated event schemas. The [paired export examples](api.md#case-exports) are for review only.
+
 ## Bisto Proyekto
 
 Ask Bisto which identifiers, observations, permissions and safety rules it uses. The proposed P1 interface accepts an approved transfer under a partner account. Require a unique `source_event_id`, reference, safe observation and evidence rights. Return the outcome of accepted, rejected or duplicate and the applicable receipt.

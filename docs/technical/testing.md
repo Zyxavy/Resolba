@@ -113,6 +113,8 @@ Use invented copies of the [source edge cases](source-checks.md). The required s
 
 ## Test coverage and continuous integration
 
+Run the [offline contract checks](api.md#try-the-contract) when modifying schemas or fictional exchanges. Keep runtime and partner results separate.
+
 - Unit tests cover transitions, labels, policy, permissions and distance calculations.
 - Integration tests run PostgreSQL and PostGIS migrations, event and outbox writes, quarantine, duplicate requests and partner stubs.
 - Browser tests follow the resident, reviewer, district staff, independent reviewer and public reader.

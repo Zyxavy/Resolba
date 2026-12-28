@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-20T08:00:00Z",
+  "items": [
+    {
+      "public_id": "bridge-one",
+      "publication_version": 1,
+      "summary": "East railing under review",
+      "source_reference": {
+        "source_system": "example",
+        "dataset": "dpwh",
+        "source_key": "00042",
+        "source_version": "demo-1",
+        "stage": "proposal"
+      },
+      "processing_state": "triage",
+      "verification_state": "not_applicable",
+      "overdue": null,
+      "events": [
+        {
+          "type": "review",
+          "recorded_at": "2026-12-20T08:00:00Z",
+          "summary": "Review started"
+        }
+      ]
+    }
+  ]
+}

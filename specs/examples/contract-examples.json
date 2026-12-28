@@ -1,0 +1,199 @@
+{
+  "ReportInput": {
+    "category": "defect",
+    "description": "Loose railing",
+    "site_context": "East footbridge",
+    "suggested_public_id": "bridge-one"
+  },
+  "Receipt": {
+    "receipt_id": "demo-receipt",
+    "triage_state": "received",
+    "received_at": "2026-12-20T08:00:00Z"
+  },
+  "PrivateStatus": {
+    "receipt_id": "demo-receipt",
+    "triage_state": "under_review",
+    "timeline": [
+      {
+        "type": "review",
+        "recorded_at": "2026-12-20T08:00:00Z",
+        "summary": "Review started"
+      }
+    ]
+  },
+  "FollowUp": {
+    "kind": "correction",
+    "text": "East side of the footbridge."
+  },
+  "UploadInput": {
+    "client_evidence_id": "00000000-0000-4000-8000-000000000001",
+    "bytes": 812,
+    "mime": "image/png",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "representation": "client_processed",
+    "transformation": "resize v1"
+  },
+  "UploadCompletion": {
+    "bytes": 812,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "UploadStatus": {
+    "client_evidence_id": "00000000-0000-4000-8000-000000000001",
+    "state": "reserved",
+    "expires_at": "2026-12-20T08:00:00Z",
+    "received_bytes": 0
+  },
+  "ReviewInput": {
+    "expected_version": 1,
+    "action": "link",
+    "target": {
+      "case_id": "00000000-0000-4000-8000-000000000002",
+      "version": 2
+    },
+    "reason": "Same railing"
+  },
+  "StaffCase": {
+    "item": {
+      "case_id": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "category": "defect",
+      "processing_state": "triage",
+      "updated_at": "2026-12-20T08:00:00Z"
+    },
+    "report_ids": [
+      "00000000-0000-4000-8000-000000000002"
+    ],
+    "evidence_ids": [],
+    "verification_state": "not_applicable",
+    "public_id": "bridge-one",
+    "publication_version": 1
+  },
+  "Grouping": {
+    "expected_version": 1,
+    "action": "split",
+    "reason": "Separate step",
+    "report_ids": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  "Assignment": {
+    "expected_version": 1,
+    "organization_id": "00000000-0000-4000-8000-000000000002",
+    "routing_policy_id": "00000000-0000-4000-8000-000000000001",
+    "reason": "Test coverage"
+  },
+  "Referral": {
+    "expected_version": 2,
+    "recipient_org_id": "00000000-0000-4000-8000-000000000002",
+    "routing_policy_id": "00000000-0000-4000-8000-000000000001",
+    "routing_reason": "Test coverage",
+    "category": "defect",
+    "approved_description": "Inspect the railing",
+    "evidence_ids": []
+  },
+  "Proof": {
+    "expected_version": 1,
+    "kind": "destination_receipt",
+    "occurred_at": "2026-12-20T08:00:00Z",
+    "channel": "fixture",
+    "receipt_ref": "desk-1",
+    "reason": "Test delivery"
+  },
+  "PartnerReferral": {
+    "event_id": "00000000-0000-4000-8000-000000000001",
+    "case_ref": "example-issue",
+    "category": "defect",
+    "approved_description": "Inspect the railing",
+    "recipient_office": "example-desk",
+    "routing_reason": "Test coverage",
+    "route_version": "demo-1",
+    "evidence_refs": []
+  },
+  "PartnerEvent": {
+    "source_event_id": "demo-event",
+    "delivery_event_id": "00000000-0000-4000-8000-000000000001",
+    "external_case_id": "desk-1",
+    "organization_id": "00000000-0000-4000-8000-000000000002",
+    "status": "acknowledged",
+    "occurred_at": "2026-12-20T08:00:00Z",
+    "revision": 1
+  },
+  "Observation": {
+    "source_event_id": "demo-observation",
+    "source_reference": {
+      "source_system": "example",
+      "dataset": "dpwh",
+      "source_key": "00042",
+      "source_version": "demo-1",
+      "stage": "proposal"
+    },
+    "observation": "Railing loose",
+    "permission_ref": "example-permission",
+    "evidence_rights": "text only"
+  },
+  "TransitionInput": {
+    "expected_version": 4,
+    "next_state": "agency_closed",
+    "reason": "Inspection complete",
+    "disposition": "fixed",
+    "evidence_unavailable_reason": "No image supplied"
+  },
+  "AssessmentInput": {
+    "cycle_id": "00000000-0000-4000-8000-000000000001",
+    "expected_version": 5,
+    "outcome": "inconclusive",
+    "rationale": "The reviewed image shows a different railing.",
+    "evidence_ids": ["00000000-0000-4000-8000-000000000002"]
+  },
+  "EvidenceDecision": {
+    "expected_version": 1,
+    "action": "approve",
+    "reason": "Preview checked",
+    "derivative_version": 2
+  },
+  "Publication": {
+    "expected_version": 1,
+    "expected_publication_version": 0,
+    "projection": {
+      "public_id": "bridge-one",
+      "publication_version": 1,
+      "summary": "East railing under review",
+      "source_reference": {
+        "source_system": "example",
+        "dataset": "dpwh",
+        "source_key": "00042",
+        "source_version": "demo-1",
+        "stage": "proposal"
+      },
+      "processing_state": "triage",
+      "verification_state": "not_applicable",
+      "overdue": null,
+      "events": [
+        {
+          "type": "review",
+          "recorded_at": "2026-12-20T08:00:00Z",
+          "summary": "Review started"
+        }
+      ]
+    },
+    "media_approvals": []
+  },
+  "Withdrawal": {
+    "expected_version": 2,
+    "publication_version": 1,
+    "reason_code": "review",
+    "correction_instructions": "Remove first edition"
+  },
+  "MembershipInput": {
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "org_id": "00000000-0000-4000-8000-000000000002",
+    "role": "publisher",
+    "expires_at": "2027-02-01T00:00:00Z",
+    "reason": "Example review"
+  },
+  "MembershipDecision": {
+    "expected_version": 1,
+    "action": "approve",
+    "reason": "Independent review"
+  }
+}

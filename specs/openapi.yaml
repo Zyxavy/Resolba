@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Resolba core API (design draft)
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Proposed API for filing reports and tracking cases. Deployment and partner approval are pending.
     Public responses contain approved fields. Private endpoints check access to each resource.
-    See [case rules](../docs/technical/case-rules.md) and [data governance](../docs/technical/data-governance.md). Uploads, membership administration,
-    publication, case merges and splits, and partner callbacks need separate contracts before implementation.
+    See [case rules](../docs/technical/case-rules.md) and [data governance](../docs/technical/data-governance.md).
+    The [contract guide](../docs/technical/api.md) defines errors, replay scopes and approval rules.
+    All examples use a fictional service. No route is live.
 servers:
   - url: https://example.invalid/api/v1
     description: Example URL
@@ -35,7 +36,7 @@ paths:
         and [processing order](../docs/technical/offline-protocol.md#processing-order).
         Check existing operations before current category, lookup or intake-pause rules.
         A new token starts a separate scope. Rate limits and fresh abuse checks leave the scope unchanged.
-        Contracts for scoped evidence uploads and optional contact are pending.
+        Reserve evidence separately after receipt. Optional contact is outside this prototype.
       security: [{ReporterToken: []}]
       parameters:
         - {$ref: '#/components/parameters/IntakeIdempotency'}
@@ -48,14 +49,14 @@ paths:
         '201':
           description: Receipt for a committed Resolba report. Agency acknowledgment is separate. The client holds the private token and the server never echoes it.
           headers:
-            Cache-Control: {schema: {type: string, example: no-store}}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Receipt'}
         '200':
           description: Original durable receipt including the initial triage state returned to a matching retry. The server creates no duplicate record and returns no token.
           headers:
-            Cache-Control: {schema: {type: string, example: no-store}}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Receipt'}
@@ -85,31 +86,29 @@ paths:
         '200':
           description: Private status for the report covered by the token. The response uses no-store.
           headers:
-            Cache-Control: {schema: {type: string, example: no-store}}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema:
-                type: object
-                required: [receipt_id, triage_state]
-                properties:
-                  receipt_id: {type: string}
-                  triage_state: {$ref: '#/components/schemas/TriageState'}
-                  public_case_id: {type: [string, 'null']}
-                  safe_message: {type: string}
+                $ref: '#/components/schemas/PrivateStatus'
         '404': {$ref: '#/components/responses/Error'}
   /public/cases:
     get:
       operationId: listPublicCases
       parameters:
+        - {name: public_reference, in: query, schema: {type: string, maxLength: 200}, description: Approved project reference for public suggestions only.}
         - {name: cursor, in: query, schema: {type: string}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
       responses:
         '200':
           description: Cases with approved public fields.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required: [items]
                 properties:
                   items: {type: array, items: {$ref: '#/components/schemas/PublicCase'}}
@@ -122,6 +121,8 @@ paths:
       responses:
         '200':
           description: Approved public case and reviewed event timeline.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/PublicCase'}
@@ -142,6 +143,8 @@ paths:
       responses:
         '200':
           description: Committed transition and new version. Publication requires approval.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/MutationResult'}
@@ -161,19 +164,12 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [cycle_id, expected_version, outcome, rationale, evidence_ids]
-              properties:
-                cycle_id: {type: string, format: uuid}
-                expected_version: {type: integer, minimum: 1}
-                outcome: {type: string, enum: [confirmed, disputed, inconclusive, not_available]}
-                rationale: {type: string, minLength: 1, maxLength: 2000}
-                evidence_ids: {type: array, items: {type: string, format: uuid}, maxItems: 20}
+            schema: {$ref: '#/components/schemas/AssessmentInput'}
       responses:
         '200':
           description: Assessment recorded
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/MutationResult'}
@@ -183,27 +179,695 @@ paths:
   /public/exports/cases:
     get:
       operationId: getCaseExport
-      description: Export the versioned, approved snapshot. The JSON schema is provisional. The CSV contract needs separate documentation.
+      description: Export the versioned, approved snapshot. Use Accept to choose JSON or the [version 1.0 CSV](../docs/technical/api.md#case-exports).
       responses:
         '200':
           description: Public dataset with a manifest limited to approved metadata.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
           content:
             application/json:
               schema:
-                type: object
-                required: [schema_version, generated_at, items]
-                properties:
-                  schema_version: {type: string}
-                  generated_at: {type: string, format: date-time}
-                  items: {type: array, items: {$ref: '#/components/schemas/PublicCase'}}
+                $ref: '#/components/schemas/CaseExport'
             text/csv:
               schema: {type: string}
         '503': {$ref: '#/components/responses/Error'}
+  /reports/{receipt_id}/follow-ups:
+    post:
+      operationId: addFollowUp
+      description: Accept a private clarification, correction, appeal or dispute for this receipt only. Queue review without changing any office decision or public view.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {name: receipt_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {$ref: '#/components/parameters/ReportOperation'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FollowUp'}
+      responses:
+        '200':
+          description: Current FollowUpResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FollowUpResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /reports/{receipt_id}/evidence:
+    post:
+      operationId: reserveUpload
+      description: Reserve or renew a session for the same client file ID. Enforce three files per report. Changed bytes or metadata require a new file ID. Renewal uses a fresh operation key.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {name: receipt_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {$ref: '#/components/parameters/ReportOperation'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UploadInput'}
+      responses:
+        '200':
+          description: Current UploadStatus result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadStatus'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '410': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /reports/{receipt_id}/evidence/{client_evidence_id}:
+    get:
+      operationId: getUpload
+      description: Reconcile an uncertain upload under the original report credential. Hide unrelated files.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {name: receipt_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: client_evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Current UploadStatus result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadStatus'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '410': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    put:
+      operationId: transferEvidence
+      description: Send one reserved image to private quarantine. Enforce declared size, MIME and digest, reject changed bytes and replay identical transfers safely.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {name: receipt_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: client_evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/ReportOperation'}
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {}
+          image/png: {}
+      responses:
+        '200':
+          description: Current UploadStatus result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadStatus'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '410': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /reports/{receipt_id}/evidence/{client_evidence_id}/complete:
+    post:
+      operationId: completeUpload
+      description: Verify the full byte count and digest before scheduling bounded decoding. Completion never grants publication.
+      security: [{ReporterToken: []}]
+      parameters:
+        - {name: receipt_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: client_evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/ReportOperation'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UploadCompletion'}
+      responses:
+        '200':
+          description: Current UploadStatus result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadStatus'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '410': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/reports:
+    get:
+      operationId: listReports
+      description: List only authorized triage items with minimal exception and age information. Bind cursors to current scope.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Current ReportQueue result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReportQueue'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/reports/{report_id}:
+    get:
+      operationId: getStaffReport
+      description: Return the private review record only to an authorized reviewer. Resolve approved suggestions separately from raw submissions.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: report_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Current StaffReport result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffReport'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/reports/{report_id}/review:
+    post:
+      operationId: reviewReport
+      description: Check the report revision and current link. Create a case or link to an authorized versioned target only after human review. Preserve private history.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: report_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReviewInput'}
+      responses:
+        '200':
+          description: Current ReviewResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases:
+    get:
+      operationId: listStaffCases
+      description: List current assignments or explicitly authorized review scopes. Recheck membership and cursor scope on each page.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Current CaseQueue result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CaseQueue'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}:
+    get:
+      operationId: getStaffCase
+      description: Return the current case version, permitted links, cycle and evidence references. Filter every nested resource by role and assignment.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Current StaffCase result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffCase'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/grouping:
+    post:
+      operationId: changeGrouping
+      description: Move the selected report links atomically. Check both versions, lock the redirect chain and reject stale links or cycles. A merge moves all active links. A split creates a new case.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Grouping'}
+      responses:
+        '200':
+          description: Current GroupResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/assignments:
+    post:
+      operationId: assignOffice
+      description: Require reviewer authority and a current route. End prior write access and reset reassigned cases to ready_to_route without claiming delivery.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Assignment'}
+      responses:
+        '200':
+          description: Current MutationResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MutationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/deliveries:
+    post:
+      operationId: approveDelivery
+      description: Require human approval, active assignment and matching policy. Queue only the approved message with the authenticated actor and a stable event ID. Hold unsupported anonymous referrals.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Referral'}
+      responses:
+        '200':
+          description: Current Delivery result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Delivery'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/deliveries:
+    get:
+      operationId: listDeliveries
+      description: Return authorized dispatches and unresolved attempts for reconciliation. Omit reporter data.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Current DeliveryQueue result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeliveryQueue'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/deliveries/{delivery_id}/reconciliation:
+    post:
+      operationId: reconcileDelivery
+      description: Record an authorized desk or destination receipt. Only validated destination proof can establish delivery. Never infer office acknowledgment from dispatch.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: delivery_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Proof'}
+      responses:
+        '200':
+          description: Current Delivery result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Delivery'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /partners/{adapter}/events:
+    post:
+      operationId: receivePartnerEvent
+      description: Authenticate the adapter with mutual TLS and verify office, namespace, freshness, event ID and revision. Reconcile unmatched or unknown events without advancing the case. Exact replays have no new effect.
+      security: [{PartnerTLS: []}]
+      parameters:
+        - {name: adapter, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PartnerEvent'}
+      responses:
+        '200':
+          description: Current PartnerResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PartnerResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /partners/{adapter}/observations:
+    post:
+      operationId: importObservation
+      description: Optional F18. Disabled without approved consent and reuse rights. Deduplicate within the authenticated partner namespace. Do not import identities.
+      security: [{PartnerTLS: []}]
+      parameters:
+        - {name: adapter, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Observation'}
+      responses:
+        '200':
+          description: Current ObservationResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ObservationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/evidence/{evidence_id}:
+    get:
+      operationId: getEvidence
+      description: Check active purpose and parent scope on every read. Never expose private storage keys.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Current EvidenceReview result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EvidenceReview'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/evidence/{evidence_id}/preview:
+    get:
+      operationId: previewEvidence
+      description: Stream only an authorized sanitized preview. Deny quarantined or unauthorized files.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Authorized sanitized bytes.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            image/jpeg: {}
+            image/png: {}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/evidence/{evidence_id}/review:
+    post:
+      operationId: reviewEvidence
+      description: Approve an exact sanitized derivative or withhold it. Recheck permission, revision and review state before any later publication.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: evidence_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EvidenceDecision'}
+      responses:
+        '200':
+          description: Current EvidenceReview result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EvidenceReview'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/publications:
+    post:
+      operationId: publishCase
+      description: Require an authorized publisher. Check current case and projection versions, exact approved fields and each media revision. Reject stale or suppressed versions. Text approval alone grants no media access.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Publication'}
+      responses:
+        '200':
+          description: Current PublicationResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/withdrawals:
+    post:
+      operationId: withdrawCase
+      description: Authorize publisher or emergency withdrawal. Suppress stale jobs, block reads and record correction and purge work atomically.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Withdrawal'}
+      responses:
+        '200':
+          description: Current PublicationResult result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /public/cases/{public_id}/media/{media_id}:
+    get:
+      operationId: getPublicMedia
+      description: Serve only an explicitly approved, current sanitized revision. Return 404 immediately on withdrawal.
+      parameters:
+        - {name: public_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: media_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+      responses:
+        '200':
+          description: Authorized sanitized bytes.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            image/jpeg: {}
+            image/png: {}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/memberships:
+    get:
+      operationId: listMemberships
+      description: Require explicit access administration privileges and multifactor authentication. Scope the list to authorized offices.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Current MembershipQueue result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MembershipQueue'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: requestMembership
+      description: Require an authorized administrator and multifactor authentication. Reject self-grants. Publisher grants remain pending until a different authorized reviewer approves.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MembershipInput'}
+      responses:
+        '200':
+          description: Current Membership result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Membership'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /staff/memberships/{membership_id}/decisions:
+    post:
+      operationId: decideMembership
+      description: Verify actor independence on approval. Revoke immediately across sessions, lists, files and queued actions.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {name: membership_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MembershipDecision'}
+      responses:
+        '200':
+          description: Current Membership result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Membership'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
 components:
+  headers:
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
   securitySchemes:
-    ReporterToken: {type: apiKey, in: header, name: X-Report-Token, description: "The client generates one 256-bit secret per report and encodes it as 43 characters of unpadded base64url. Use it for initial intake and private status. Never echo it, log it or send it in a query."}
+    PartnerTLS: {type: mutualTLS, description: Certificate bound to the approved adapter and office.}
+    ReporterToken: {type: apiKey, in: header, name: X-Report-Token, description: "The client generates one 256-bit secret per report and encodes it as 43 characters of unpadded base64url. Use it for intake and all private reporter operations. Never echo it, log it or send it in a query."}
     StaffBearer: {type: http, scheme: bearer, description: Proposed transport. The staff identity provider and multi-factor authentication are pending.}
   parameters:
+    ReportOperation:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 16, maxLength: 128}
+      description: Scope to authenticated report and operation. Replay identical requests and reject changed content under the same key.
     IntakeIdempotency:
       name: Idempotency-Key
       in: header
@@ -218,11 +882,15 @@ components:
       description: Random client key scoped to the authenticated staff member. Omit personally identifiable information. Reusing the key with a different body results in a conflict. See IntakeIdempotency for anonymous reports.
   responses:
     Error:
-      description: Error response that omits raw exceptions and private data.
+      description: Safe error without private data. See [error meanings](../docs/technical/api.md#errors).
+      headers:
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+        Retry-After: {schema: {type: integer, minimum: 0}, description: Delay in seconds for throttling or temporary unavailability.}
       content:
         application/json:
           schema:
             type: object
+            additionalProperties: false
             required: [code, message, request_id]
             properties:
               code: {type: string}
@@ -243,6 +911,7 @@ components:
       enum: [pending, confirmed, disputed, inconclusive, not_available, not_applicable]
     Reference:
       type: object
+      additionalProperties: false
       required: [source_system, dataset, source_key, stage, mapping_state]
       properties:
         source_system: {type: string}
@@ -252,7 +921,6 @@ components:
         stage: {type: string, description: Explicit budget proposal/appropriation/awarded contract or unknown stage}
         title: {type: string}
         mapping_state: {type: string, enum: [pending, approved, rejected]}
-        project_id: {type: [string, 'null'], format: uuid}
         contract_id: {type: [string, 'null'], description: Verified external contract string only}
         source_notice: {type: string}
     ReportInput:
@@ -266,19 +934,14 @@ components:
       properties:
         category: {type: string, minLength: 1, maxLength: 80, description: Pilot category registry; final codes pending CFMC.}
         description: {type: string, minLength: 5, maxLength: 4000}
-        source_reference:
-          type: object
-          required: [dataset, project]
-          additionalProperties: false
-          properties:
-            dataset: {type: string, enum: [dpwh, fmr, hfep, nia]}
-            project: {type: string, minLength: 1, maxLength: 200}
-            portal: {type: string, maxLength: 100}
+        source_reference: {$ref: '#/components/schemas/SubmittedReference'}
         claimed_contract_ref: {type: string, minLength: 1, maxLength: 100}
         site_context: {type: string, minLength: 1, maxLength: 500}
         observed_at: {type: string, format: date-time}
+        suggested_public_id: {type: string, minLength: 1, maxLength: 200, description: Advisory only. Ignore a withdrawn suggestion without rejecting the underlying report.}
     Receipt:
       type: object
+      additionalProperties: false
       required: [receipt_id, triage_state, received_at]
       properties:
         receipt_id: {type: string}
@@ -288,10 +951,20 @@ components:
       type: object
       additionalProperties: false
       required: [public_id, summary, processing_state, verification_state, publication_version, events]
+      if: {properties: {processing_state: {const: agency_closed}}}
+      then:
+        required: [disposition]
+        properties: {disposition: {type: string}}
+        if: {properties: {disposition: {const: fixed}}}
+        then:
+          properties: {verification_state: {not: {const: not_applicable}}}
+        else:
+          properties: {verification_state: {const: not_applicable}}
       properties:
         public_id: {type: string}
         summary: {type: string}
-        source_reference: {$ref: '#/components/schemas/Reference'}
+        source_reference: {$ref: '#/components/schemas/PublicReference'}
+        media: {type: array, uniqueItems: true, items: {$ref: '#/components/schemas/PublicMedia'}}
         responsible_organization: {type: [string, 'null']}
         processing_state: {$ref: '#/components/schemas/ProcessingState'}
         disposition: {$ref: '#/components/schemas/Disposition'}
@@ -309,22 +982,498 @@ components:
               recorded_at: {type: string, format: date-time}
               summary: {type: string}
               organization: {type: [string, 'null']}
+    AssessmentInput:
+      type: object
+      additionalProperties: false
+      required: [cycle_id, expected_version, outcome, rationale, evidence_ids]
+      properties:
+        cycle_id: {type: string, format: uuid}
+        expected_version: {type: integer, minimum: 1}
+        outcome: {type: string, enum: [confirmed, disputed, inconclusive, not_available]}
+        rationale: {type: string, minLength: 1, maxLength: 2000}
+        evidence_ids: {type: array, items: {type: string, format: uuid}, maxItems: 20}
     TransitionInput:
       type: object
       additionalProperties: false
       required: [expected_version, next_state, reason]
+      if: {properties: {next_state: {const: agency_closed}}}
+      then:
+        required: [disposition]
+        properties:
+          disposition: {type: string}
+        anyOf:
+          - required: [evidence_ids]
+            properties: {evidence_ids: {minItems: 1}}
+          - required: [evidence_unavailable_reason]
+      else:
+        not:
+          anyOf:
+            - required: [disposition]
+            - required: [evidence_unavailable_reason]
       properties:
         expected_version: {type: integer, minimum: 1}
         next_state: {$ref: '#/components/schemas/ProcessingState'}
         reason: {type: string, minLength: 1, maxLength: 2000}
         disposition: {$ref: '#/components/schemas/Disposition'}
+        evidence_unavailable_reason: {type: string, minLength: 1, maxLength: 2000}
         receipt_ref: {type: string, maxLength: 200}
         evidence_ids: {type: array, items: {type: string, format: uuid}, maxItems: 20}
     MutationResult:
       type: object
+      additionalProperties: false
       required: [case_id, version, processing_state, event_id]
       properties:
         case_id: {type: string, format: uuid}
         version: {type: integer, minimum: 1}
         processing_state: {$ref: '#/components/schemas/ProcessingState'}
         event_id: {type: string, format: uuid}
+    TimelineEvent:
+      type: object
+      additionalProperties: false
+      required: [type, recorded_at, summary]
+      properties:
+        type: {type: string, minLength: 1, maxLength: 200}
+        recorded_at: {type: string, format: date-time}
+        summary: {type: string, minLength: 1, maxLength: 4000}
+        organization: {type: string, minLength: 1, maxLength: 200}
+    PrivateStatus:
+      type: object
+      additionalProperties: false
+      required: [receipt_id, triage_state, timeline]
+      properties:
+        receipt_id: {type: string, minLength: 1, maxLength: 200}
+        triage_state: {$ref: '#/components/schemas/TriageState'}
+        timeline: {type: array, items: {$ref: '#/components/schemas/TimelineEvent'}}
+        public_case_id: {type: [string, 'null']}
+        safe_message: {type: string, minLength: 1, maxLength: 4000}
+        processing_state: {$ref: '#/components/schemas/ProcessingState'}
+        verification_state: {$ref: '#/components/schemas/VerificationState'}
+        disposition: {$ref: '#/components/schemas/Disposition'}
+    FollowUp:
+      type: object
+      additionalProperties: false
+      required: [kind, text]
+      properties:
+        kind: {type: string, enum: [clarification, correction, appeal, dispute]}
+        text: {type: string, minLength: 1, maxLength: 4000}
+        evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {type: string, format: uuid}}
+    FollowUpResult:
+      type: object
+      additionalProperties: false
+      required: [follow_up_id, state]
+      properties:
+        follow_up_id: {type: string, format: uuid}
+        state: {type: string, enum: [pending_review]}
+    UploadInput:
+      type: object
+      additionalProperties: false
+      required: [client_evidence_id, representation, bytes, mime, sha256]
+      if: {properties: {representation: {enum: [client_processed]}}}
+      then: {required: [transformation]}
+      properties:
+        client_evidence_id: {type: string, format: uuid}
+        representation: {type: string, enum: [client_processed, original]}
+        bytes: {type: integer, minimum: 1, maximum: 10000000}
+        mime: {type: string, enum: [image/jpeg, image/png]}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        transformation: {type: string, minLength: 1, maxLength: 4000}
+    UploadCompletion:
+      type: object
+      additionalProperties: false
+      required: [bytes, sha256]
+      properties:
+        bytes: {type: integer, minimum: 1, maximum: 10000000}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+    UploadStatus:
+      type: object
+      additionalProperties: false
+      required: [client_evidence_id, state, expires_at, received_bytes]
+      properties:
+        client_evidence_id: {type: string, format: uuid}
+        state: {type: string, enum: [reserved, transferred, quarantined, validated, rejected, expired]}
+        expires_at: {type: string, format: date-time}
+        received_bytes: {type: integer, minimum: 0}
+        evidence_id: {type: string, format: uuid}
+        received_sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        error_code: {type: string, minLength: 1, maxLength: 200}
+    ReportItem:
+      type: object
+      additionalProperties: false
+      required: [report_id, version, category, received_at, triage_state, flags]
+      properties:
+        report_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        category: {type: string, minLength: 1, maxLength: 200}
+        received_at: {type: string, format: date-time}
+        triage_state: {$ref: '#/components/schemas/TriageState'}
+        flags: {type: array, items: {type: string, minLength: 1, maxLength: 200}}
+    StaffReport:
+      type: object
+      additionalProperties: false
+      required: [item, description, evidence_ids, suggestions, follow_ups]
+      properties:
+        item: {$ref: '#/components/schemas/ReportItem'}
+        description: {type: string, minLength: 1, maxLength: 4000}
+        site_context: {type: string, minLength: 1, maxLength: 4000}
+        submitted_reference: {$ref: '#/components/schemas/SubmittedReference'}
+        claimed_contract_ref: {type: string, minLength: 1, maxLength: 200}
+        linked_case_id: {type: string, format: uuid}
+        observed_at: {type: string, format: date-time}
+        evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {type: string, format: uuid}}
+        suggestions: {type: array, items: {$ref: '#/components/schemas/Suggestion'}}
+        follow_ups: {type: array, items: {$ref: '#/components/schemas/FollowUp'}}
+    SubmittedReference:
+      type: object
+      additionalProperties: false
+      required: [dataset, project]
+      properties:
+        dataset: {type: string, enum: [dpwh, fmr, hfep, nia]}
+        project: {type: string, minLength: 1, maxLength: 200}
+        portal: {type: string, maxLength: 100}
+    Suggestion:
+      type: object
+      additionalProperties: false
+      required: [case_id, version, reason]
+      properties:
+        case_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required: [expected_version, action, reason]
+      if: {properties: {action: {enum: [link,unlink]}}}
+      then: {required: [target]}
+      else: {not: {required: [target]}}
+      allOf:
+        - if: {properties: {action: {const: request_information}}}
+          then: {required: [message]}
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        action: {type: string, enum: [request_information, restrict, reject, refer, create_case, link, unlink]}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+        target: {$ref: '#/components/schemas/CaseVersion'}
+        message: {type: string, minLength: 1, maxLength: 4000}
+    ReviewResult:
+      type: object
+      additionalProperties: false
+      required: [report_id, version, triage_state]
+      properties:
+        report_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        triage_state: {$ref: '#/components/schemas/TriageState'}
+        case: {$ref: '#/components/schemas/CaseVersion'}
+    CaseVersion:
+      type: object
+      additionalProperties: false
+      required: [case_id, version]
+      properties:
+        case_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+    CaseItem:
+      type: object
+      additionalProperties: false
+      required: [case_id, version, category, processing_state, updated_at]
+      properties:
+        case_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        category: {type: string, minLength: 1, maxLength: 200}
+        processing_state: {$ref: '#/components/schemas/ProcessingState'}
+        updated_at: {type: string, format: date-time}
+        organization_id: {type: string, format: uuid}
+    StaffCase:
+      type: object
+      additionalProperties: false
+      required: [item, verification_state, report_ids, evidence_ids, publication_version, public_id]
+      properties:
+        item: {$ref: '#/components/schemas/CaseItem'}
+        cycle_id: {type: string, format: uuid}
+        disposition: {$ref: '#/components/schemas/Disposition'}
+        verification_state: {$ref: '#/components/schemas/VerificationState'}
+        report_ids: {type: array, items: {type: string, format: uuid}}
+        evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {type: string, format: uuid}}
+        publication_version: {type: integer, minimum: 0}
+        public_id: {type: string, minLength: 1, maxLength: 200}
+        delivery_id: {type: string, format: uuid}
+    Grouping:
+      type: object
+      additionalProperties: false
+      required: [expected_version, action, reason, report_ids]
+      if: {properties: {action: {enum: [merge]}}}
+      then: {required: [target]}
+      else: {not: {required: [target]}}
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        action: {type: string, enum: [merge, split]}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+        report_ids: {type: array, uniqueItems: true, minItems: 1, items: {type: string, format: uuid}}
+        target: {$ref: '#/components/schemas/CaseVersion'}
+    GroupResult:
+      type: object
+      additionalProperties: false
+      required: [source, destination, event_id]
+      properties:
+        source: {$ref: '#/components/schemas/CaseVersion'}
+        destination: {$ref: '#/components/schemas/CaseVersion'}
+        event_id: {type: string, format: uuid}
+    Assignment:
+      type: object
+      additionalProperties: false
+      required: [expected_version, organization_id, routing_policy_id, reason]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        organization_id: {type: string, format: uuid}
+        routing_policy_id: {type: string, format: uuid}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+        assignee_id: {type: string, format: uuid}
+    Referral:
+      type: object
+      additionalProperties: false
+      required: [expected_version, routing_policy_id, recipient_org_id, routing_reason, category, approved_description, evidence_ids]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        routing_policy_id: {type: string, format: uuid}
+        recipient_org_id: {type: string, format: uuid}
+        routing_reason: {type: string, minLength: 1, maxLength: 4000}
+        category: {type: string, minLength: 1, maxLength: 200}
+        approved_description: {type: string, minLength: 1, maxLength: 4000}
+        source_reference: {$ref: '#/components/schemas/PublicReference'}
+        contract_ref: {type: string, minLength: 1, maxLength: 200}
+        observed_at: {type: string, format: date-time}
+        evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {type: string, format: uuid}}
+    Delivery:
+      type: object
+      additionalProperties: false
+      required: [delivery_id, event_id, case_id, version, state, attempt_count, recipient_org_id, created_at]
+      properties:
+        delivery_id: {type: string, format: uuid}
+        event_id: {type: string, format: uuid}
+        case_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        state: {type: string, enum: [queued, sending, sent, delivered, failed, manual_review]}
+        attempt_count: {type: integer, minimum: 0}
+        recipient_org_id: {type: string, format: uuid}
+        created_at: {type: string, format: date-time}
+        external_case_id: {type: string, minLength: 1, maxLength: 200}
+        next_attempt_at: {type: string, format: date-time}
+        last_error_code: {type: string, minLength: 1, maxLength: 200}
+    Proof:
+      type: object
+      additionalProperties: false
+      required: [expected_version, kind, occurred_at, channel, reason]
+      if: {properties: {kind: {enum: [desk_entry,memorandum,destination_receipt]}}}
+      then: {required: [receipt_ref]}
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        kind: {type: string, enum: [desk_entry, memorandum, destination_receipt, uncertain, rejected]}
+        occurred_at: {type: string, format: date-time}
+        channel: {type: string, minLength: 1, maxLength: 200}
+        receipt_ref: {type: string, minLength: 1, maxLength: 200}
+        external_case_id: {type: string, minLength: 1, maxLength: 200}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+    PartnerEvent:
+      type: object
+      additionalProperties: false
+      required: [source_event_id, delivery_event_id, external_case_id, organization_id, status, occurred_at, revision]
+      if: {properties: {status: {enum: [agency_closed]}}}
+      then:
+        required: [reason, disposition]
+        properties: {disposition: {type: string}}
+        anyOf:
+          - required: [evidence_refs]
+            properties: {evidence_refs: {minItems: 1}}
+          - required: [evidence_unavailable_reason]
+      else: {not: {required: [disposition]}}
+      properties:
+        source_event_id: {type: string, minLength: 1, maxLength: 200}
+        delivery_event_id: {type: string, format: uuid}
+        external_case_id: {type: string, minLength: 1, maxLength: 200}
+        organization_id: {type: string, format: uuid}
+        status: {type: string, minLength: 1, maxLength: 200}
+        occurred_at: {type: string, format: date-time}
+        revision: {type: integer, minimum: 1}
+        receipt_ref: {type: string, minLength: 1, maxLength: 200}
+        disposition: {$ref: '#/components/schemas/Disposition'}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+        evidence_refs: {type: array, items: {type: string, minLength: 1, maxLength: 200}}
+        evidence_unavailable_reason: {type: string, minLength: 1, maxLength: 2000}
+    PartnerReferral:
+      description: Proposed outbound payload only. Map internal case and file IDs to partner-scoped aliases.
+      type: object
+      additionalProperties: false
+      required: [event_id, case_ref, category, approved_description, recipient_office, routing_reason, route_version, evidence_refs]
+      properties:
+        event_id: {type: string, format: uuid}
+        case_ref: {type: string, minLength: 1}
+        source_reference: {$ref: '#/components/schemas/PublicReference'}
+        contract_ref: {type: string, minLength: 1}
+        category: {type: string, minLength: 1}
+        approved_description: {type: string, minLength: 1, maxLength: 4000}
+        observed_at: {type: string, format: date-time}
+        recipient_office: {type: string, minLength: 1}
+        routing_reason: {type: string, minLength: 1}
+        route_version: {type: string, minLength: 1}
+        evidence_refs: {type: array, items: {type: string}, maxItems: 20}
+    PartnerResult:
+      type: object
+      additionalProperties: false
+      required: [source_event_id, outcome]
+      properties:
+        source_event_id: {type: string, minLength: 1, maxLength: 200}
+        outcome: {type: string, enum: [accepted, duplicate, manual_review]}
+    Observation:
+      type: object
+      additionalProperties: false
+      required: [source_event_id, source_reference, observation, permission_ref, evidence_rights]
+      properties:
+        source_event_id: {type: string, minLength: 1, maxLength: 200}
+        source_reference: {$ref: '#/components/schemas/PublicReference'}
+        observation: {type: string, minLength: 1, maxLength: 4000}
+        permission_ref: {type: string, minLength: 1, maxLength: 200}
+        evidence_rights: {type: string, minLength: 1, maxLength: 200}
+    ObservationResult:
+      type: object
+      additionalProperties: false
+      required: [source_event_id, outcome]
+      if: {properties: {outcome: {enum: [accepted,duplicate]}}}
+      then: {required: [partner_receipt]}
+      properties:
+        source_event_id: {type: string, minLength: 1, maxLength: 200}
+        outcome: {type: string, enum: [accepted, duplicate, rejected]}
+        partner_receipt: {type: string, minLength: 1, maxLength: 200}
+    EvidenceReview:
+      type: object
+      additionalProperties: false
+      required: [evidence_id, version, state]
+      properties:
+        evidence_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        state: {type: string, enum: [quarantined, ready, withheld, approved, rejected]}
+        derivative_version: {type: integer, minimum: 1}
+    EvidenceDecision:
+      type: object
+      additionalProperties: false
+      required: [expected_version, action, reason]
+      if: {properties: {action: {enum: [approve]}}}
+      then: {required: [derivative_version]}
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        action: {type: string, enum: [approve, withhold, reject]}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+        derivative_version: {type: integer, minimum: 1}
+    PublicReference:
+      type: object
+      additionalProperties: false
+      required: [source_system, dataset, source_key, source_version, stage]
+      properties:
+        source_system: {type: string, minLength: 1, maxLength: 200}
+        dataset: {type: string, minLength: 1, maxLength: 200}
+        source_key: {type: string, minLength: 1, maxLength: 200}
+        source_version: {type: string, minLength: 1, maxLength: 200}
+        stage: {type: string, minLength: 1, maxLength: 200}
+    PublicMedia:
+      type: object
+      additionalProperties: false
+      required: [media_id, version]
+      properties:
+        media_id: {type: string, minLength: 1, maxLength: 200}
+        version: {type: integer, minimum: 1}
+    MediaApproval:
+      type: object
+      additionalProperties: false
+      required: [evidence_id, derivative_version, media_id]
+      properties:
+        evidence_id: {type: string, format: uuid}
+        derivative_version: {type: integer, minimum: 1}
+        media_id: {type: string, minLength: 1, maxLength: 200}
+    Publication:
+      type: object
+      additionalProperties: false
+      required: [expected_version, expected_publication_version, projection, media_approvals]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        expected_publication_version: {type: integer, minimum: 0}
+        projection: {$ref: '#/components/schemas/PublicCase'}
+        media_approvals: {type: array, items: {$ref: '#/components/schemas/MediaApproval'}}
+    Withdrawal:
+      type: object
+      additionalProperties: false
+      required: [expected_version, publication_version, reason_code, correction_instructions]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        publication_version: {type: integer, minimum: 1}
+        reason_code: {type: string, minLength: 1, maxLength: 200}
+        correction_instructions: {type: string, minLength: 1, maxLength: 4000}
+    PublicationResult:
+      type: object
+      additionalProperties: false
+      required: [public_id, publication_version, version, state]
+      properties:
+        public_id: {type: string, minLength: 1, maxLength: 200}
+        publication_version: {type: integer, minimum: 1}
+        version: {type: integer, minimum: 1}
+        state: {type: string, enum: [published, withdrawn]}
+    MembershipInput:
+      type: object
+      additionalProperties: false
+      required: [user_id, org_id, role, expires_at, reason]
+      properties:
+        user_id: {type: string, format: uuid}
+        org_id: {type: string, format: uuid}
+        role: {type: string, enum: [reviewer, agency, verifier, publisher, administrator]}
+        expires_at: {type: string, format: date-time}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+    Membership:
+      type: object
+      additionalProperties: false
+      required: [membership_id, version, grant, state, requested_by]
+      properties:
+        membership_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        grant: {$ref: '#/components/schemas/MembershipInput'}
+        state: {type: string, enum: [pending, active, revoked, expired]}
+        requested_by: {type: string, format: uuid}
+    MembershipDecision:
+      type: object
+      additionalProperties: false
+      required: [expected_version, action, reason]
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        action: {type: string, enum: [approve, revoke]}
+        reason: {type: string, minLength: 1, maxLength: 4000}
+    ReportQueue:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ReportItem'}}
+        next_cursor: {type: [string, 'null']}
+    CaseQueue:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/CaseItem'}}
+        next_cursor: {type: [string, 'null']}
+    MembershipQueue:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Membership'}}
+        next_cursor: {type: [string, 'null']}
+    DeliveryQueue:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Delivery'}}
+        next_cursor: {type: [string, 'null']}
+    CaseExport:
+      type: object
+      additionalProperties: false
+      required: [schema_version, generated_at, items]
+      properties:
+        schema_version: {type: string, const: '1.0'}
+        generated_at: {type: string, format: date-time}
+        items: {type: array, items: {$ref: '#/components/schemas/PublicCase'}}
