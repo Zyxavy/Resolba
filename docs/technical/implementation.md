@@ -10,6 +10,8 @@
 
 ## Interface review before implementation
 
+Check the [resident form](ux.md#report-form) and [staff data requirements](staff-screens.md#decisions-before-live-use) against each proposed operation. If an office lacks an approved read, keep the action unavailable and use a fictional fixture for design review.
+
 The [OpenAPI draft](../../specs/openapi.yaml) now covers these proposed exchanges. Review the [contract guide and storage dependencies](api.md) with the named owners. Run the fictional examples and exercise each denial against the implementation before release.
 
 | Work and owner | Input and rule | Failure test |

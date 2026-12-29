@@ -1,80 +1,128 @@
 # User experience and accessibility
 
-People should be able to file a report on a low-end phone without installing an app or knowing procurement terms. The form should explain the next step and show whether a draft is on the device or a report has reached Resolba.
+This proposal covers the resident, public and [staff screens](staff-screens.md). The paths below describe browser navigation. The [OpenAPI draft](../../specs/openapi.yaml) defines the operations named in the tables. Neither the paths nor the operations describe a live service.
 
-Design for phones in English and Filipino first. Check local language needs with Bisto and local participants. The accessibility target is WCAG 2.2 Level AA (R13), with conformance still to be tested. Basic reporting works without an account, map, photo or GPS.
-
-## Responding to a repair claim
-
-Show the office decision and the independent result separately. Offer "Confirm the repair" and "Dispute the repair" through private tracking. Tell the resident that a reviewer will assess their observation. Keep prior decisions in the history when a case reopens. The assigned office sees the [approved referral](api.md#office-work) and its own permitted actions.
-
-## Suggesting a public case
-
-When a site is available, offer similar cases from the approved public view only. Show the reviewed summary and public status. Never expose private matches, identities, precise private coordinates or unpublished counts. Skip suggestions when offline or unavailable. Keep the original form usable without a map.
-
-“I observed this too” starts a new observation with the public case as a proposed match. “Add supporting evidence” lets the resident provide details with an optional attachment for private review. “Report a different issue” clears the suggestion and keeps the draft. Recheck publication at submission. If a case has been withdrawn, drop the suggestion and keep the report. A public case ID never grants private access.
-
-## Receipt and recovery
-
-If the service returns `recovery_unresolved`, say "We could not find a receipt. Your report may still be processing. Check again before filing another report." Offer a recovery check. Never turn that action into a new submission.
-
-
-Before sending on a shared phone, say “Keep this tab open until you get a receipt. If you close it first, the recovery code alone can’t retrieve the receipt.” Keep the request in memory. Offer a deliberate way to copy the code. If secure randomness is unavailable, explain that sending requires a supported browser and leave the text editable.
-
-After a lost reply, say “We couldn’t confirm receipt. Retry this submission in this tab.” Offer retry only with the original operation. If it is gone, explain “Your report may already have reached Resolba. Check for a saved receipt before filing again.” Offer approved help where available. Never claim that an office has received it.
-
-Show “Received by Resolba” with the reference and timestamp only after confirmed storage. Offer “Save recovery code” separately. Explain that private tracking needs both the reference and code, and anyone with both can open the report. Never silently save them on a shared device. Keep the secret out of URLs and server responses.
-
-Leave alerts off. If enabled later, show a preview and describe who processes the contact before asking for consent. Keep tracking available if verification fails or the resident declines.
+Start the prototype with a fictional resident who reports a loose railing at the east entrance of a footbridge. Interrupt the connection after Resolba saves the report. The resident must be able to check for a receipt without filing twice. Use this same task for both candidates in [decision 011](../adr/README.md).
 
 ## Screen inventory
 
-| Screen | Key content and behavior |
-|---|---|
-| Partner landing | trusted source reference, budget/contract stage, title/office if known, link back, retry/unmatched choice |
-| Direct search | search reference/title, area, distinguish project/contract/budget; cannot find option |
-| Report form | issue category, short observation, optional date/site details, optional image/location/contact, safety note, preview of public vs private data |
-| Local drafts / outbox | opt-in local save, explicit queue consent, pending/sending/retry/needs attention, storage warning, cancel/delete before send; manual retry and actual receipt recovery |
-| Receipt | Show the reference and timestamp, offer a separate recovery code and explain that agency receipt is still pending. |
-| Private report tracking | report review status, linked case, request info, follow-up/appeal; authentication scope |
-| Public case | reviewed summary, source stage, accountable office, delivery/ack dates, timeline, agency decision and explanation, verification status, safe evidence, correction request |
-| Staff inbox | assigned organization, sortable age/priority, duplicate suggestions, filters, no unnecessary private details |
-| Report review detail | compare source refs, match confidence, safe evidence, approve/restrict/refer/merge actions with reason |
-| Agency response | status and required disposition, approved attachment, expected-version conflict recovery |
-| Verifier view | authorized evidence, independence declaration, confirm/dispute/inconclusive with rationale |
-| Data page | dataset schema, source dates, license, correction manifest, methodology and definitions |
+The public header contains "Report a problem", "Track a report", "Public cases" and a language selector. Put "Saved on this device" beside the form and link to "Download data" from the public list. Give staff a separate sign-in link. Keep private references, codes and report text out of browser addresses, page titles, history state, analytics and share controls.
 
-## Copy and interaction guidance
+| Proposed path | First content and primary action | Operations | Checks |
+|---|---|---|---|
+| `/report` | Show the source or ask where the resident saw the issue. Offer "Continue without a project". | `resolveReference`, `listPublicCases` | C01, C02, C07, C14, C30 |
+| `/report/review` | Review the location, observation and optional files. Choose "Send report" or "Edit report". | `submitReport` | C02, C03, C28, C41 |
+| `/saved` | List local drafts and queued items separately. Offer the action for each [device state](#mobile-interaction-details). | Local storage and `submitReport` | C25 through C28 |
+| `/receipt` | Show the receipt, then the transfer state of each photo. Offer "Save recovery code" and "Track this report". | `reserveUpload`, `transferEvidence`, `getUpload`, `completeUpload` | C04, C05, C29 |
+| `/track` | Ask for the reference and recovery code. Show the private timeline and eligible follow-ups. | `getPrivateReportStatus`, `addFollowUp` | C04, C06, C10, C39 |
+| `/cases` and `/cases/{public_id}` | List approved cases. Open a reviewed summary, separate outcomes and dated events. | `listPublicCases`, `getPublicCase`, `getPublicMedia` | C10 through C13, C39, C40 |
+| `/data` | Show the current edition and correction instructions. Offer the two download formats. | `getExportManifest`, `getCaseExport` | C13, C40 |
+| `/staff` | Open the first authorized queue. Show the current office and role. | See the [staff navigation](staff-screens.md#navigation-and-layout). | C09, C23 |
 
-Ask citizens to describe what they observed. Use "I could not locate the project" for a location concern. Label agency and review outcomes "Agency reports fixed" and "Independently confirmed." Use "Delivery pending" while sending and "No response recorded" when the office has received the case but has yet to respond. Tell users their report can remain private during review and direct emergencies to the appropriate channel.
+Back from review restores the unsent form in the same tab. Reloading a private page without its in-memory context opens tracking or offers a saved item if the resident authorized storage. Never reconstruct private content from the address. After a confirmed submission, Back must not repeat the write.
 
-If location access is denied, offer a text description or manual pin. Explain which parts of a photo will be obscured and keep the photo optional. Show a preview of the public fields before publishing. Keep private recovery tokens out of analytics and share controls. Use response estimates only when agency policy provides them.
+## Report form
 
-## Low connectivity and accessibility
+Use one column. Start with "What did you see?" and explain that Resolba handles non-emergency concerns. Tell residents to use their local emergency service for immediate danger. Ask them to describe the issue from a safe place. Do not ask them to revisit a site.
 
-Keep the form short and usable before scripts load. Load maps and large images on request. Label processed copies and preserve an approved path for originals. Show progress and failure. Require permission to save drafts and separate consent to queue them. Explain photo and location storage, expiry and deletion. Start shared phones without saved drafts or credentials.
+### Entry and location
 
-Provide labels, an error summary, keyboard access, visible focus, text statuses, alternatives to maps, screen reader updates and meaningful image descriptions. Test reflow at 200% zoom, reduced motion and touch targets. Offer an accessible alternative to challenges. Ask native speakers to review Filipino translations and have a qualified reviewer check legal notices.
+For a [partner link](integrations.md#bettergov-form-links), check the source on the server. Display the returned title if present, stage, reference and source notice. Label a proposal as a proposal. Ignore amounts and titles in the link. Offer "Change project" and show a return link only for an approved origin.
 
-## Usability study
+For direct entry, offer "Describe the location" first. Residents with a reference can choose the dataset and enter its exact project key. Preserve leading zeros. During lookup, leave the form usable. If a new lookup finishes first, ignore the older reply. If lookup fails, preserve a supported reference for review and offer a retry. For an unsupported dataset, ask for a location or another valid reference.
 
-Aim for at least five consenting residents or monitors and two staff if available. Ask participants to submit without a contract, deny location access, save offline, reload, interrupt a photo upload, reconnect and recover the receipt. Ask what the office has acknowledged and who confirmed the repair. Have staff group duplicates and reply.
+The draft supports exact lookup. Title and area search need a search contract. Hide contact, alert and precise location controls in the prototype. Test location denial in B25 with a simulated choice. Use site text for actual submissions.
 
-Record completion, time, errors and feedback without identifiers. Fix the most serious obstacle first. Ask the partner about assisted intake for people without phones. Advertise only approved channels.
+### Fields in reading order
+
+| Label | Input and validation | Correction |
+|---|---|---|
+| Where did you see it? | Require a site description of up to 500 characters unless the resident supplies a valid reference. Accept an optional claimed contract number of up to 100 characters. | "Describe the site or enter a project or contract reference." |
+| What is the problem? | Require one category. For local tests, use "Construction defect" (`defect`) and "The project location looks wrong" (`location_mismatch`). The office still needs to review the pilot categories. | "Choose the issue that best describes what you saw." |
+| What did you notice? | Require 5 to 4,000 characters. Reject blank text. Show a counter near the limit. Ask residents to omit personal details. | "Describe the problem in at least five characters." Show the excess character count for long text. |
+| When did you see it? | Let the resident omit the observation time. If supplied, show the Philippine date and time and send the offset. Keep receipt time separate. | "Enter the date and time you observed it, or leave both blank." |
+| Add a photo | Offer the camera and file picker. Show the file size and a remove action for each selection. Follow the [photo rules](#photo-transfer). | Name the affected file and offer "Choose another photo" or "Continue without it". |
+
+"Review report" checks the form. Keep each value when the resident corrects a field. On review, repeat the site, source stage, category, text, observation time and selected photos. Explain that staff review the submission privately and can approve a separate public summary. Show the [shared phone warning](#receipt-and-recovery) before the send action. Use "Save draft" as a separate choice.
+
+## Suggesting a public case
+
+When a reviewed project reference is available, request public suggestions. Show only the approved summary and public status. Skip this step during an outage or offline. A private match, precise reporter location or unpublished count must never appear.
+
+"I observed this too" keeps the new observation and proposes the public case as a match. "Add supporting evidence" opens the same report form with an optional photo. "Report a different issue" removes the suggestion and keeps the draft. The resident still needs site context or a reference. Recheck publication on submission. If the suggestion has disappeared, continue with the report. Each independent submission gets its own receipt.
 
 ## Mobile interaction details
 
-Allow browser use without installation. After the first online visit, reopen the cached form offline. Date saved lookup records and accept unmatched reports. Offer text search and the native file or camera picker. Request location permission and record source and accuracy. Accept manual descriptions. Never ask for unsafe capture.
+The first visit needs a connection. After the first online visit, the device can open the cached form. Show the date of any approved local lookup. Keep nationwide search, staff work and public history online. Use the [offline protocol](offline-protocol.md) for storage, retry timing and expiry.
 
-| Visible state | Copy / action |
+| State | What the resident sees and can do |
 |---|---|
-| Draft | Saved on this device only; edit/delete |
-| Queued | Waiting to send; user has authorized transmission; cancel if not yet sent |
-| Sending / retry | Show per-file progress when measurable; retry manually; do not imply receipt |
-| Needs attention | Storage full, expired credential, validation or policy change; explain recovery; preserve unsent draft where safe |
-| Received | Server confirmed receipt; show reference; evidence may still be uploading or under review |
-| Evidence incomplete | Report received, photo not yet accepted; retry or continue without it |
+| Editing in memory | "This report is only open in this tab." Saving stays off by default. Explain who else can read stored text and files before asking for permission. |
+| Draft | Show "Saved on this device" only after the local write succeeds. Offer edit, delete and "Send when online". Reconnecting cannot send a draft. |
+| Queued before first attempt | Ask separately before storing the credential and authorizing delivery. Show "Waiting to send" and the number waiting. Offer "Send now" when online or "Cancel sending" to return to a draft. |
+| Sending | Show "Sending report" once. Prevent repeated activation. Keep the original request unchanged. Once an attempt starts, stopping retries cannot cancel a possible server record. |
+| Result unknown | Show "We could not confirm receipt." Offer "Check for receipt" with the original operation. Keep editing and new submission separate until the resident resolves the uncertainty. |
+| Needs attention | Explain a storage failure, intake pause or expired credential. Keep recoverable text available. Offer a manual check when the protocol permits it. |
+| Received | Show "Received by Resolba" only after the server confirms the receipt. List unfinished photos below it. |
 
-Use native controls and concise English and Filipino labels. Announce status changes once. Explain shared-device risks before saving. Distinguish clearing a local copy from cancelling a submission. Keep tokens out of links. See the [offline protocol](offline-protocol.md).
+If the browser refuses storage, keep the form in memory and offer online submission. If it evicts a draft, never promise restoration. Before clearing a pending item, explain what will be lost. Let the resident clear one item or all local data. This action cannot withdraw a report. Preserve pending operations during updates and offer foreground retries without installation or background sync.
 
-See the [glossary](../glossary.md) for terms and abbreviations.
+## Receipt and recovery
+
+Before sending on a shared phone, say "Keep this tab open until you get a receipt. If you close it first, the recovery code alone cannot retrieve the receipt." Offer a deliberate copy action. If the browser cannot generate a secure code, leave the form editable. Explain why sending and queueing are unavailable.
+
+1. Use `Intake-Mode: submit` for the first send. Mark the attempt before transmission. Use `Intake-Mode: recover` after an uncertain result, including after a restart with an intact authorized queue.
+2. For a new receipt or a successful recovery, display the reference and original receipt time. Say "Resolba saved your report. The office has not acknowledged it yet" only if the office status is known to be pending. Otherwise say "Check tracking for the latest office response." Fetch current status separately.
+3. Offer "Save recovery code" apart from the reference. Keep the code masked until the resident reveals it. Explain that anyone with both can open the report. Do not copy either value automatically.
+4. For `recovery_unresolved`, say "We could not find a receipt. Your report may still be processing. Check again before filing another report." Offer another recovery check. If the original operation is gone, say "Your report may already have reached Resolba. Check for a saved receipt before filing again."
+5. For a changed operation, stop and explain that the original details are required. Never retry an edit under the old key. Follow the [error rules](api.md#errors) for throttling, expiry and pauses. A pause on new intake still allows valid recovery.
+
+### Photo transfer
+
+Keep the written receipt visible even when every upload fails. The [pilot limits](security.md) permit up to three JPEG or PNG files. Limit each to 10 MB and 25 megapixels after decoding. Preview a smaller copy before the resident chooses it. Label the copy and explain which file will transfer. Only offer originals when policy permits.
+
+Reserve each file after the text receipt arrives. Show progress per file when measurable. On an interrupted transfer, check the original file status before retrying. Renew an expired session with the same file identity for unchanged bytes. A replacement needs a new identity. Show "Photo received for review" after completion. Never infer publication from transfer success.
+
+## Responding to a repair claim
+
+On "Track a report", label both inputs and allow paste. Submit the secret only in the dedicated header. For invalid details, show "We could not open this report. Check the reference and recovery code." Do not reveal which value matched. Keep a "Clear this session" action on every private view. Clear the in-memory report, codes, previews and pending private requests on exit. Ask separately about deleting saved items.
+
+Show the private review state, any safe request for information, office response, independent result and reviewed timeline. An empty timeline says "No updates yet." A missing public link leaves private tracking available. Offer clarification, correction or appeal where relevant. A correction adds an entry and preserves the submitted text.
+
+For an office repair claim, offer "Confirm the repair" and "Dispute the repair". Ask what the resident observed. Accept optional authorized evidence. After submission, say "A reviewer will check your observation." Only an independent assessment can confirm a repair. On reopening, show the previous decision in the history.
+
+## Public cases and downloads
+
+Use the approved summary as the list link. Show the responsible office when approved, followed by the office state and independent result. Use "Load more" only when the server returns another cursor. Show "No public cases match" for an empty result and "We could not load public cases" with Retry for a failed request.
+
+On the case page, show the same summary and status labels before the timeline. Keep the event order the server returns. Display dates in Philippine time. Use the [case labels](case-rules.md#agency-decision-and-independent-verification). For a fixed claim awaiting review, show "Agency reports fixed" and "Independent check pending". For an administrative closure, show the approved reason without a repair badge. Leave overdue status out when the clock is unknown.
+
+Load approved media on request. If the case disappears, clear the detail and media and say "This case is unavailable." Do not serve a cached timeline. Provide the approved correction channel when available. The draft has no anonymous public correction endpoint.
+
+On the data page, show the edition, generation time, row count, schema version and [correction instructions](api.md#case-exports). Describe the two download formats. Publish license and methodology links only when supplied. If the edition changes during a download, stop and fetch the current manifest. When files are unavailable, keep the retry action and remove stale download links.
+
+## Copy and interaction guidance
+
+Use a language switch that preserves the current step and unsent input. Keep reference strings unchanged. These Filipino labels are drafts for native speaker review. A qualified reviewer must check notices before the pilot.
+
+| English | Filipino |
+|---|---|
+| Report a problem | Mag-ulat ng problema |
+| Track a report | Subaybayan ang ulat |
+| Saved on this device | Naka-save sa device na ito |
+| Waiting to send | Naghihintay na maipadala |
+| Check for receipt | Tingnan kung may resibo |
+| Received by Resolba | Natanggap na ng Resolba |
+| Independent check pending | Naghihintay ng hiwalay na pagsusuri |
+
+## Low connectivity and accessibility
+
+Design for a 360 pixel phone. Keep the form in a single reading column on larger screens. Place the action after the fields. Allow long references to wrap and keep the on-screen keyboard clear of the focused control. The base form must accept typing before scripts load. Delay optional media until requested. Measure both candidates against [N01, N02, N09 and N10](requirements.md#proposed-quality-and-performance-targets).
+
+Use native links for navigation and buttons for actions. Give each field a persistent label. Mark required fields in text. Use a linked error summary and inline errors. On validation failure, focus the first invalid field and associate the error with it. On a page change, update the title and focus the main heading. On return, restore focus to the initiating control.
+
+Announce a change in receipt or transfer status once without moving focus. Do not read a secret aloud in a status announcement. Keep focus visible, support keyboard operation and avoid color-only states. Give images meaningful descriptions without private details. Respect reduced motion, retain zoom, offer an accessible challenge alternative and aim for touch targets of 44 by 44 pixels. Verify the Web Content Accessibility Guidelines 2.2 Level AA target through [C20](testing.md). Conformance remains untested.
+
+## Usability study
+
+Aim for five consenting residents or monitors and two staff if available. Use the [screen walkthrough](testing.md#frontend-walkthrough) with fictional records. Record task completion, time, errors and misunderstandings without identifiers. Ask who has the report, whether the office has replied and who checked the repair. Ask partners about assisted intake for people without phones. Obtain approval before any field test.

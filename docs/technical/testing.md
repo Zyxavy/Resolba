@@ -139,13 +139,37 @@ Require lint, type, test and migration checks on protected branches. @Zyxavy and
 
 Record the date, commit, environment, expected and actual results, evidence and defect owner. Release when P0 tests pass and all critical or high privacy and security risks are resolved. The authorized operator accepts any remaining risk. Assess WCAG, security and OC4IDS conformance before making those claims.
 
+## Frontend walkthrough
+
+Use the [fictional examples](../../specs/examples/contract-examples.json) for individual responses. They illustrate separate schemas. For a connected walkthrough, keep one consistent set of report references, case versions, file identifiers and event times. Use local fixtures and disable all external delivery.
+
+@STR4T-coder checks the [resident and public screens](ux.md). @Zyxavy checks the simulated responses and record counts. Both fellows repeat the [staff tasks](staff-screens.md) with separate test roles. Record the build, device, language, network, task, expected result, observed result and evidence. Mark each step as simulated, integrated or untested.
+
+| Task | What to check | Coverage |
+|---|---|---|
+| Report a loose railing at the east footbridge entrance. | Start without a reference, then repeat with a stale project link. Preserve the typed site when lookup fails. Reject blank text. Complete the form without a map, account or photo. | C01, C02, C14, C30 |
+| Save the draft offline and restart. | Reconnect before authorizing a send. Expect no submission. Then authorize the queue and reopen it without background sync. Repeat with storage denied and with an older draft format. | C25, C26, C27 |
+| Drop the reply after the first write. | Choose "Check for receipt". Expect the original reference and time. Repeat while new intake is paused. Test a missing replay record separately. Expect no second report. | C03, C28, C41 |
+| Use a shared phone. | Close the tab before the response without saving. The recovery code alone cannot open the report. Try the wrong code. Clear the session and use Back. Check the page, local storage and cache for private content. | C04, C26 |
+| Interrupt one photo and reject another. | Confirm the text receipt stays visible. Check the file status before retry. No rejected file appears in a public preview. | C05, C29 |
+| Add a second railing report and a broken step. | Preserve three receipts. A reviewer groups only the railing reports. Repeat a save from a stale tab. Reassign the case and check the former office loses access. | C07, C09, C23, C39 |
+| Simulate a referral timeout and late receipt. | Separate the memorandum, destination proof and acknowledgment. Record a reply and relay at different times. No duplicate dispatch, repair claim or unsupported deadline appears. | C08, C12, C37, C38, C42 through C44 |
+| Record a repair and dispute it. | A resident confirmation leaves the independent check pending. Accept a dispute through an independent reviewer. Check that the previous decision stays in history. Repeat with a duplicate closure and a retained target. | C10, C11, C39 |
+| Publish only the reviewed railing case and then withdraw it. | Check the public preview, media, individual case, list and both downloads. The broken step and raw submissions stay private. Verify the replacement manifest. Repeat after an isolated restore during integration testing. | C13, C40 |
+
+### Access and language checks
+
+For C20, repeat the reporting, tracking and decision tasks with a keyboard alone, then with a screen reader. Record where focus lands after an error, Back, a dialog and a successful save. Check that Escape cancels a dialog and returns focus. A retry notice should announce once. Verify the screen reader never announces a hidden code.
+
+Repeat at 360 pixels and at 200% zoom. Check long references, the on-screen keyboard, contrast, reduced motion, focus visibility and touch targets. Switch between English and Filipino halfway through a draft. Preserve entered values, focus and the current step. Ask each participant to explain who received the report and who checked the repair. Record misunderstandings separately from task failures.
+
 ## Short framework prototype comparison and performance checks
 
-Compare production builds of React and SvelteKit with TypeScript. Build the same lookup, short form, photo preview, optional location, opt-in draft and queued retry. Use identical API fixtures, images, browsers and network settings. Record versions and development time.
+Compare production builds of React and SvelteKit with TypeScript. Build the same lookup, short form, photo preview, optional draft and queued retry. Simulate a denied location request without collecting coordinates. Use identical fixtures, images, browsers and network settings. Record versions and development time.
 
 Prefer an Android phone with 2 GB of memory. Record its model, operating system and browser. Repeat cold and warm runs on constrained 4G, slow 3G and offline. Measure compressed HTML, CSS, JavaScript and font bytes on the initial route. Exclude optional map tiles and user evidence. Report JavaScript bytes separately. Measure time to a usable form, interaction latency, memory where available, task completion and recovery.
 
-Report lab medians and ranges against N09 and N10. Estimate a field 75th percentile only with a meaningful privacy-safe sample. Compare team experience, partner component reuse, hosting and maintenance. Record results in [decision 011](../adr/README.md). For B25, require both candidates to pass the client steps of C25 through C29 in both candidates against the same simulated API. Record each observed result and label simulated receipt, reconciliation and sanitization responses. If the time limit or missing device prevents a measurement, record the gap and keep the choice provisional.
+Report lab medians and ranges against N09 and N10. Estimate a field 75th percentile only with a meaningful privacy-safe sample. Compare team experience, partner component reuse, hosting and maintenance. Record results in [decision 011](../adr/README.md). For B25, require both candidates to pass the client steps of C25 through C29 against the same simulated API. Record each observed result and label simulated receipt, reconciliation and sanitization responses. If the time limit or missing device prevents a measurement, record the gap and keep the choice provisional.
 
 For B17, repeat C25 through C29 on the selected implementation with real local storage, database and evidence processing after B26 through B28. Only these integrated runs can satisfy those release checks. Record the N09 build measurements and N10 lab results separately from field evidence.
 

@@ -6,6 +6,8 @@ The design describes proposed behavior. Use the [requirements](requirements.md) 
 
 For storage work, start with the [database guide](database.md), [field dictionary](data-dictionary.md) and [proposed SQL baseline](../../specs/schema.sql).
 
+For frontend work, use the [resident and public screens](ux.md), [staff screens](staff-screens.md) and [fictional walkthrough](testing.md#frontend-walkthrough). The screen paths describe proposed navigation.
+
 | Question | Reference |
 |---|---|
 | Which component owns a write? | [Architecture](architecture.md) and [data model](domain-model.md) and [import checks](source-checks.md) |
