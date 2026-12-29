@@ -2,7 +2,7 @@
 
 Each architecture decision record states the decision, its rationale, the alternatives we considered and when to revisit it.
 
-All decisions were drafted on 11 December 2026 and remain **Proposed**. We will review them together; the relevant agency or partner must approve decisions about its own policy or integration. Record acceptance date, decision owner, linked issue and superseding ADR (architecture decision record). Source references R01 through R14 are in [research register](../for-humans/research/sources.md).
+The team drafted these records on 11 December 2026. Only the [Svelte 5 choice in decision 011](#frontend-choice) has team approval. The remaining decisions are proposals. Each partner decides its own policy and integration. Record the owner, date and reason for each change. See the [research register](../for-humans/research/sources.md) for R01 through R14.
 
 | ADR | Decision | Alternative | Consequence / evidence | Revisit when |
 |---|---|---|---|---|
@@ -30,12 +30,18 @@ All decisions were drafted on 11 December 2026 and remain **Proposed**. We will 
 
 | ADR | Decision | Alternatives and trade-offs | Validation / revisit |
 |---|---|---|---|
-| 011 | Keep FastAPI/PostGIS; evaluate SvelteKit as preferred standalone frontend | React retains BetterGov component alignment; Go/Rust may improve request or job throughput but add implementation burden; Django offers built-in admin; benchmark the reporting workflow | [B25 client comparison](../technical/testing.md#short-framework-prototype-comparison-and-performance-checks), team/partner handover and real device targets N09 through N10. Keep the choice provisional until evidence is recorded. B17 covers integrated tests |
+| 011 | The team chose Svelte 5 for the frontend. FastAPI and PostGIS remain proposed. | The proposal favored React for reuse of BetterGov components. The team will build one reporting prototype. | Run the [B25 device checks](../technical/testing.md#svelte-5-prototype-and-performance-checks) and repeat the integrated tasks under B17. |
 | 012 | Offline-capable PWA with opt-in IndexedDB outbox, manual retries and retries while the app is open | online-only excludes field users; native app adds install/distribution work; Background Sync alone not reliable across browsers | C25 through C27 and operator PIA; no guarantee of first-ever offline use or storage persistence |
 | 013 | Durable anonymous receipt recovery using pre-generated secret and scoped idempotency | expiring anonymous session cannot reliably recover lost response; server-generated token replay adds secret redisclosure risks | C28; pre-implementation API 0.4 review and threat assessment |
 | 014 | Bandwidth-aware evidence representation and independent transfer | original files cost more to transfer, and compression can obscure details; distinguish bytes and provenance, formal original only if approved | C29, reviewer quality sample, operator retention/rights approval |
 
-Performance budgets N09 through N10, safe worker upgrade, SSR deployment, and privacy controls are part of these proposed decisions. We have not yet completed the prototype comparison or obtained stakeholder approval.
+## Frontend choice
+
+On 29 December 2026 the team confirmed Svelte 5 for Resolba. @STR4T-coder leads frontend work. B25 now tests one prototype within the original two person-day limit. B04 can start with fictional categories. Neither task requires a React build.
+
+TypeScript remains proposed. The team has yet to choose whether to use SvelteKit for routing and rendering. Check the hosting and handover requirements before making that decision. Record the build, device, failures and outstanding measurements under [B25](../technical/backlog.md). Revisit the frontend choice if residents cannot complete the offline tasks, the build misses its performance targets after fixes or the operator cannot maintain it.
+
+The team has no comparative benchmark or partner endorsement to report. The choice leaves the accessibility, privacy and offline requirements in force.
 
 ## Receipt recovery and corrections
 

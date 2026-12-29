@@ -2,45 +2,45 @@
 
 Release tests cover reporting and response across components. They include failed connections, duplicate requests, unauthorized access, redaction, accessibility and recovery.
 
-Use synthetic records in the repository and continuous integration. Keep real pilot records in the approved environment. The test table refers to [requirements](requirements.md) and [threats](security.md). Execution is pending an implementation.
+Use fictional records in the repository and continuous integration. Keep real pilot records in the approved environment. The trace column links each scenario to [requirements](requirements.md) and [threats](security.md). Read the [additional scenarios](#additional-scenarios-for-existing-checks) as part of the same test. The [evidence table](#evidence-beyond-the-numbered-scenarios) covers procedures that need separate results. No application tests have run.
 
 | Test | Trace | Expected result |
 |---|---|---|
-| C01 valid partner link; tampered amount, unsupported dataset, unsafe from | F01/T08 | source lookup authoritative, unsupported scoped out, no redirect/fetch |
-| C02 no contract, no GPS or photo | F02 | receipt and triage; no invented match |
-| C03 identical idempotency key (a unique request identifier used to recognize a retry); changed body; parallel retry | F02/F03/F06 | same receipt, conflict for different body, one record |
-| C04 private token vs public case ID; revoked token | F03/T01 | Show the receipt after commit without a contact. Deny reference-only, public ID, revoked token and verified contact alone. No secret in server responses, URLs, logs or exports. |
-| C05 corrupt/oversize/image metadata and face fixture | F04/T04 | quarantine, bounded decode, derivative sanitized, no public original |
-| C06 legitimate report with sensitive details; abusive report appeal | F05/F13 | Sensitive flags restrict access pending review. No automatic rejection or disclosure. Log the decision and allow appeal. Check that missing optional fields and matcher failure leave valid reports available to staff. |
-| C07 duplicate merge/split with concurrent staff | F06 | Suggest two matching defects while keeping a different defect at the same site separate. Require human confirmation even for resident suggestions. Preserve receipts, canonical links and auditable version conflicts. Check that private or withdrawn cases never appear in suggestions and that declining a match preserves the draft. |
-| C08 queued, sent, failure, confirmed delivery, delayed callback | F07/T11 | A unique route only suggests a recipient. No dispatch before approval or with stale, ambiguous or missing rules. Confirm correct state, retry and reconciliation without false acknowledgment or repeat referrals for linked reports. |
-| C09 cross-office mutation, stale version, forbidden transition | F08/F14/T01/T06 | 403/404/409 as applicable, no partial event |
-| C10 agency fixed, reporter unavailable, independent dispute | F09 | pending/unavailable not verified; accepted dispute reopens |
-| C11 admin closure no defect, referral, duplicate | F09 | no false fixed metrics |
-| C12 policy overdue during active progress | F10 | overdue status stays separate from workflow state; missing threshold unknown |
-| C13 raw PII sentinel across public API/CSV/HTML/media/logs | F10/F11/F13/T02 | zero raw PII, export withdrawal and cache purge |
-| C14 contract-to-project mapping ambiguity and source version change | F01/F11 | preserve source, no silent remap |
-| C15 missing/invalid/boundary/coastal/linear coordinates | F12 | versioned candidate or unknown, not accusation |
-| C16 unauthorized observer independence and conflicting location | F16 | insufficient/discrepant, no official overwrite |
-| C17 opt-in/unsubscribe | F17 | Test SMS and email with a fake sender. No alert before verified opt-in or after withdrawal, expiry or unsubscribe, including queued retries. No links, report details or credentials. Delivery cannot affect case status. |
-| C18 photo similarity true and false candidates | F20 | Review true and false matches and report precision and recall. Repeated copies of one image do not establish independent corroboration. |
-| C19 MCP prompt injection and private field request | F21 | public read-only data, no actions or leakage |
-| C20 keyboard/screen reader/zoom/slow network | N01/N02 | core tasks accessible with no compulsory map |
-| C21 pilot load and worker outage | N03/N04 | measured latency, queue recovery and no false status |
-| C22 backup restore and deletion replay | N05/F13 | recovery within proposed target; withdrawn records not republished |
-| C23 expired membership and key rotation | N06/F14 | revoked access immediate |
-| C24 source vs receipt time; version mismatch | N07/N08 | UTC and local display correct, unknown version rejected safely |
-| C25 offline draft, explicit queue, restart and reconnect | F23 | draft retained where storage available, no unconsented send, one durable receipt |
-| C26 storage quota/eviction and shared-device clear | F23/N06 | honest warning, no false receipt, sensitive local data removed on request |
-| C27 worker update with unsent draft; no Background Sync | F23/N08 | manual retry or retry while the app is open works, schema migrated or safe recovery; private caches empty |
-| C28 dropped response after commit, concurrent retries, changed body and token | F03/F23 | same scoped receipt; 409 mismatch; other token cannot retrieve existing receipt; no token leakage |
-| C29 failed/partial image, restart, duplicate attachment and sanitized derivative | F04/F24 | text retained, same attachment ID reconciled, provenance preserved, no unapproved publication |
-| C30 House portal blocked during direct intake | F02/F05 | Reporter receives a receipt after the report is saved. The reviewer can continue triage without a match. |
-| C31 House proposal and BetterGov budget entry share a title and numeric key but differ in location | F05/F06 | The reviewer sees separate sources and a location discrepancy. Resolba assigns no contract or office automatically. |
-| C32 Synthetic search matches a road name, a municipality and a barangay in another province | F02/F05 | Reviewers can distinguish the stated sites. The search term alone selects no proposal. |
-| C33 Several PDFs on one synthetic proposal share a filename prefix | F05/F06 | Reviewers see each file under one proposal. The prefix creates no contract link. |
+| C01 Partner link and direct lookup | F01, T08 | Resolve a valid key on the server. Ignore altered amounts and titles. Reject unsupported datasets. Keep unapproved return addresses out of redirects and server requests. Test a disallowed redirect with a local stub. |
+| C02 Report without a contract, location permission or photo | F02 | Save the site text, issue one receipt and queue review without inventing a match. |
+| C03 Concurrent retries and changed input | F02, F03 | Return the same receipt for identical requests in one scope. Return 409 for changed input. Save one report. |
+| C04 Private tracking and follow-up | F03, F14, T01, T09 | Show the receipt after commit without a contact. Deny access with a reference alone, a public case ID, a revoked token or a verified contact alone. Keep the secret out of responses, addresses, logs and exports. |
+| C05 Corrupt, oversized and identifiable photos | F04, T04 | Quarantine each file. Enforce size and decoding limits. Strip metadata from the derivative. Withhold identifying images until review. Never publish the original. |
+| C06 Sensitive report and abuse appeal | F05, F13, T03, T13 | Restrict access pending review. Record the reason and allow an appeal. Keep valid reports available when optional fields are empty or matching fails. |
+| C07 Concurrent links, merges and splits | F06, F08, T06 | Require a reviewer to confirm suggested links. Preserve receipts and link history after a split. Reject stale changes. Exclude private or withdrawn cases from suggestions. Declining a suggestion keeps the draft. |
+| C08 Routing, delivery and delayed callback | F07, T11 | Require approval even with a unique route. Block dispatch for stale, ambiguous or missing rules. Reconcile a failed attempt without a second referral or false acknowledgment. |
+| C09 Two offices and two editors | F08, F14, T01, T06 | Deny cross-office writes and forbidden transitions. If two editors save against one version, accept one change. Return 409 for the stale edit. Keep one event and require a fresh decision. |
+| C10 Repair claim and dispute | F08, F09, T06 | Keep a claim pending when the resident cannot respond. Reject verification by the responsible office. Reopen an accepted dispute. An unavailable check cannot confirm a repair. |
+| C11 Administrative closure | F08, F09 | Close separate cases for no defect, referral and duplication. Exclude all three from verified repair counts. |
+| C12 Deadline during active work | F10, N07 | Apply the approved clock without changing the case state. Report an unknown deadline when the policy lacks a threshold. |
+| C13 Private markers in public output | F10, F11, F13, T02, T07, T13 | Check the page, API, both downloads, media and logs for fictional private markers. Expect none. Withdraw the case and verify cache removal. |
+| C14 Ambiguous contract mapping and revised source | F01, F11, N08 | Keep the original source and version. Require review before changing a link. |
+| C15 Missing, invalid, coastal and linear coordinates | F12, T05 | Compare conflicting observations with versioned boundaries. Keep uncertain matches pending. A flag cannot prove misconduct. |
+| C16 Conflicting community observations | F16, T05 | Reject an unauthorized observation. Keep conflicting authorized points, sources and accuracy separate. Preserve the official location. |
+| C17 Alert consent and withdrawal | F17 | Test text and email alerts with a fake sender. Suppress alerts before verified consent and after withdrawal, expiry or unsubscribe, even on retry. Omit links, report details and credentials. Keep the case state unchanged. |
+| C18 Photo similarity | F20, T05 | Compare true and false matches on a labeled set. Record precision and recall at the proposed threshold. Limit suggestions to reviewers. A copy supplies no independent confirmation. |
+| C19 Read-only MCP access | F21, T01 | Deny unauthorized access, private fields and all writes. Instructions inside a public summary cannot trigger an action. |
+| C20 Accessible reporting, tracking and staff decisions | N01, N02 | Complete the [access and language checks](#access-and-language-checks) without a mandatory map. Record automated findings and manual results separately. |
+| C21 Pilot load and worker outage | N03, N04, T14 | Measure latency under load. Stop the worker and check alerts and queue limits. Restart it and reconcile pending jobs without false delivery or duplicate events. |
+| C22 Restore and deletion replay | N05, F13, T10 | Restore in isolation within both recovery targets. Reapply deletions and withdrawals before opening reads. |
+| C23 Staff access and release review | N06, F14, T01, T09, T12 | Test expired membership, revocation and key rotation. Deny old sessions and credentials. Review the build and record unresolved findings. |
+| C24 Time and version changes | N07, N08 | Keep source and receipt times separate. Check local display across midnight. Accept supported older records and reject unknown versions without overwriting data. |
+| C25 Offline draft and restart | F23, N02 | Retain the draft while storage remains available. Reconnect without sending it. Authorize the queue separately and expect one durable receipt. |
+| C26 Storage limits and shared devices | F23, N02, N06, T02 | Warn on failed storage or lost drafts. Never display an unconfirmed receipt. Clear private local data on request. |
+| C27 Service worker upgrade with an unsent draft | F23, N08 | Disable background sync. Migrate the draft or offer recovery. Retry in the foreground. Keep private responses out of caches. |
+| C28 Lost reply after commit | F03, F23, T09, T10 | Recover the original receipt with the same credentials and input. Reject an edit with 409. A different token cannot retrieve the original receipt. |
+| C29 Interrupted transfer and duplicate attachment | F04, F24, T04, T05 | Keep the text receipt. Reconcile the same file ID after restart. Preserve the source and processing history of each derivative. Require approval before publication. |
+| C30 House portal blocked during direct intake | F02, F05 | Issue a receipt after saving. Let the reviewer continue without a match. |
+| C31 House proposal and BetterGov budget entry share a title and numeric key but differ in location | F05, F06 | The reviewer sees separate sources and a location discrepancy. Resolba assigns no contract or office automatically. |
+| C32 Synthetic search matches a road name, a municipality and a barangay in another province | F02, F05 | Reviewers can distinguish the stated sites. The search term alone selects no proposal. |
+| C33 Several PDFs on one synthetic proposal share a filename prefix | F05, F06 | Reviewers see each file under one proposal. The prefix creates no contract link. |
 | C34 A synthetic proposal has conflicting station ranges, blank endpoints and photos taken before the planned start | F05 | Reviewers see both ranges. Photo positions supply neither endpoints nor proof of progress. The segment stays pending review. |
-| C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05/F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
+| C35 A synthetic proposal ID appears on a listing and an attachment with different end stations and amounts | F05, F06 | The reviewer sees both scopes and their sources. Resolba neither adds the amounts nor marks either as a confirmed revision or award. |
 
 ## Receipt and unmatched intake fixtures
 
@@ -70,7 +70,8 @@ Start each row independently after the first request commits with 201 and its re
 | **C03, C28** | Separately change the key, add a space inside the description, remove the portal, or replace the timestamp with `2026-12-20T00:00:00Z` | 409 for each independent change, no receipt | 1 |
 | **C03** | From empty, repeat the project member within the source object | 400 before saving | 0 |
 | **C28, C41** | Retire the category, make lookup unavailable or pause intake, then replay | 200 in each case with original receipt | 1 |
-| **C28, C41** | Try recovery against an empty database or after marker expiry | 409 with `recovery_unresolved`. No automatic resubmission. | 0 |
+| **C28, C41** | Try recovery against an empty database | 409 with `recovery_unresolved`. No automatic resubmission. | 0 |
+| **C28, C41** | Simulate authorized deletion. Check recovery before and after the deletion marker expires. | 410 while the marker exists. Then 409 with `recovery_unresolved`. Neither attempt creates a report. | 0 |
 | **C41** | Simulate an unavailable replay ledger after a commit | 503. Keep the original operation and stop sending until reconciliation. | 1 |
 | **C41** | Pause intake and attempt a new submission with fresh credentials | 503, keep unsent input available | 1 |
 | **C04, C28** | Revoke or expire the original credential, then replay | 410, no replacement | 1 |
@@ -86,41 +87,71 @@ For C02, C14, C30 and C32, start empty with lookup unavailable. Submit the first
 | Check | Scenario and expected result |
 |---|---|
 | C02, C04 | Reject blank descriptions and references. Apply the same receipt length limit to every operation. A correction preserves the original submission. |
+| C04, C39 | Open a private timeline before publication. Add a clarification twice with the same operation key. Expect one entry. A different resident cannot see it or use the first resident's files. |
+| C05, C29 | Retry an expired upload with the same file identity. Replace the file and require a fresh identity. Check the authorized report on reservation, transfer, status and completion. After five consecutive transient failures, pause automatic retries for that file. Keep other transfers independent. |
 | C06, C07 | Reject requests for information, referrals and rejections without a safe message. The resident sees only the reviewed explanation. |
 | C08, C09, C23 | Read an assigned referral with instructions and history. Verify that the office cannot read raw report IDs or reviewer notes. Reassign it and repeat the read with the former office credentials. Expect denial. |
 | C10, C11, C39 | Accept a private confirmation. Keep independent review pending. Reject closure without a decision or a duplicate without a retained case. After reopening, keep prior verification in history only. Repeat against public, resident and staff responses. |
 | C13, C40 | Verify both file hashes and row counts. Withdraw a case between downloads and require a new matching edition. Check the files and media again after restore. |
+| C13 | Use fictional identifying text and a neutral replacement. Reject an unapproved media revision and a stale publication. Check nested project fields. Render the approved text literally and verify that spreadsheet readers treat formula-like text as text. |
+| C21 | Use a representative fictional dataset and 20 concurrent users. Record the build, duration, sample counts, failures and separate read and write percentiles against N03. Exclude media transfers. Record queue depth and recovery time during a separate outage run. |
+| C22, C40 | Confirm daily encrypted backups. Record the last recoverable write and simulated failure time. Measure lost time against 24 hours. Measure time until safe reopening against eight hours. Verify the withdrawal ledger and any queued rebuilds before stopping the clock. |
+| C23 | Reject a self-grant and require a second reviewer for publisher access. Check lists, files and edits after revocation. Verify transport protection and review lockfiles, dependency findings, secret scans and review evidence for the build. Note who performed an independent review or why it was unavailable. |
+| C24 | Store an event at 16:15 UTC on 20 December 2026. Expect 00:15 Philippine time on 21 December. Replay an older event after a newer one. Preserve both source times and the current state. Repeat with a supported older policy and an unknown event schema. |
 | C43 | Record a reply, then a relay. Reject a cross-case or earlier relay. Preserve both times, the recording time and the case state. |
-
-- **C06** — Submit legitimate reports from a shared network and a burst of repeated claims. Check proportionate limits, an accessible fallback, private review and appeal. A missing GPS tag alone cannot cause rejection.
-- **C08** — Repeat the exchange with an authorized manual route and a file import. A repeated acknowledgment must not create a second event. With permission withdrawn, block dispatch and keep the last supported status.
-- **F18 / B21** — With a fictional authorized partner, replay an observation twice and check one record and one delivery outcome. Withdraw permission and check that further imports stop.
-- **F19 / B21** — Simulate a missing approval, a frequency limit and a small group. Suppress unauthorized notices and identifying counts. A timeout must never count as delivery.
-- **F22 / B24** — For the optional [imagery experiment](experiments.md#satellite-imagery-and-road-stations), include obscured scenes, an unchanged comparison area and a site smaller than the available resolution. Confirm that no result updates a case automatically.
+| C06 | Submit legitimate reports on a shared network alongside repeated claims. Check rate limits, accessible alternatives, human review and appeal. A missing location tag alone cannot cause rejection. |
+| C08, C38 | Simulate a manual route and a file import. Reject unauthorized or expired events. A repeated acknowledgment creates no second event. Withdraw permission and verify that dispatch stops. |
 
 ## Release checks
 
-Use invented copies of the [source edge cases](source-checks.md). The required set covers C01 through C15 and C20 through C44. C16 through C19 follow their optional features unless mentors promote them. Record the expected result, actual result, build, evidence link and owner for each failed check. Separate local results, partner tests and real deliveries.
+Use fictional copies of the [source examples](source-checks.md). G2 requires 40 scenarios, C01 through C15 and C20 through C44. C16 through C19 apply when their features enter scope. The separate procedures for F18, F19 and F22 follow the same rule. Record the scope decision under [Q10](../for-humans/overview/stakeholders.md). A missing decision leaves the proposed deferral open.
+
+Use the integrated build with fictional data for G2. A simulated receiving office can replace an external destination. Exercise Resolba's own persistence, permissions, worker and browser behavior on the running system. Mark the destination as simulated. Keep live dispatch disabled during these checks. A schema check or a prototype with simulated server replies cannot pass an integrated scenario.
 
 | Test | Trace | Pass condition |
 |---|---|---|
 | C36. Quarterly procurement file contains two identical headers and a literal `NULL` award. | F01, F11 | Preserve both columns, leading zeros and the lot. No award appears. A warning page cannot replace the previous data. |
 | C37. Anonymous referral needs contact details or an existing ticket turns up. | F02, F07, F14 | Hold the referral or reconcile it privately. Show the next option. Create no additional official ticket and disclose no identity. |
-| C38. Desk replies after a timeout and repeats an event. | F07, F08 | Reconcile with the desk once. Preserve delivery and acknowledgment as separate facts. An unknown sender cannot update the case. |
+| C38. Desk replies after a timeout and repeats an event. | F07, F08, T06, T11 | Reconcile with the desk once. Preserve delivery and acknowledgment as separate facts. An unknown sender cannot update the case. |
 | C39. Three reports concern two defects on one asset. | F06, F09, F10 | Keep three private receipts. Publish only the reviewed railing case. Reopen a disputed fix without exposing the other defect. |
-| C40. Restore an old snapshot after a withdrawal. | F11, F13, N05 | Check the current public page, JSON, CSV and media before reopening reads. Old workers cannot recreate the withdrawn version. |
-| C41. Intake pauses with an uncertain queued report. | F03, F15, F23 | Refuse new work with an explanation. Let a valid retry recover an existing receipt. Keep unsent text available for a safe user decision. |
+| C40. Restore an old snapshot after a withdrawal. | F11, F13, N05, T02, T10 | Check the current public page, JSON, CSV and media before reopening reads. Old workers cannot recreate the withdrawn version. |
+| C41. Intake pauses with an uncertain queued report. | F03, F15, F23, T14 | Refuse new work with an explanation. Let a valid retry recover an existing receipt. Keep unsent text available for a safe user decision. |
 | C42. An officer sends a Request for Action without proof of delivery to the destination office. | F07, F08 | Keep the desk entry and memorandum separately. Require proof for the destination and explicit acceptance before acknowledgment. |
-| C43. A document inquiry gets an answer or a defect gets a progress note. | F08, F09 | Separate reply and relay times. Neither message constitutes a repair. Withhold unapproved public text. |
+| C43. A document inquiry gets an answer or a defect gets a progress note. | F08, F09, N07 | Separate reply and relay times. Neither message constitutes a repair. Withhold unapproved public text. |
 | C44. An 8888 reference or a transaction class arrives without an approved clock policy. | F07, F10 | Reconcile the prior ticket. Do not start a new timer or compute an official overdue flag using the Resolba receipt. |
 
 ### Evidence beyond the numbered scenarios
 
 | Requirement | Procedure | Evidence |
 |---|---|---|
-| **F18, F19, F22** | [Partner and imagery scenarios](#additional-scenarios-for-existing-checks) | Separate conditional results for each feature |
-| **N09, N10** | [Device and build comparison](#short-framework-prototype-comparison-and-performance-checks) | Build sizes, lab timings and field sample status |
-| **N04** | C21 before intake, then operator monitoring | Record recovery during simulated outages. Report availability only after an agreed monthly observation period, with exclusions documented. |
+| F11 | Compare the [project mapping](integrations.md) with a COMPASS sample when available. If the sample is missing, identify every assumption in the draft mapping. List the source edition, field meanings and omissions. Keep case exports separate. | Attach the mapping and mentor review request. Record external acceptance or the blocker under G4. |
+| F15 | Exercise C41 before intake. For the [authorized trial](../for-humans/planning/deliverables.md), record attempts, successful submissions, receipt recoveries and correct interpretations of office status. | Keep dated field results, deployment evidence and operator handover separate. Record each unmet goal. |
+| F18 | Import a fictional Bisto observation twice with consent and permission. Repeat without consent and after revocation. | Expect one authorized record and one delivery outcome. Denied attempts add no records. |
+| F19 | Simulate one approved notice with destination proof. Repeat with missing approval, an exceeded frequency limit, a small group and a timeout in separate runs. | Confirm delivery only for the approved send with proof. Suppress unauthorized or excessive sends. Withhold identifying counts. |
+| F22 | Check rights, dates and geometry before the [imagery experiment](experiments.md#satellite-imagery-and-road-stations). Compare an unchanged site, an obscured site and one below the image resolution. | Mark unsuitable scenes inconclusive. Record independent observations. No scene can change a case or prove the cause of a change. |
+| N09 | Measure the [initial route](#svelte-5-prototype-and-performance-checks) on the production build. | Record total compressed bytes and the JavaScript subset. Both must meet their own limits. |
+| N10 | Run [device tests](#svelte-5-prototype-and-performance-checks) before the pilot. Record field metrics when an adequate sample exists. | Compare each field percentile with its target. Keep lab observations separate. An inadequate field sample leaves the field result pending. |
+| N04 | Run C21 before intake. Before monitoring, agree on the observation period and planned exclusions with the operator. | Divide available minutes by scheduled minutes after agreed exclusions. Attach the outage log and disclose monitoring gaps. An incomplete month cannot establish monthly availability. |
+
+### Record a result
+
+Create one entry per scenario or separate procedure, build and environment. Record the date, tester, input, expected and actual outcomes, evidence location and decision. Include the device and network for browser tasks. Mark each dependency as local, simulated, sandbox or live. Use fictional identifiers and remove credentials and private text before sharing evidence.
+
+Use "Not run" for an unstarted check. Use "Blocked" when a missing dependency prevents a check. Name the owner and the next action. Mark a mismatch "Failed" and link the defect. Use "Passed" only when all applicable steps match on that build. Keep earlier failures when recording a retest. For work outside scope, cite the decision instead of counting a pass.
+
+For example, if a C28 prototype displays a simulated receipt, record the observed screen under B25. Leave the integrated result open until the database contains one report and the browser recovers its original reference and time. A second row fails C28 even if the screen looks correct.
+
+### Review the release
+
+| Gate | Who collects evidence | What the reviewer checks |
+|---|---|---|
+| G1 | Both fellows under B01 and B02 | Check the named authorizations, roles and agreements against the proposed pilot. |
+| G2 | Both fellows under B17 | Check all required results on the candidate build, applicable conditional procedures and quality targets. List failed, blocked and unrun checks separately. Resolve high and critical privacy or security findings. |
+| G3 | Both fellows with the operator under B13, B15 and B17 | Review publication and redaction decisions alongside C13, C22 and C40. Confirm that restored data cannot undo a withdrawal. |
+| G4 | @Zyxavy under B12, B15 and B16 | Identify the destination and proof for each exchange. Label sandbox results. Record partner approval or a specific blocker. |
+| G5 | Both fellows with the operator under B18 | Review field outcomes, the deployment record, remaining risks, support coverage and the named owner who accepts handover. |
+
+Keep real intake closed until G1 through G3 pass. Report the later N04 and N10 field results separately. Track live deployment and field testing even if a sandbox satisfies the G4 demonstration.
 
 ## Test coverage and continuous integration
 
@@ -137,7 +168,7 @@ Run the [offline contract checks](api.md#try-the-contract) when modifying schema
 
 Require lint, type, test and migration checks on protected branches. @Zyxavy and @STR4T-coder review each other's changes and check that no secrets enter the repository. Deploy to staging, run smoke tests and verify the rollback plan. Real pilot authorization is separate from code release.
 
-Record the date, commit, environment, expected and actual results, evidence and defect owner. Release when P0 tests pass and all critical or high privacy and security risks are resolved. The authorized operator accepts any remaining risk. Assess WCAG, security and OC4IDS conformance before making those claims.
+Use the [result format](#record-a-result) for each run. Resolve high and critical privacy or security findings before release. Ask the operator to review any remaining risk. Assess accessibility, security and OC4IDS conformance before making those claims.
 
 ## Frontend walkthrough
 
@@ -163,15 +194,17 @@ For C20, repeat the reporting, tracking and decision tasks with a keyboard alone
 
 Repeat at 360 pixels and at 200% zoom. Check long references, the on-screen keyboard, contrast, reduced motion, focus visibility and touch targets. Switch between English and Filipino halfway through a draft. Preserve entered values, focus and the current step. Ask each participant to explain who received the report and who checked the repair. Record misunderstandings separately from task failures.
 
-## Short framework prototype comparison and performance checks
+## Svelte 5 prototype and performance checks
 
-Compare production builds of React and SvelteKit with TypeScript. Build the same lookup, short form, photo preview, optional draft and queued retry. Simulate a denied location request without collecting coordinates. Use identical fixtures, images, browsers and network settings. Record versions and development time.
+For B25, use a production build of the [Svelte 5 prototype](../adr/README.md#frontend-choice). Try exact lookup, the short form, photo preview, an optional draft and a queued retry. Simulate a denied location request without collecting coordinates. Use fictional responses for the client steps of C25 through C29. Simulate the receipt, upload status and image processing. Record the observed client behavior and name each simulated response.
 
 Prefer an Android phone with 2 GB of memory. Record its model, operating system and browser. Repeat cold and warm runs on constrained 4G, slow 3G and offline. Measure compressed HTML, CSS, JavaScript and font bytes on the initial route. Exclude optional map tiles and user evidence. Report JavaScript bytes separately. Measure time to a usable form, interaction latency, memory where available, task completion and recovery.
 
-Report lab medians and ranges against N09 and N10. Estimate a field 75th percentile only with a meaningful privacy-safe sample. Compare team experience, partner component reuse, hosting and maintenance. Record results in [decision 011](../adr/README.md). For B25, require both candidates to pass the client steps of C25 through C29 against the same simulated API. Record each observed result and label simulated receipt, reconciliation and sanitization responses. If the time limit or missing device prevents a measurement, record the gap and keep the choice provisional.
+For N09, start with an empty cache. Count compressed bytes for the initial route. Record each request and verify that no map loads by default. Compare both totals with the [budgets](requirements.md#proposed-quality-and-performance-targets).
 
-For B17, repeat C25 through C29 on the selected implementation with real local storage, database and evidence processing after B26 through B28. Only these integrated runs can satisfy those release checks. Record the N09 build measurements and N10 lab results separately from field evidence.
+For N10, report lab medians and ranges by device and network. Record the sampling period, population and sample size for each field metric. Use the 75th percentile only when the sample supports it. If a device, task or measurement is missing after two person-days, record the gap under B25. Keep the integrated check open.
+
+For B17, repeat C25 through C29 on the Svelte 5 build with real local storage, database and evidence processing after B26 through B28. Only these integrated runs can satisfy those release checks. Record the N09 build measurements and N10 lab results separately from field evidence.
 
 Test rate limits and backoff, interrupted uploads, denied location, use without installation, stale lookup records, foreground-only retries, logout, caches and actual browser storage limits. Use Pytest for the backend, Vitest for the frontend and Playwright for browser flows. Test manually on real devices before the pilot.
 

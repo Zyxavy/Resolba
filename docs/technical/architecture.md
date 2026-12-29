@@ -1,8 +1,8 @@
 # System architecture
 
-Resolba will deploy one backend application with separate modules. A single deployment lets the modules share database transactions and keeps operations manageable. We will test frontend prototypes on devices citizens use before choosing a framework.
+Resolba will deploy one backend application with separate modules. A single deployment lets the modules share database transactions and keeps operations manageable. The team chose [Svelte 5](../adr/README.md#frontend-choice) for the web frontend.
 
-The proposed stack uses FastAPI with Python and PostgreSQL with PostGIS. SvelteKit with TypeScript is our preferred standalone frontend candidate. ADR 011 calls for a short comparison with React and TypeScript before we decide. The deployment includes one backend, one web frontend, one worker and private file storage. Blockchain, microservices and automated fraud classification are outside the initial release.
+The proposed stack uses FastAPI with Python and PostgreSQL with PostGIS. The deployment includes one backend, one web frontend, one worker and private file storage. Blockchain, microservices and automated fraud classification are outside the initial release.
 
 ![System flow from the citizen PWA and agency integrations through the API, storage, outbox worker, and public projection](../assets/diagrams/architecture.png)
 
@@ -26,7 +26,7 @@ See [how Resolba routes reports across services](../for-humans/workflows/service
 
 Keep case rules independent of FastAPI routes and external clients. Partner adapters translate incoming events into commands. Each module owns its writes and exposes an interface to other modules. Repositories handle storage and transactions.
 
-The proposed layout uses `backend/app/{api,domain,services,adapters,db,workers}`, `tests/{unit,integration,e2e}`, `migrations` and `infra`. For SvelteKit, use `frontend/src/{routes,lib,service-worker}`. Revisit that layout if the team chooses React.
+The proposed layout uses `backend/app/{api,domain,services,adapters,db,workers}`, `tests/{unit,integration,e2e}`, `migrations` and `infra`. Keep frontend code under `frontend/`. Choose the routing and rendering layout after the hosting review.
 
 The registry holds [House proposals](integrations.md#house-proposal-records) alongside other source records. Reviewers can enter references manually. Intake never waits for the House portal. A later batch import can use the same registry without changing the reporting form.
 
@@ -50,7 +50,7 @@ A reviewer checks a sanitized copy for identifying details before publication. N
 - In staging, match the production layout with separate credentials and databases. Use fictional personal data.
 - In production, use managed PostgreSQL with PostGIS, encrypted backups, private object storage and separate containers for the API and worker. Check service health. Restrict administrative access and outbound partner destinations. Use TLS and managed secrets.
 
-The frontend needs a runtime for server rendering. Serve static assets through an approved domain or content delivery network. Proxy browser requests to the API on the same origin or an approved equivalent. Partner systems call the API directly. The operator still needs to approve hosting and cost.
+If the team uses server rendering, agree on a runtime with the operator. Serve static assets through an approved domain or content delivery network. Proxy browser requests to the API on the same origin or an approved equivalent. Partner systems call the API directly. The operator still needs to approve hosting and cost.
 
 ## Monitoring service health and handling failures
 
@@ -70,16 +70,16 @@ Only publish reviewed fields. A raw database export could disclose private infor
 |---|---|---|
 | API | FastAPI, Pydantic, SQLAlchemy, GeoAlchemy2, Alembic | Familiarity, typed contracts, Python evidence ecosystem; measure workload first |
 | Data | PostgreSQL/PostGIS; GiST and appropriate relational indexes | transactional workflow and spatial queries; no separate search database initially |
-| Frontend | SvelteKit + TypeScript candidate; React alternative | SSR/prerender and progressive enhancement; test real devices and handover fit |
-| PWA | manifest, service worker (native or Workbox after the prototype comparison), IndexedDB via Dexie candidate | offline shell and explicit outbox, not background-sync-only |
+| Frontend | The team chose Svelte 5. | Test the reporting form on representative phones. Confirm rendering and deployment with the operator. |
+| PWA | Use a manifest, a service worker and IndexedDB. Workbox and Dexie remain options. | Keep the form available offline. Require consent for queued delivery and offer a manual retry. |
 | Evidence | private S3-compatible storage; Pillow/ImageHash in worker | bounded processing, provenance, separate derivatives |
 | Maps | lazy-loaded Leaflet or MapLibre only after measuring | text/list fallback; no mandatory map or offline tile cache |
 | Quality | Pytest, Vitest, Playwright, GitHub Actions, Docker | reproducible tests, including real-device checks |
 
-Generate help and landing pages ahead of time. Render search results and public cases on the server. Keep staff screens online. Fetch public cases and media over the network so withdrawals take effect. Exclude private and staff routes from the service worker cache.
+The proposed rendering plan generates help and landing pages ahead of time. It renders search results and public cases on the server. Keep staff screens online. Fetch public cases and media over the network so withdrawals take effect. Exclude private and staff routes from the service worker cache.
 
 Use system fonts and split code by route. Load maps on request. Measure against the [performance budgets](requirements.md). Keep the database queue until measured demand justifies a separate broker. The Python worker limits concurrent image jobs. Persist leases, retries and failures across restarts. Compare representative workloads before changing languages.
 
-See the [offline protocol](offline-protocol.md) for recovery and caching. The [test plan](testing.md) defines the framework comparison and release checks.
+See the [offline protocol](offline-protocol.md) for recovery and caching. The [test plan](testing.md) defines the Svelte 5 device tests and release checks.
 
 See the [glossary](../glossary.md) for terms and abbreviations.

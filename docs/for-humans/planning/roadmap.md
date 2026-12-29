@@ -8,7 +8,7 @@ Our first test is a lost connection. A resident submits a fictional report. We s
 
 We completed [onboarding](meeting.md) on 21 December. We expect an update on agency coordination in the first week of January 2027. No partner meeting or access agreement is confirmed.
 
-For the rest of December, @Zyxavy will draft the [Inception Report](deliverables.md), prepare the [partner questions](../overview/stakeholders.md#our-first-conversations) and set up local tests. @STR4T-coder will compare the frontend options and check privacy on shared phones. We'll use fictional records while we wait for introductions.
+For the rest of December, @Zyxavy will draft the [Inception Report](deliverables.md), prepare the [partner questions](../overview/stakeholders.md#our-first-conversations) and set up local tests. @STR4T-coder will test the Svelte 5 form and check privacy on shared phones. We'll use fictional records while we wait for introductions.
 
 Before January, we'll review [Q01 through Q10](../overview/stakeholders.md) and agree on our available hours. For Q10, @Zyxavy will bring the [scope decisions](documentation-audit.md#decisions-to-take-to-mentors) to mentors. Record each proposed change, owner, approval status, date, evidence and effect on capacity in the decision issue. Retain the original commitment until a change is approved.
 
@@ -43,6 +43,6 @@ We'll use the [post-pilot experiments](stretch-goals.md) to price and sequence o
 
 We'll ask mentors to defer B24, B23, B22, B21, B20 and B29 first unless formal uploads are mandatory. Our plan keeps B25 through B28 and limits B19 to manual review if required. Starting with one office and one dataset lets us preserve accessibility, safety, evidence checks, documented interfaces and the field goal. If access stalls, we'll show the sandbox and interface contract and tell mentors promptly.
 
-We'll allow one or two person-days for B25. Use the [client comparison](../../technical/testing.md#short-framework-prototype-comparison-and-performance-checks) and record simulated results in ADR 011. If measurements are missing, keep the recommendation provisional. Where results are close, document which option the team and partner can maintain. @STR4T-coder can prototype B26 with fixtures while @Zyxavy finishes B27. We'll test the two together before acceptance.
+We'll spend one or two person-days on the [Svelte 5 prototype](../../technical/testing.md#svelte-5-prototype-and-performance-checks) under B25. Record the phone, build size, simulated responses and any missing evidence. @STR4T-coder can start B04 with fictional records while @Zyxavy works on the receipt. Repeat the offline tests with the integrated service under B17.
 
 See the [glossary](../../glossary.md) for terms and abbreviations.

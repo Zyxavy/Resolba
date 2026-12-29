@@ -19,6 +19,8 @@ For frontend work, use the [resident and public screens](ux.md), [staff screens]
 
 ## Build and release
 
+Run `python specs/check_coverage.py` to check the links between [requirements](requirements.md), [backlog items](backlog.md) and [acceptance tests](testing.md). The [release review](testing.md#review-the-release) explains which results require a running build or an authorized pilot.
+
 Use the [API guide](api.md) for examples and offline contract checks. Start with the [backlog](backlog.md). Compare the [draft API](../../specs/openapi.yaml) with the [implementation checks](implementation.md) before implementing a task. The [MVP plan](../for-humans/planning/mvp.md) estimates a prototype with fictional data.
 
 Before collecting real reports, review the [release gates](requirements.md#release-gates) and [operations plan](operations.md). Keep [optional experiments](experiments.md) separate from release evidence.

@@ -104,7 +104,7 @@ BetterGov portals, Bisto.ph and reporting forms linked by on-site QR codes can u
 |---|---|
 | Back end | FastAPI (Python) |
 | Database | PostgreSQL with PostGIS for geospatial checks |
-| Front end | The proposal used React with TypeScript to match BetterGov's portal stack. The handbook proposes comparing React with SvelteKit on the same reporting tasks before choosing. |
+| Front end | The team chose [Svelte 5](docs/adr/README.md#frontend-choice) for Resolba. The original proposal used React with TypeScript to match BetterGov. |
 | Photo checks | Perceptual hashing and EXIF location comparison |
 | Quality | CI with automated tests, public issues and documented decisions |
 
@@ -131,7 +131,7 @@ The table records the original fellowship proposal. At onboarding on 21 December
 | Person | Role | Responsibilities |
 |---|---|---|
 | @Zyxavy | Project Lead and Backend Engineer | Project planning, partner coordination, backend services and APIs, BetterGov integration, location and photo checks |
-| @STR4T-coder | Frontend & Security Engineer | React and TypeScript frontend, reporting and location verification screens, district office dashboard UI, security, privacy and testing |
+| @STR4T-coder | Frontend & Security Engineer | Svelte 5 frontend, reporting and location verification screens, district office dashboard UI, security, privacy and testing |
 
 - @Zyxavy. [Portfolio](https://zyxavy.github.io/Portfolio/), [GitHub](https://github.com/Zyxavy)
 - @STR4T-coder placed second in a regional capture-the-flag cybersecurity competition. [GitHub](https://github.com/STR4T-coder)

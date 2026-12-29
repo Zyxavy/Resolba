@@ -2,7 +2,7 @@
 
 This proposal covers the resident, public and [staff screens](staff-screens.md). The paths below describe browser navigation. The [OpenAPI draft](../../specs/openapi.yaml) defines the operations named in the tables. Neither the paths nor the operations describe a live service.
 
-Start the prototype with a fictional resident who reports a loose railing at the east entrance of a footbridge. Interrupt the connection after Resolba saves the report. The resident must be able to check for a receipt without filing twice. Use this same task for both candidates in [decision 011](../adr/README.md).
+Start the prototype with a fictional resident who reports a loose railing at the east entrance of a footbridge. Interrupt the connection after Resolba saves the report. The resident must be able to check for a receipt without filing twice. Run this task on the [Svelte 5 prototype](testing.md#svelte-5-prototype-and-performance-checks).
 
 ## Screen inventory
 
@@ -117,7 +117,7 @@ Use a language switch that preserves the current step and unsent input. Keep ref
 
 ## Low connectivity and accessibility
 
-Design for a 360 pixel phone. Keep the form in a single reading column on larger screens. Place the action after the fields. Allow long references to wrap and keep the on-screen keyboard clear of the focused control. The base form must accept typing before scripts load. Delay optional media until requested. Measure both candidates against [N01, N02, N09 and N10](requirements.md#proposed-quality-and-performance-targets).
+Design for a 360 pixel phone. Keep the form in a single reading column on larger screens. Place the action after the fields. Allow long references to wrap and keep the on-screen keyboard clear of the focused control. The base form must accept typing before scripts load. Delay optional media until requested. Measure the Svelte 5 build against [N01, N02, N09 and N10](requirements.md#proposed-quality-and-performance-targets).
 
 Use native links for navigation and buttons for actions. Give each field a persistent label. Mark required fields in text. Use a linked error summary and inline errors. On validation failure, focus the first invalid field and associate the error with it. On a page change, update the title and focus the main heading. On return, restore focus to the initiating control.
 

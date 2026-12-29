@@ -10,7 +10,13 @@ The [proposal](../../../README.md) records fellowship commitments. The [onboardi
 
 The findings below describe the audited snapshot. The proposed [retry rules](../../technical/offline-protocol.md#when-two-submissions-match), [shared-phone guidance](../../technical/ux.md#receipt-and-recovery), [unmatched input mapping](../../technical/domain-model.md#unmatched-intake) and [acceptance fixtures](../../technical/testing.md#receipt-and-unmatched-intake-fixtures) now address the first three decisions. The [backlog](../../technical/backlog.md) separates local work from partner validation and the [test plan](../../technical/testing.md#evidence-beyond-the-numbered-scenarios) separates simulated, integrated and field evidence.
 
-Q10, the framework selection, retention policy and partner approvals remain open. The [interface checklist](../../technical/implementation.md) tracks contract work for later phases. No implementation checks have run.
+At the end of Phase 1, Q10, the frontend choice, retention policy and partner approvals remained open. The [interface checklist](../../technical/implementation.md) tracks the contract work.
+
+## Phase 5 follow-up
+
+On 29 December the team confirmed [Svelte 5](../../adr/README.md#frontend-choice). B25 now measures one prototype. The [requirements](../../technical/requirements.md) identify the backlog work and checks for each row. The [test plan](../../technical/testing.md#release-checks) keeps all 44 numbered scenarios and gives separate procedures to partner imports, notices, imagery and performance. See the [release review](../../technical/testing.md#review-the-release) for the evidence each gate needs.
+
+The findings below describe the original snapshot. The team still needs a running build, field results and partner decisions.
 
 ## First implementation decisions
 
@@ -69,7 +75,7 @@ The [interface checklist](../../technical/implementation.md) already assigns evi
 
 ## What to keep and what to check next
 
-Keep the original [proposal roadmap](../../../README.md#roadmap) as history. Use [deliverables](deliverables.md) for tentative dates, [requirements](../../technical/requirements.md#release-gates) for gates and the [stakeholder register](../overview/stakeholders.md) for Q01–Q10. The React role description reflects the proposal. ADR 011 still awaits evidence. Avoid copying schedules and policy rules into another handbook.
+Keep the original [proposal roadmap](../../../README.md#roadmap) as history. Use [deliverables](deliverables.md) for tentative dates, [requirements](../../technical/requirements.md#release-gates) for gates and the [stakeholder register](../overview/stakeholders.md) for Q01 through Q10. The original proposal named React. Device results for Svelte 5 remain pending. Avoid copying schedules and policy rules into another handbook.
 
 For a handover without chat history, make B03 produce a clean-checkout guide, local configuration example, fictional fixtures, test commands and expected output alongside the first runnable code. Have the other fellow reproduce the dropped-response test from that guide. Record build, environment, expected result, actual result and evidence. Keep agency traffic disabled.
 
