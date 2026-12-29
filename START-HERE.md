@@ -13,6 +13,8 @@ Resolba is a proposed service for following Philippine public works reports. Res
 
 ## After onboarding
 
+Before Phase 7, read the [engineering audit](docs/for-humans/planning/engineering-audit.md). It separates decisions for the first receipt test from questions about existing referrals, repair disputes and release approval.
+
 Read the [inception draft](docs/for-humans/planning/inception-report.md) and the [mentor decisions](docs/for-humans/planning/mentor-decisions.md) before the first meeting. The [monitoring update](docs/for-humans/research/sources.md#monitoring-update-on-29-december-2026) explains why we want to trace an existing Bisto referral. Use the [evaluation plan](docs/for-humans/planning/evaluation.md) to decide what to measure.
 
 To continue development on a fresh checkout, follow the [developer handover](docs/technical/handover.md). It lists the checks that run today and the first receipt test to implement.
