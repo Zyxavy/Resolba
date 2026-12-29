@@ -3,15 +3,30 @@
     "category": "defect",
     "description": "Loose railing",
     "site_context": "East footbridge",
+    "source_reference": {
+      "dataset": "dpwh",
+      "project": "00042",
+      "source_version": "edition-A"
+    },
     "suggested_public_id": "bridge-one"
   },
+  "IntakeUnavailable": {
+    "code": "intake_paused",
+    "message": "Resolba did not save this new submission. Try again when intake resumes.",
+    "request_id": "demo-request-1"
+  },
+  "IntakeThrottled": {
+    "code": "intake_throttled",
+    "message": "Wait before trying this operation again.",
+    "request_id": "demo-request-2"
+  },
   "Receipt": {
-    "receipt_id": "demo-receipt",
+    "receipt_id": "demo-receipt-000000001",
     "triage_state": "received",
     "received_at": "2026-12-20T08:00:00Z"
   },
   "PrivateStatus": {
-    "receipt_id": "demo-receipt",
+    "receipt_id": "demo-receipt-000000001",
     "triage_state": "under_review",
     "timeline": [
       {
@@ -24,6 +39,11 @@
   "FollowUp": {
     "kind": "correction",
     "text": "East side of the footbridge."
+  },
+  "FollowUpInput": {
+    "kind": "dispute",
+    "claim_ref": "demo-claim-A",
+    "text": "The railing still moves at the east entrance."
   },
   "UploadInput": {
     "client_evidence_id": "00000000-0000-4000-8000-000000000001",
@@ -84,6 +104,7 @@
   },
   "Referral": {
     "expected_version": 2,
+    "assignment_id": "00000000-0000-4000-8000-000000000004",
     "recipient_org_id": "00000000-0000-4000-8000-000000000002",
     "routing_policy_id": "00000000-0000-4000-8000-000000000001",
     "routing_reason": "Test coverage",
@@ -230,6 +251,64 @@
         "recorded_at": "2026-12-20T07:30:00Z"
       }
     ]
+  },
+  "PriorTicketInput": {
+    "expected_version": 3,
+    "action": "record_reply",
+    "issuer_id": "00000000-0000-4000-8000-000000000002",
+    "external_case_id": "fictional-desk-42",
+    "proof_ref": "fictional-register-entry-7",
+    "reason": "The desk confirmed this earlier ticket.",
+    "source_event_id": "fictional-reply-1",
+    "occurred_at": "2026-12-20T07:00:00Z",
+    "summary": "The office scheduled an inspection."
+  },
+  "PriorTicketResult": {
+    "ticket": {
+      "issuer_id": "00000000-0000-4000-8000-000000000002",
+      "external_case_id": "fictional-desk-42",
+      "state": "linked"
+    },
+    "version": 4,
+    "event_id": "00000000-0000-4000-8000-000000000003"
+  },
+  "LiaisonContext": {
+    "version": 4,
+    "tickets": [
+      {
+        "issuer_id": "00000000-0000-4000-8000-000000000002",
+        "external_case_id": "fictional-desk-42",
+        "state": "linked"
+      }
+    ],
+    "recipients": [
+      {
+        "recipient_link_id": "00000000-0000-4000-8000-000000000005",
+        "label": "Report A"
+      },
+      {
+        "recipient_link_id": "00000000-0000-4000-8000-000000000006",
+        "label": "Report B"
+      }
+    ],
+    "replies": [
+      {
+        "event_id": "00000000-0000-4000-8000-000000000003",
+        "type": "agency_reply",
+        "summary": "The office scheduled an inspection.",
+        "occurred_at": "2026-12-20T07:00:00Z",
+        "recorded_at": "2026-12-20T07:30:00Z"
+      }
+    ]
+  },
+  "CaseUpdateInput": {
+    "expected_version": 4,
+    "type": "response_relayed",
+    "recipient_link_id": "00000000-0000-4000-8000-000000000005",
+    "proof_ref": "fictional-relay-log-8",
+    "related_event_id": "00000000-0000-4000-8000-000000000003",
+    "summary": "The liaison shared the inspection date.",
+    "occurred_at": "2026-12-20T08:00:00Z"
   },
   "CaseUpdate": {
     "expected_version": 4,

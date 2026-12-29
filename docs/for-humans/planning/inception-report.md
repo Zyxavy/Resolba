@@ -41,7 +41,7 @@ The [working estimate](roadmap.md#capacity-check) assumes two fellows each contr
 | Tentative checkpoint | What we plan to show | Decision if work falls behind |
 |---|---|---|
 | 13 January, contracting | Confirm each person's availability, reporting rules and who can authorize a trial. | Request a written decision on support, scope or dates. |
-| 29 January, inception | Show the first receipt recovery test and report its actual result, hours and outstanding dependencies. | Recalculate the remaining effort and identify which commitments need a mentor decision. |
+| 29 January, inception | Show the [site-only receipt test](../../technical/handover.md#january-demonstration), including a dropped reply and a refused first send. Record actual hours and unfinished work separately. | Recalculate the remaining effort and identify which commitments need a mentor decision. |
 | 26 February, progress | Demonstrate grouping, office responses, disputes and withdrawals with fictional records. Identify simulated exchanges. | Escalate missing permissions, staff or hosting before scheduling fieldwork. |
 | March, proposed field period | Complete the release checks, conduct authorized tasks, fix defects and repeat affected tasks. | Keep intake closed if approval or safeguards are missing. Record the unmet field goal. |
 | 2 April, final output | Present the deployed build, field evidence and operator handover. | Identify every unmet requirement and its owner. |

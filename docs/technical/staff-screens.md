@@ -12,7 +12,7 @@ These are proposed browser paths. Keep private text, evidence links and staff cr
 |---|---|---|---|
 | Reports | `/staff/reports` | `listReports`, `getStaffReport`, `reviewReport` | C02, C06, C07, C14, C15, C30 through C35 |
 | Cases | `/staff/cases` | `listStaffCases`, `getStaffCase`, `changeGrouping`, `assignOffice`, `transitionCase` | C07, C09, C39 |
-| Deliveries | `/staff/deliveries` | `approveDelivery`, `listDeliveries`, `reconcileDelivery`, `recordCaseUpdate` | C08, C37, C38, C42 through C44 |
+| Deliveries | `/staff/deliveries` | `getLiaisonContext`, `recordPriorTicket`, `approveDelivery`, `listDeliveries`, `reconcileDelivery`, `recordCaseUpdate` | C08, C37, C38, C42 through C44 |
 | Assigned cases | `/staff/assigned` | `listStaffCases`, `getAgencyCase`, `recordCaseUpdate`, `transitionCase` | C08 through C12, C43 |
 | Evidence | Open within an authorized report or case. | `getEvidence`, `previewEvidence`, `reviewEvidence` | C05, C09, C13, C29 |
 | Repair review | `/staff/verification` | `listStaffCases`, `assessResolution` | C10, C11, C39 |
@@ -44,6 +44,10 @@ Display the proposed recipient, applicable policy and reason. If a rule is missi
 
 ## Dispatch and reconcile
 
+Offer "Check existing ticket" before "Approve referral". A liaison can put a prior ticket on hold, verify the link, dismiss a mistaken match with evidence or record an earlier reply. Label a linked ticket "Existing ticket. No referral sent by this action." Show the private reference only in the authorized desk view. Keep dispatch disabled during a hold, a verified link or an uncertain earlier attempt.
+
+On reassignment, discard the prior approval screen. Reload the current assignment and explain whether an old attempt still needs reconciliation. A return to the same office requires fresh approval.
+
 The reviewer previews the exact site, description, instructions and selected evidence the destination will receive. Keep internal notes and original report text out of the preview. Show the recipient and the route version. If the office needs identification or an earlier ticket exists, hold the referral for review. Do not open another official ticket.
 
 "Approve referral" queues one authorized message. The delivery list shows the destination, state, attempt count, creation time and next retry when available. Keep these distinctions visible.
@@ -55,7 +59,7 @@ The reviewer previews the exact site, description, instructions and selected evi
 | `manual_review` | Compare the event reference with the desk register. Record an uncertain outcome if proof is missing. |
 | `delivered` | Show the destination receipt separately from the office acknowledgment. Wait for explicit acceptance. |
 
-The liaison records desk entry, memorandum and destination receipt as distinct events. Capture the channel, occurrence time, reason and required proof reference. A delayed partner callback must not create a second event. Only a permitted liaison can record a relay. Select the earlier reply and enter when the resident received it. Keep the reply, recording and relay times separate.
+The liaison records desk entry, memorandum and destination receipt as distinct events. Capture the channel, occurrence time, reason and required proof reference. A delayed partner callback must not create a second event. For a relay, select the earlier reply and exactly one authorized recipient link. Check the desk evidence and enter its private reference with the time that resident received the reply. If the link changed, refresh and confirm the recipient again. Never offer "All residents".
 
 ## Respond as the assigned office
 
@@ -72,6 +76,8 @@ Use `allowed_actions` for the buttons. An empty list means the view is read-only
 | "Reopen case" | The officer gives a reason. | Keep the prior decision in history and show work in progress. |
 
 ## Review evidence and repairs
+
+List every authorized file across the linked reports. Load previews on demand. Show the count of selected files separately and explain the 20-file limit on each referral, transition or assessment. A reviewer who sees a late observation must check its original repair and report link before associating it with a new decision.
 
 Show the evidence state before fetching a preview. For a quarantined or unavailable file, explain why the preview is unavailable. Never link to an original storage key. A reviewer can approve a particular sanitized revision, withhold it or reject it with a reason. Recheck the revision before reuse. Approval of a photo alone cannot publish a case.
 

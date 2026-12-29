@@ -6,6 +6,8 @@ The operator and Data Protection Officer will review this draft. Philippine RA 1
 
 ## What data we handle and who can see it
 
+Treat prior ticket references, proof, replies and recipient links as private desk records. Restrict them to authorized staff for the case. A resident can see their own reviewed timeline and report-specific claim reference. Keep claim references, private ticket data, link IDs and personal relay times out of public data, analytics and shared office responses. Define separate access and expiry for [recovery records](operations.md#recovery-after-deletion-or-withdrawal) under Q06.
+
 | Data class | Purpose | Public | Authorized reviewer | Restricted |
 |---|---|---|---|---|
 | Official source record | identify project and provenance | approved source refs/title/stage | full permitted source | license-restricted raw records |
@@ -54,6 +56,8 @@ These are proposed retention defaults. Records law, agency policy and legal hold
 Preview which records the retention job would delete. Obtain authorization, remove affected objects and versions, purge caches, and keep a minimal deletion marker. Record export withdrawals and corrections in the manifest. Follow approved schedules for government records. Each legal hold needs an approver, a scope and an end or review date. Keep audit events minimal and remove identifying details where possible. Limit exports to the minimum approved data because downloaded copies cannot be recalled.
 
 ## How we approve and publish information
+
+Compare the public media list with the approval list in both directions. Each public ID must occur once and map to the selected version of an approved sanitized derivative for this case. Reject missing, extra, duplicated, stale or unrelated grants. An empty public list requires an empty approval list. The draft schema checks list presence. The publisher and service must check the actual matches and current permissions before replacing any page or export. A failed replacement leaves the previous valid revision intact. A withdrawal takes precedence.
 
 The reviewer removes names and private addresses, checks photos for faces, plates and homes, reduces location precision and verifies the organization and source stage. Require separate approval for sensitive cases. Publish only fields on the approved list.
 

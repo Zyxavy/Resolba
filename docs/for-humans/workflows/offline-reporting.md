@@ -8,7 +8,9 @@ Imagine a resident opens our form online and loses signal at the footbridge. We 
 - **Waiting to send.** We ask separately whether the resident wants us to send the report when the connection returns. If the browser can’t send it in the background, the resident can retry manually.
 - **Received by Resolba.** We show this only after the server confirms the receipt. If the reply gets lost, we retry the same submission. A failed photo upload leaves the written report intact.
 
-On a shared phone, keep the tab open until the receipt arrives. If the connection drops, retry in that tab. After a restart, retry works only if the resident chose to save and queue the report and the browser kept it. A saved draft alone won’t send itself.
+If Resolba confirms that it paused intake before saving this report, choose "Resume sending" when it reopens. If the reply went missing, choose "Check for receipt" instead. A temporary error during that check cannot tell you whether the first send succeeded.
+
+On a shared phone, keep the tab open until the receipt arrives. If the connection drops, check for the receipt in that tab. After a restart, recovery needs a saved queue that the resident authorized and the browser kept. A saved draft alone cannot send itself.
 
 Keep the receipt reference and recovery code safe. Both are needed to check progress. If the tab closes before the receipt arrives and there’s no saved queue, the code alone can’t recover the submission. It may already have reached Resolba. Check for a saved receipt before filing again. Clearing the phone won’t cancel a report we’ve received.
 

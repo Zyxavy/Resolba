@@ -1,5 +1,7 @@
 # Database field dictionary
 
+This dictionary describes the existing SQL baseline. Review the [draft 0.5 storage changes](database.md#storage-changes-for-draft-05) before planning migrations or mapping requests to these columns.
+
 Proposed [PostgreSQL baseline](../../specs/schema.sql) for the [logical model](domain-model.md). See [database checks and responsibilities](database.md) for usage. A nullable field can be absent until known or approved. All times are instants displayed in Philippine time. The SQL defines defaults, checks and indexes.
 
 ## core.organizations

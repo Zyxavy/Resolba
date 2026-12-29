@@ -2,6 +2,20 @@
 
 The [SQL baseline](../../specs/schema.sql) translates the [logical model](domain-model.md) into a proposed PostgreSQL database with PostGIS. Use the [field dictionary](data-dictionary.md) for types, nullability and references. B03 owns local setup. B05, B06 and B27 cover the first source, report and replay transactions. Convert the reviewed baseline into versioned migrations when the backend exists.
 
+## Storage changes for draft 0.5
+
+The [SQL baseline](../../specs/schema.sql) and [dictionary](data-dictionary.md) describe the earlier design. They cannot store every draft 0.5 request. The following changes belong in the first migration review. None has run.
+
+| Record | Proposed change and invariant |
+|---|---|
+| Private report | Restrict issued receipt IDs to the [22-character format](api.md#changes-in-draft-05). The current check permits 1 to 100 characters. Extend the submitted reference field list to allow optional `source_version`. The old JSON constraint rejects it. Keep the submitted edition immutable. |
+| Repair observation | Keep a private association between the claim reference, report link and repair cycle. Verify that link and cycle refer to the same case. Retain the original association on each follow-up after moving a report or reopening a case. Keep historical unscoped observations pending clarification. |
+| Prior ticket | Keep the issuer and exact external reference together. Record the case association, status, actor, proof, reason and both times in private history. Permit one current verified case per issuer and ticket. Keep conflicting matches pending. Enforce unique source events per issuer and ticket. The ticket must exist independently of deliveries. |
+| Relay | Bind the event to one earlier reply and one active report link in the same case. Record private proof and receipt time. Prevent duplicate relay evidence for the same reply and link. Keep the recipient mapping out of shared case history. |
+| Delivery | Store the original assignment ID. Require the case and recipient to match it. Freeze the assignment, destination, policy, approvals and event ID together. The existing trigger protects only the payload and event ID. Follow the [final dispatch check](integrations.md#dispatch-during-reassignment). |
+| Publication | Require exactly one grant for each reviewed media ID and revision. Verify case ownership and current derivative approval in the same transaction as the projection. Refuse the entire replacement on any mismatch. |
+| Recovery | Keep withdrawal history and credential retirement markers in [independent recovery records](operations.md#recovery-after-deletion-or-withdrawal). A report foreign key cannot be the only way to recover a deletion decision. |
+
 ## Local checks
 
 Use a new disposable local database called `resolba_scratch`, with PostGIS available and permission to create the extension. Confirm the connection points to that local database. Run from the repository root.

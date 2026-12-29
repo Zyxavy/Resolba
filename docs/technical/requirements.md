@@ -32,6 +32,8 @@ Show the reviewed description, stage, responsible office, redacted timeline and 
 
 ## Functional requirements and acceptance criteria
 
+Use the [Phase 6.5 acceptance checks](testing.md#phase-65-acceptance-checks) for the draft 0.5 cases that span several requirements. They retain the scenario IDs below.
+
 | ID | Priority | Requirement | Acceptance criteria | Work | Checks |
 |---|---|---|---|---|---|
 | F01 | P0 | Accept existing BetterGov link and direct lookup | Resolve the dataset and project on the server. Ignore altered titles and amounts. Let the resident correct a bad reference. Allow return links only to approved origins. | B04, B05, B07 | C01, C14, C36 |

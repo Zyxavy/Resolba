@@ -32,7 +32,7 @@ The team drafted these records on 11 December 2026. Only the [Svelte 5 choice in
 |---|---|---|---|
 | 011 | The team chose Svelte 5 for the frontend. FastAPI and PostGIS remain proposed. | The proposal favored React for reuse of BetterGov components. The team will build one reporting prototype. | Run the [B25 device checks](../technical/testing.md#svelte-5-prototype-and-performance-checks) and repeat the integrated tasks under B17. |
 | 012 | Offline-capable PWA with opt-in IndexedDB outbox, manual retries and retries while the app is open | online-only excludes field users; native app adds install/distribution work; Background Sync alone not reliable across browsers | C25 through C27 and operator PIA; no guarantee of first-ever offline use or storage persistence |
-| 013 | Durable anonymous receipt recovery using pre-generated secret and scoped idempotency | expiring anonymous session cannot reliably recover lost response; server-generated token replay adds secret redisclosure risks | C28; pre-implementation API 0.4 review and threat assessment |
+| 013 | Recover an anonymous receipt with a pre-generated secret and a scoped retry key | A session may expire before recovery. Replaying a server-generated secret risks disclosing it again. | C28, [draft 0.5 review](../technical/offline-protocol.md#decide-what-to-send-next) and threat assessment |
 | 014 | Bandwidth-aware evidence representation and independent transfer | original files cost more to transfer, and compression can obscure details; distinguish bytes and provenance, formal original only if approved | C29, reviewer quality sample, operator retention/rights approval |
 
 ## Frontend choice

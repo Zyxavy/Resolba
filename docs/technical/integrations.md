@@ -78,6 +78,25 @@ The response includes the partner event ID, external case ID, status code, `occu
 
 The [API guide](api.md#authorization-and-replay) describes the fictional outbound referral and authenticated event schemas. The [paired export examples](api.md#case-exports) are for review only.
 
+### Existing tickets
+
+Ask the receiving desk and Bisto to confirm the issuer, permitted proof, access scope and reply identifiers under Q03 and Q04. Until then use a fictional desk. A ticket can predate Resolba. Never create a delivery to obtain a local ID for it.
+
+1. If a prior filing is suspected but the issuer or reference is missing, keep the case in review. Once both are known, a permitted liaison can record a private `hold` with a reason and proof reference. A hold or link blocks dispatch and retries for the concern.
+2. Compare the issuing organization, exact ticket reference and defect against the desk record. Move a hold to `link` only after verifying the match. Leave ambiguous matches on hold. Use `dismiss` to end a mistaken hold or link with evidence. A new review starts with a fresh hold. Preserve the history. Dismissal alone never approves a referral.
+3. Use `record_reply` only on a verified link. Confirm the source event, proof, summary and occurrence time. Deduplicate within the issuer and ticket. A repeated identical event returns the original result after a fresh access check. Exclude the case version and retry key from the source comparison. Hold conflicting content for review and return 409. Never replace a prior reply.
+4. Record the reply privately and review any message for residents separately. Keep the case state unchanged. A linked ticket or a reply grants no proof of destination delivery, office acknowledgment or repair. Leave official clocks unset without the agreed evidence and policy.
+
+All four actions use the [liaison contract](api.md#tickets-that-predate-resolba). They create no delivery, referral job or outbound message. If a send was already underway, follow the [dispatch rules](#dispatch-during-reassignment).
+
+### Dispatch during reassignment
+
+Each new assignment gets a fresh identity, even when a case returns to the same office. Approval binds one message to that assignment, recipient, actor, evidence revisions and routing policy. A worker lease gives the worker time to perform a check. It grants no permission to send.
+
+Before each external attempt, serialize the final check with reassignment and ticket holds on the same case. Check the active assignment ID, recipient, policy, permissions and evidence. Block the attempt if any prior ticket remains on hold or linked. Record the attempt as `sending` before releasing the lock. Treat that commit as the point after which cancellation cannot guarantee that no message left. Do not hold a database lock during network calls.
+
+If reassignment wins first, move obsolete deliveries to `manual_review` and prevent old jobs from sending. Require fresh approval for any successor. If the attempt wins first, reconcile its stable event ID with the former destination before any retry or successor send. Apply the same rule after a crash or lease expiry. Keep late replies with the original assignment. They cannot advance its successor or grant the former office access.
+
 ## Bisto Proyekto
 
 Ask Bisto which identifiers, observations, permissions and safety rules it uses. The proposed P1 interface accepts an approved transfer under a partner account. Require a unique `source_event_id`, reference, safe observation and evidence rights. Return the outcome of accepted, rejected or duplicate and the applicable receipt.

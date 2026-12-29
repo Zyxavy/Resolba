@@ -26,22 +26,39 @@ Request persistent storage where supported. Handle denial, quotas, eviction and 
 
 Generate a fresh 256-bit secret and random operation key with Web Crypto before the first attempt. Encode the 32-byte secret as 43 characters of unpadded base64url. If secure randomness is unavailable, keep the form editable and disable submission and queueing. Explain how to try a supported browser. Never substitute a weaker secret.
 
-Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. Set `Intake-Mode: submit` for the first attempt. Before transmitting, mark the operation as attempted in the same place as its credentials. If a crash or timeout leaves the result uncertain, send `Intake-Mode: recover` with the original credentials and payload. Keep this header outside the body comparison. Recovery can never insert a report.
+Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. Set `Intake-Mode: submit` for a new send. Before transmission, record the attempt as uncertain in the same place as its credentials. If a crash or timeout leaves that state in place, send `Intake-Mode: recover` with the frozen credentials and body. Keep the mode outside the body comparison. Recovery can never insert a report.
 
 Freeze the input and credentials before sending. Persist them together only with explicit consent to store the credential and queue the report. Keep shared-phone submissions in memory. A fresh abuse challenge or session never changes the operation. Partner events use separate source-event deduplication.
 
+### Decide what to send next
+
+Keep the mode, attempt number, outcome, retry time and consent with the queued request. Save each transition in one device transaction. If a persistent queue cannot record the attempt, stop before sending. Shared phones use memory only. Ignore a late refusal for an older attempt. An authenticated receipt for the original operation ends the wait and stops retries.
+
+| Result of the current attempt | Next action |
+|---|---|
+| First send or authorized resumption receives 503 with `intake_paused` | The service checked the scope and refused this new write. Keep the original request. After the pause, require "Resume sending" before another `submit`. |
+| 429 with `intake_throttled` and a retry delay | The service refused this attempt before writing. Wait for `Retry-After`. Keep the prior mode. Retry a send only under valid consent. Retry a recovery as recovery. |
+| 503 with `replay_unavailable` | Stop automatic sends. Wait until staff can check history again. Use only `recover` on return. |
+| Lost reply, interrupted attempt, unexpected code or unrecognized error body | Preserve uncertainty. Use only `recover`. A generic gateway error gives no evidence about a commit. |
+| 409 with `recovery_unresolved` | Keep the attempt available for another check. Explain the risk before the resident deliberately starts a separate report. |
+| 409 with `operation_conflict` or a known retired credential | Stop. Never resubmit edited text under the old identity. Follow the recovery guidance below. |
+
+Only a valid response to the current, previously unambiguous send can restore permission to use `submit`. A refusal during recovery cannot clear earlier uncertainty. On restart, preserve a confirmed refusal, including the requirement to resume manually. Treat missing or inconsistent attempt history as uncertain. A plain draft never authorizes a send.
+
 ### When two submissions match
 
-For version 1, compare the complete [ReportInput](../../specs/openapi.yaml) object before applying defaults or looking up a source. Reject malformed JSON, duplicate member names at any depth and invalid Unicode with 400. Compare decoded strings exactly. Ignore JSON formatting, escape spelling and object member order at every depth. Preserve spaces inside strings, case, leading zeros and timestamp spelling. Omission differs from an empty value. Never add source lookup results, server times, attachments or session data to the comparison.
+If the resident saw an edition, freeze its exact `source_reference.source_version` with the draft. Include that submitted value in the comparison. Omit it when unknown. Never refresh it during a retry or infer one for an old draft. A later server lookup stays outside the frozen body.
+
+For version 1, compare the complete [ReportInput](../../specs/openapi.yaml) object before applying defaults or looking up a source. Reject malformed JSON, duplicate member names at any depth and invalid Unicode with 400. Compare decoded strings exactly. Ignore JSON formatting, escape spelling and object member order at every depth. Preserve spaces inside strings, case, leading zeros and timestamp spelling. Omission differs from an empty value. Never add later lookup results, server times, attachments or session data to the comparison.
 
 For the stored body hash, serialize valid input as compact UTF-8 JSON with keys sorted recursively in ascending code point order. Escape double quotes and backslashes with a backslash, and control characters U+0000 through U+001F as lowercase four-digit Unicode escapes. Leave other characters literal. Store the comparison version with the hash and retain that rule for existing retries.
 
 ### Processing order
 
-1. Check request limits, header syntax, JSON parsing and abuse controls. A 429 leaves the operation unchanged. Use the keyed token digest to locate and serialize access to the operation. Never log credentials or request bodies.
-2. Reject known expired or revoked credentials and retained deletion markers with 410. If replay history cannot be checked, return 503 and reconcile before accepting new work. For 410 or an unresolved history gap, stop automatic retries and offer help. Never silently create a replacement. Retention and marker policy require operator approval before live use.
+1. Check request limits, header syntax, JSON parsing and abuse controls. For throttling, return 429 with `intake_throttled` and `Retry-After` in seconds. Leave the operation unchanged. Use the keyed token digest to locate and serialize access to the operation. Never log credentials or request bodies.
+2. Reject known expired or revoked credentials and retained deletion markers with 410. If replay history cannot be checked, return 503 with `replay_unavailable` and reconcile before accepting new work. For 410 or an unresolved history gap, stop automatic retries and offer help. Never silently create a replacement. Retention and marker policy require operator approval before live use.
 3. For a valid existing operation, return 409 if the key or body differs. Otherwise return 200 with the original receipt, including its original triage state. Check this before applying a new intake pause, category change or source lookup. Use private status for current information.
-4. If the service can check the history but finds no match for `recover`, return 409 with `recovery_unresolved`. A prior request may still be running. Preserve the attempt and allow another recovery check. Never switch to `submit` automatically. For a new `submit` operation, return 503 during an intake pause. Otherwise validate the schema and current category rules (422 on invalid input). Preserve an unresolved reference for review. Commit the report, access digest, scoped key, versioned body hash and original receipt atomically. Return 201 only after commit. If another request won the same scope, recheck the committed operation under steps 2 and 3. A different token identifies a separate scope and cannot retrieve the first receipt.
+4. If history is available but no matching operation exists for `recover`, return 409 with `recovery_unresolved`. A prior request may still be running. Never switch to `submit` automatically. For a new `submit`, return 503 with `intake_paused` during a pause. Otherwise validate the schema and current category rules. Return 422 on invalid input. Preserve an unresolved reference for review. Commit the report, access digest, scoped key, versioned body hash and original receipt atomically. Return 201 only after commit. If another request won the same scope, recheck the committed operation under steps 2 and 3. A different token identifies a separate scope and cannot retrieve the first receipt.
 5. Confirm receipt only on a valid HTTPS success response. Keep uncertain attempts pending. Retry attachments independently. Independently created submissions can still produce duplicates.
 
 ### Expiry and reconciliation
@@ -84,7 +101,7 @@ For B28, validate the whole-file contract with interrupted transfers. Agree on a
 
 Give the sync coordinator a short device-local lease so two tabs avoid concurrent sends. Enforce uniqueness on the server. Try sending when the app opens, the connection changes, the user retries or Background Sync runs on a supported browser. Confirm availability with the server.
 
-Retry timeouts, network failures and transient 5xx responses. Increase the delay with small random variations. The proposed range is 2 seconds to 5 minutes. After five consecutive failures, pause until the next foreground or manual attempt. For 429 responses, honor `Retry-After`. For an explicit pause or unresolved replay history, retain the operation and wait for service recovery before retrying. Stop and ask the user to act on invalid 4xx responses, conflicts or expired or revoked credentials. Send only queued drafts with consent and stop retries after cancellation. Show each item's progress and the total waiting to send.
+Choose the [next operation](#decide-what-to-send-next) before scheduling a retry. Increase the delay with small random variations between 2 seconds and 5 minutes. Honor longer server delays. After five consecutive failures, pause until the next foreground or manual attempt. A timer never overrides a pause, a cancellation or missing consent. Show each item's progress and the total waiting to send.
 
 Delete local content and files after receipt and attachment reconciliation. Keep credentials only by choice. Check abandoned drafts on the next visit after the proposed seven-day expiry. Warn before deleting pending items. A closed browser cannot guarantee a timer. Clearing device data leaves server records intact.
 

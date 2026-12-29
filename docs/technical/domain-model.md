@@ -34,10 +34,12 @@ Store the following [ReportInput](../../specs/openapi.yaml) values on the privat
 |---|---|
 | Required `category` and `description` | `category` and `private_description`, both required |
 | Optional `site_context` and `claimed_contract_ref` | Separate nullable text fields with the same names. Preserve leading zeros and free text. |
-| Optional `source_reference` | `submitted_reference` holds the exact dataset and project strings and the portal string if supplied. Preserve omitted fields. Keep `source_record_id` null until a source is resolved. |
+| Optional `source_reference` | Preserve the exact dataset, project, optional portal and displayed `source_version` as submitted. Preserve omitted fields. Keep `source_record_id` null until a reviewer or trusted lookup resolves the edition. See the [storage changes](database.md#storage-changes-for-draft-05). |
 | Optional `observed_at` | Nullable observation time. Keep the server receipt time separate. Compare the original timestamp string on retry before conversion. |
 
 Require at least one of the three context fields. A later match must preserve the original submission. Keep mapping history separately and never fabricate a source snapshot for a failed lookup.
+
+If the form displayed edition A and lookup now returns B, keep A on the private report. Show the discrepancy to the reviewer and leave the match pending. Never replace the submitted edition with B. When no edition was available, record any later verified match separately. The absence of a version never prevents a site-only report.
 
 ## Case and evidence
 

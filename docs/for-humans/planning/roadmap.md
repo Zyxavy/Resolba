@@ -26,9 +26,9 @@ The [original proposal](../../../README.md#roadmap) used March as the final mont
 
 | Period | What we'll do |
 |---|---|
-| January through 29 January | We'll check the contract terms on the proposed 13 January date, test private receipt recovery and agree on scope, field access and hosting needs for the Inception Report. We'll start C01 through C04 and C07. |
-| 30 January to 26 February | We'll test grouping, referrals, office replies, independent review and public summaries. We'll run C08 through C13 and C25 through C29 and include the results in the Progress Report. We'll label simulated exchanges. |
-| March | We'll complete the required release checks, verify staffing and recovery, and obtain authorization before real intake. We'll conduct field testing, fix defects, retest and deploy the approved release. |
+| January through 29 January | Review contract terms on the proposed 13 January date. Target the [site-only receipt demonstration](../../technical/handover.md#january-demonstration). Record partial results for C02, C03, C04, C28 and C41. Review hours, scope, field access and hosting with mentors. |
+| 30 January to 26 February | Test grouping, referrals, office replies, independent review and public summaries. Include results for C08 through C13 and C25 through C29 in the Progress Report. Label simulated exchanges. Ask the operator to confirm adoption and staffing at the February review. |
+| March | Keep intake closed without an adoption agreement and confirmed staffing. Complete the required checks before real intake. Conduct authorized field testing, fix defects, retest and deploy only an approved release. |
 | By 2 April | We'll submit the Final Output with field results, deployment evidence and handover instructions. We'll report G4 and G5 separately. |
 
 We'll review hours and blockers weekly. Field testing and live deployment are required. If we cannot pass G1 through G3 or secure an operator in time, we'll escalate the risk to mentors and keep real intake closed. We'll document any unmet requirement.

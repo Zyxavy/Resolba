@@ -27,7 +27,7 @@ Use one column. Start with "What did you see?" and explain that Resolba handles 
 
 ### Entry and location
 
-For a [partner link](integrations.md#bettergov-form-links), check the source on the server. Display the returned title if present, stage, reference and source notice. Label a proposal as a proposal. Ignore amounts and titles in the link. Offer "Change project" and show a return link only for an approved origin.
+For a [partner link](integrations.md#bettergov-form-links), check the source on the server. Display the returned title if present, stage, reference and source notice. If the lookup includes an edition, show it and save it with the selected reference in the draft. Label a proposal as a proposal. Ignore amounts and titles in the link. Offer "Change project" and show a return link only for an approved origin.
 
 For direct entry, offer "Describe the location" first. Residents with a reference can choose the dataset and enter its exact project key. Preserve leading zeros. During lookup, leave the form usable. If a new lookup finishes first, ignore the older reply. If lookup fails, preserve a supported reference for review and offer a retry. For an unsupported dataset, ask for a location or another valid reference.
 
@@ -61,6 +61,7 @@ The first visit needs a connection. After the first online visit, the device can
 | Draft | Show "Saved on this device" only after the local write succeeds. Offer edit, delete and "Send when online". Reconnecting cannot send a draft. |
 | Queued before first attempt | Ask separately before storing the credential and authorizing delivery. Show "Waiting to send" and the number waiting. Offer "Send now" when online or "Cancel sending" to return to a draft. |
 | Sending | Show "Sending report" once. Prevent repeated activation. Keep the original request unchanged. Once an attempt starts, stopping retries cannot cancel a possible server record. |
+| Confirmed refusal | After a confirmed intake pause, say "Resolba did not save this submission. Your text is still here." Offer "Resume sending" once intake reopens. Keep the choice after a consented restart. |
 | Result unknown | Show "We could not confirm receipt." Offer "Check for receipt" with the original operation. Keep editing and new submission separate until the resident resolves the uncertainty. |
 | Needs attention | Explain a storage failure, intake pause or expired credential. Keep recoverable text available. Offer a manual check when the protocol permits it. |
 | Received | Show "Received by Resolba" only after the server confirms the receipt. List unfinished photos below it. |
@@ -71,8 +72,8 @@ If the browser refuses storage, keep the form in memory and offer online submiss
 
 Before sending on a shared phone, say "Keep this tab open until you get a receipt. If you close it first, the recovery code alone cannot retrieve the receipt." Offer a deliberate copy action. If the browser cannot generate a secure code, leave the form editable. Explain why sending and queueing are unavailable.
 
-1. Use `Intake-Mode: submit` for the first send. Mark the attempt before transmission. Use `Intake-Mode: recover` after an uncertain result, including after a restart with an intact authorized queue.
-2. For a new receipt or a successful recovery, display the reference and original receipt time. Say "Resolba saved your report. The office has not acknowledged it yet" only if the office status is known to be pending. Otherwise say "Check tracking for the latest office response." Fetch current status separately.
+1. Follow the [send and recovery rules](offline-protocol.md#decide-what-to-send-next). A delay or service error during recovery must leave "Check for receipt" in place. Show "Resume sending" only after a confirmed refusal of a new send.
+2. For a new receipt or a successful recovery, display the 22-character reference exactly as issued, preserving case, and show the original receipt time. Say "Resolba saved your report. The office has not acknowledged it yet" only if the office status is known to be pending. Otherwise say "Check tracking for the latest office response." Fetch current status separately.
 3. Offer "Save recovery code" apart from the reference. Keep the code masked until the resident reveals it. Explain that anyone with both can open the report. Do not copy either value automatically.
 4. For `recovery_unresolved`, say "We could not find a receipt. Your report may still be processing. Check again before filing another report." Offer another recovery check. If the original operation is gone, say "Your report may already have reached Resolba. Check for a saved receipt before filing again."
 5. For a changed operation, stop and explain that the original details are required. Never retry an edit under the old key. Follow the [error rules](api.md#errors) for throttling, expiry and pauses. A pause on new intake still allows valid recovery.
@@ -89,7 +90,7 @@ On "Track a report", label both inputs and allow paste. Submit the secret only i
 
 Show the private review state, any safe request for information, office response, independent result and reviewed timeline. An empty timeline says "No updates yet." A missing public link leaves private tracking available. Offer clarification, correction or appeal where relevant. A correction adds an entry and preserves the submitted text.
 
-For an office repair claim, offer "Confirm the repair" and "Dispute the repair". Ask what the resident observed. Accept optional authorized evidence. After submission, say "A reviewer will check your observation." Only an independent assessment can confirm a repair. On reopening, show the previous decision in the history.
+Offer "Confirm the repair" and "Dispute the repair" only for a reviewed repair with a private claim reference. Show which dated claim the resident is answering. Keep that reference with the text even if the page refreshes. If the claim changes, preserve the observation for clarification. Never substitute the latest claim. Ask what the resident observed and accept optional authorized evidence. After submission, say "A reviewer will check your observation." Only an independent assessment can confirm a repair. On reopening, show the previous decision in the history.
 
 ## Public cases and downloads
 

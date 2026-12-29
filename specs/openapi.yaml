@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Resolba core API (design draft)
-  version: 0.4.0
+  version: 0.5.0
   description: >-
     Proposed API for filing reports and tracking cases. Deployment and partner approval are pending.
     Public responses contain approved fields. Private endpoints check access to each resource.
@@ -44,7 +44,7 @@ paths:
           in: header
           required: true
           schema: {type: string, enum: [submit, recover]}
-          description: Use recover after an uncertain attempt. Recovery can return an existing receipt but cannot create a report.
+          description: Use recover after uncertainty. Only a confirmed refusal of an otherwise certain submit permits another submit with consent. A recovery never creates a report.
       requestBody:
         required: true
         content:
@@ -75,12 +75,24 @@ paths:
           $ref: '#/components/responses/Error'
           description: New input failed schema or category validation.
         '503':
-          $ref: '#/components/responses/Error'
-          description: New intake paused or replay history unavailable. Preserve the operation.
+          description: intake_paused confirms refusal of this new submit before any write. replay_unavailable leaves the outcome unknown. Never infer refusal from the status alone.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+            Retry-After: {schema: {type: integer, minimum: 0}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IntakeUnavailable'}
         '409':
           $ref: '#/components/responses/Error'
           description: A changed operation returns operation_conflict. Recovery without a matching record returns recovery_unresolved. Neither creates a report.
-        '429': {$ref: '#/components/responses/Error'}
+        '429':
+          description: The service refused this attempt before writing. Preserve any earlier uncertainty and retry the same mode after the delay.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+            Retry-After: {required: true, schema: {type: integer, minimum: 0}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IntakeThrottled'}
   /reports/{receipt_id}:
     parameters:
       - {$ref: '#/components/parameters/ReceiptPath'}
@@ -175,7 +187,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CaseUpdate'}
+            schema: {$ref: '#/components/schemas/CaseUpdateInput'}
       responses:
         '200':
           description: The server records the event and returns the new case version.
@@ -267,7 +279,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/FollowUp'}
+            schema: {$ref: '#/components/schemas/FollowUpInput'}
       responses:
         '200':
           description: Current FollowUpResult result.
@@ -567,10 +579,55 @@ paths:
         '422': {$ref: '#/components/responses/Error'}
         '429': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/liaison:
+    get:
+      operationId: getLiaisonContext
+      description: Require desk reconciliation permission for this case. Return only permitted links, reply choices and private ticket status. Never expose credentials, contacts or raw reports.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/CasePath'}
+      responses:
+        '200':
+          description: Current case version and choices for this liaison.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LiaisonContext'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /staff/cases/{case_id}/prior-tickets:
+    post:
+      operationId: recordPriorTicket
+      description: Require an authorized liaison. Hold or link an existing ticket or record a documented reply on a linked ticket. Never dispatch, create a delivery, start a clock or infer acknowledgment.
+      security: [{StaffBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/CasePath'}
+        - {$ref: '#/components/parameters/Idempotency'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PriorTicketInput'}
+      responses:
+        '200':
+          description: Private reconciliation result. An identical source event returns the original result.
+          headers:
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PriorTicketResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
   /staff/cases/{case_id}/deliveries:
     post:
       operationId: approveDelivery
-      description: Require human approval, active assignment and matching policy. Queue only the approved message with the authenticated actor and a stable event ID. Hold unsupported anonymous referrals.
+      description: Require human approval, the exact active assignment and matching policy. Block dispatch for prior tickets or unsupported anonymous referrals. Recheck assignment and permission at every send.
       security: [{StaffBearer: []}]
       parameters:
         - {$ref: '#/components/parameters/CasePath'}
@@ -969,9 +1026,26 @@ components:
     OperationKey: {type: string, minLength: 16, maxLength: 128, pattern: '\S'}
     ReceiptId:
       type: string
-      minLength: 1
-      maxLength: 100
-      pattern: '\S'
+      description: Opaque server-issued reference. Preserve case. A reference alone grants no access.
+      minLength: 22
+      maxLength: 22
+      pattern: '^[A-Za-z0-9_-]{22}$'
+    IntakeUnavailable:
+      type: object
+      additionalProperties: false
+      required: [code, message, request_id]
+      properties:
+        code: {type: string, enum: [intake_paused, replay_unavailable]}
+        message: {$ref: '#/components/schemas/RequiredText'}
+        request_id: {$ref: '#/components/schemas/RequiredText'}
+    IntakeThrottled:
+      type: object
+      additionalProperties: false
+      required: [code, message, request_id]
+      properties:
+        code: {type: string, const: intake_throttled}
+        message: {$ref: '#/components/schemas/RequiredText'}
+        request_id: {$ref: '#/components/schemas/RequiredText'}
     PublicId:
       type: string
       minLength: 1
@@ -1033,18 +1107,31 @@ components:
         recorded_at: {type: string, format: date-time}
         related_event_id: {$ref: '#/components/schemas/InternalId'}
     CaseUpdate:
+      description: Historical event fields. New writes use CaseUpdateInput.
       type: object
       additionalProperties: false
       required: [expected_version, type, occurred_at, summary]
       if: {properties: {type: {const: response_relayed}}}
       then: {required: [related_event_id]}
-      else: {not: {required: [related_event_id]}}
+      else:
+        not:
+          anyOf:
+            - required: [related_event_id]
+            - required: [recipient_link_id]
+            - required: [proof_ref]
       properties:
         expected_version: {$ref: '#/components/schemas/Version'}
         type: {type: string, enum: [agency_reply, progress_update, response_relayed]}
         occurred_at: {type: string, format: date-time}
         summary: {$ref: '#/components/schemas/RequiredText'}
         related_event_id: {$ref: '#/components/schemas/InternalId'}
+        recipient_link_id: {$ref: '#/components/schemas/InternalId'}
+        proof_ref: {$ref: '#/components/schemas/RequiredText'}
+    CaseUpdateInput:
+      allOf:
+        - $ref: '#/components/schemas/CaseUpdate'
+        - if: {properties: {type: {const: response_relayed}}}
+          then: {required: [recipient_link_id, proof_ref]}
     TriageState:
       type: string
       enum: [received, under_review, linked, needs_information, rejected, referred]
@@ -1065,7 +1152,7 @@ components:
         source_system: {type: string}
         dataset: {type: string}
         source_key: {type: string}
-        source_version: {type: [string, 'null']}
+        source_version: {type: [string, 'null'], minLength: 1, maxLength: 200, pattern: '\S'}
         stage: {type: string, description: Explicit budget proposal/appropriation/awarded contract or unknown stage}
         title: {type: string}
         mapping_state: {type: string, enum: [pending, approved, rejected]}
@@ -1220,6 +1307,14 @@ components:
       type: object
       allOf:
         - $ref: '#/components/schemas/CurrentDecision'
+        - if: {required: [claim_ref]}
+          then:
+            required: [processing_state, disposition]
+            properties:
+              processing_state: {const: agency_closed}
+              disposition: {const: fixed}
+      dependentRequired:
+        processing_state: [verification_state]
       additionalProperties: false
       required: [receipt_id, triage_state, timeline]
       properties:
@@ -1231,17 +1326,31 @@ components:
             - {$ref: '#/components/schemas/PublicId'}
             - {type: 'null'}
         safe_message: {$ref: '#/components/schemas/RequiredText'}
+        claim_ref: {$ref: '#/components/schemas/ClaimRef'}
         processing_state: {$ref: '#/components/schemas/ProcessingState'}
         verification_state: {$ref: '#/components/schemas/VerificationState'}
         disposition: {$ref: '#/components/schemas/Disposition'}
+    ClaimRef:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,80}$'
+      description: Opaque reference scoped to this report link and repair cycle. It grants no access.
     FollowUp:
+      description: Stored observation. Historical entries without a claim need clarification before attribution.
       type: object
       additionalProperties: false
       required: [kind, text]
+      if: {required: [claim_ref]}
+      then: {properties: {kind: {enum: [confirmation, dispute]}}}
       properties:
+        claim_ref: {$ref: '#/components/schemas/ClaimRef'}
         kind: {type: string, enum: [clarification, correction, confirmation, appeal, dispute]}
         text: {$ref: '#/components/schemas/RequiredText'}
         evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {$ref: '#/components/schemas/InternalId'}}
+    FollowUpInput:
+      allOf:
+        - $ref: '#/components/schemas/FollowUp'
+        - if: {properties: {kind: {enum: [confirmation, dispute]}}}
+          then: {required: [claim_ref]}
     FollowUpResult:
       type: object
       additionalProperties: false
@@ -1315,6 +1424,7 @@ components:
         dataset: {type: string, enum: [dpwh, fmr, hfep, nia]}
         project: {type: string, pattern: '\S', minLength: 1, maxLength: 200}
         portal: {type: string, maxLength: 100}
+        source_version: {type: string, minLength: 1, maxLength: 200, pattern: '\S', description: Edition displayed to the resident. Omit when unknown. Verify before linking.}
     Suggestion:
       type: object
       additionalProperties: false
@@ -1380,7 +1490,8 @@ components:
         disposition: {$ref: '#/components/schemas/Disposition'}
         verification_state: {$ref: '#/components/schemas/VerificationState'}
         report_ids: {type: array, items: {$ref: '#/components/schemas/InternalId'}}
-        evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {$ref: '#/components/schemas/InternalId'}}
+        evidence_ids: {type: array, uniqueItems: true, items: {$ref: '#/components/schemas/InternalId'}, description: All permitted file IDs across linked reports. Load previews separately.}
+        assignment_id: {$ref: '#/components/schemas/InternalId'}
         publication_version: {type: integer, minimum: 0}
         public_id: {$ref: '#/components/schemas/PublicId'}
         delivery_id: {$ref: '#/components/schemas/InternalId'}
@@ -1418,8 +1529,9 @@ components:
     Referral:
       type: object
       additionalProperties: false
-      required: [expected_version, routing_policy_id, recipient_org_id, routing_reason, category, approved_description, approved_site, instructions, evidence_ids]
+      required: [expected_version, assignment_id, routing_policy_id, recipient_org_id, routing_reason, category, approved_description, approved_site, instructions, evidence_ids]
       properties:
+        assignment_id: {$ref: '#/components/schemas/InternalId'}
         expected_version: {$ref: '#/components/schemas/Version'}
         routing_policy_id: {$ref: '#/components/schemas/InternalId'}
         recipient_org_id: {$ref: '#/components/schemas/InternalId'}
@@ -1432,11 +1544,71 @@ components:
         contract_ref: {type: string, minLength: 1, maxLength: 200}
         observed_at: {type: string, format: date-time}
         evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {$ref: '#/components/schemas/InternalId'}}
+    LiaisonContext:
+      type: object
+      additionalProperties: false
+      required: [version, tickets, recipients, replies]
+      properties:
+        version: {$ref: '#/components/schemas/Version'}
+        tickets: {type: array, items: {$ref: '#/components/schemas/PriorTicket'}}
+        recipients:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [recipient_link_id, label]
+            properties:
+              recipient_link_id: {$ref: '#/components/schemas/InternalId'}
+              label: {$ref: '#/components/schemas/RequiredText'}
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfficeEvent'
+            properties:
+              type: {enum: [agency_reply, progress_update]}
+    PriorTicket:
+      type: object
+      additionalProperties: false
+      required: [issuer_id, external_case_id, state]
+      properties:
+        issuer_id: {$ref: '#/components/schemas/InternalId'}
+        external_case_id: {$ref: '#/components/schemas/RequiredText', maxLength: 200}
+        state: {type: string, enum: [held, linked, dismissed]}
+    PriorTicketInput:
+      type: object
+      additionalProperties: false
+      required: [expected_version, action, issuer_id, external_case_id, occurred_at, proof_ref, reason]
+      if: {properties: {action: {const: record_reply}}}
+      then: {required: [source_event_id, summary]}
+      else:
+        not:
+          anyOf:
+            - required: [source_event_id]
+            - required: [summary]
+      properties:
+        expected_version: {$ref: '#/components/schemas/Version'}
+        action: {type: string, enum: [hold, link, dismiss, record_reply]}
+        issuer_id: {$ref: '#/components/schemas/InternalId'}
+        external_case_id: {$ref: '#/components/schemas/RequiredText', maxLength: 200}
+        occurred_at: {type: string, format: date-time}
+        proof_ref: {$ref: '#/components/schemas/RequiredText'}
+        reason: {$ref: '#/components/schemas/RequiredText'}
+        source_event_id: {$ref: '#/components/schemas/RequiredText', maxLength: 200}
+        summary: {$ref: '#/components/schemas/RequiredText'}
+    PriorTicketResult:
+      type: object
+      additionalProperties: false
+      required: [ticket, version, event_id]
+      properties:
+        ticket: {$ref: '#/components/schemas/PriorTicket'}
+        version: {$ref: '#/components/schemas/Version'}
+        event_id: {$ref: '#/components/schemas/InternalId'}
     Delivery:
       type: object
       additionalProperties: false
-      required: [delivery_id, event_id, case_id, version, state, attempt_count, recipient_org_id, created_at]
+      required: [delivery_id, event_id, case_id, version, state, attempt_count, assignment_id, recipient_org_id, created_at]
       properties:
+        assignment_id: {$ref: '#/components/schemas/InternalId'}
         delivery_id: {$ref: '#/components/schemas/InternalId'}
         event_id: {$ref: '#/components/schemas/InternalId'}
         case_id: {$ref: '#/components/schemas/InternalId'}
@@ -1590,11 +1762,19 @@ components:
       type: object
       additionalProperties: false
       required: [expected_version, expected_publication_version, projection, media_approvals]
+      description: The service must match each public media ID and version to exactly one approved derivative on this case before replacing any public data.
+      if:
+        properties:
+          projection:
+            required: [media]
+            properties: {media: {minItems: 1}}
+      then: {properties: {media_approvals: {minItems: 1}}}
+      else: {properties: {media_approvals: {maxItems: 0}}}
       properties:
         expected_version: {$ref: '#/components/schemas/Version'}
         expected_publication_version: {type: integer, minimum: 0}
         projection: {$ref: '#/components/schemas/PublicCase'}
-        media_approvals: {type: array, items: {$ref: '#/components/schemas/MediaApproval'}}
+        media_approvals: {type: array, uniqueItems: true, items: {$ref: '#/components/schemas/MediaApproval'}}
     Withdrawal:
       type: object
       additionalProperties: false

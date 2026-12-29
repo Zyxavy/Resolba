@@ -10,6 +10,8 @@ Both fellows should bring their weekly availability, exam dates and expected sup
 
 ## Decide each commitment separately
 
+Under Q10, ask mentors whether the [January demonstration](../../technical/handover.md#january-demonstration) is enough evidence for inception. This proposed boundary leaves the original release commitments open. Under Q08, ask the operator to confirm adoption and staffing at the February progress review. Without an agreement by March, keep real intake closed and report any missed field goal.
+
 | Original commitment | Decision for mentors | Evidence to bring and remaining authority |
 |---|---|---|
 | Link each report to a DPWH contract. | May residents report an unmatched site under F02 while reviewers look for the contract? | Show C02 and C14. BetterGov and DPWH must explain the identifiers under Q02. |

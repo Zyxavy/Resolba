@@ -65,11 +65,17 @@ For `fixed`, record `pending`, `confirmed`, `disputed`, `inconclusive` or `not_a
 
 Moderators can approve a sanitized public notice that a dispute is under review. An authorized reviewer who accepts a credible dispute moves the case from `agency_closed` to `in_progress` and preserves prior evidence. Record reasons for rejecting disputes privately and publish a safe outcome if relevant. Independent confirmation requires review. If policy permits, end the review window with verification pending or unavailable and accept later evidence. The proposed 14-day window is a pilot reminder. Official deadlines require partner policy.
 
-A resident can confirm a repair through a private follow-up. The reviewer checks that observation against the current cycle. A resident confirmation alone cannot change the independent result. Only an agency closure with a `fixed` disposition can carry a current verification result other than `not_applicable`. On reopening, clear the current disposition and show the dispute in the previous cycle.
+A resident can confirm or dispute a repair through a private follow-up. Issue a distinct `claim_ref` for each report link and repair cycle. Keep that association when the case reopens or the report moves. The reference grants no permission. Check the report credential and ownership first.
+
+For a known earlier claim on the same report, preserve the observation under that claim and queue clarification. Never transfer it to the current repair. For an unknown or unrelated reference, return the same safe 404 and keep the resident's unsent text available. Do not disclose another case. Only a reviewer can attribute an ambiguous observation after clarification.
+
+A resident confirmation alone cannot change the independent result. Only an agency closure with a `fixed` disposition can carry a current verification result other than `not_applicable`. On reopening, clear the current disposition and show the dispute in the previous cycle.
 
 ## Office replies and relays
 
 An assigned officer can record an office reply or progress update. A liaison with permission can record when the resident received that reply. Store each as a separate event. Link the relay to an earlier reply or progress update in the same case. Keep the source time and server recording time separate. Each write checks and increments the case version. None of these events changes the processing state, confirms delivery or publishes the message.
+
+Require evidence of receipt for one named report link per relay. Verify that the link remains active on this case and the recipient may receive the earlier reply. Reject a moved link, a stale version or an earlier relay time. A second resident requires separate proof. Only the selected report can receive the personal relay time. Show a reviewed office reply separately when permitted. Exclude recipient links and personal receipt times from public and agency history.
 
 ## Delivery and overdue responses
 

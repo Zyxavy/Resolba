@@ -12,7 +12,7 @@
 
 Check the [resident form](ux.md#report-form) and [staff data requirements](staff-screens.md#decisions-before-live-use) against each proposed operation. If an office lacks an approved read, keep the action unavailable and use a fictional fixture for design review.
 
-The [OpenAPI draft](../../specs/openapi.yaml) now covers these proposed exchanges. Review the [contract guide and storage dependencies](api.md) with the named owners. Run the fictional examples and exercise each denial against the implementation before release.
+Review the [OpenAPI draft](../../specs/openapi.yaml) and [contract guide](api.md) with the named owners. Before the first migration, compare the SQL baseline with the [draft 0.5 storage changes](database.md#storage-changes-for-draft-05). Run the fictional examples and exercise each denial in the [acceptance checks](testing.md#phase-65-acceptance-checks) against the implementation before release.
 
 | Work and owner | Input and rule | Failure test |
 |---|---|---|

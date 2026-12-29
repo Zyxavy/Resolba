@@ -2,6 +2,8 @@
 
 29 December 2026. Reviewed commit `a4a0809` on `main`. This report records recommendations. It changes no contract, release gate or partner permission.
 
+Phase 6.5 follow-up. The findings below describe draft 0.4. See the [draft 0.5 changes](../../technical/api.md#changes-in-draft-05) and [acceptance checks by finding](../../technical/testing.md#phase-65-acceptance-checks) for the proposed response. Implementation and partner review remain open.
+
 ## Decision
 
 Keep the architecture. The team can plan a local test with a fictional report, a dropped response and no external delivery. Before building the retry logic, agree on how to resume a first send that the server explicitly refused. Before building the tracking page, choose a receipt format that works in every private route.

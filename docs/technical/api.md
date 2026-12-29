@@ -1,6 +1,17 @@
 # Resolba API contract
 
-Draft 0.4.0 describes 37 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
+Draft 0.5.0 describes 39 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
+
+## Changes in draft 0.5
+
+These are proposed contract changes before the first build. The [storage changes](database.md#storage-changes-for-draft-05) still need a migration design. See the [audit decisions and checks](testing.md#phase-65-acceptance-checks).
+
+* Generate each private receipt reference on the server as 22 random, case-sensitive characters drawn from ASCII letters, digits, underscore and hyphen. Check uniqueness before commit. Preserve it exactly across tracking, follow-ups and file operations. Reject other forms. Never use the reference as the recovery secret.
+* Return the displayed edition as `source_version` when available. A resident can send it back inside `source_reference`. Preserve the claim separately from the edition staff verify.
+* On a linked private status, supply `verification_state` with `processing_state`. Return an opaque `claim_ref` only for an authorized repair claim. A new confirmation or dispute needs it in `FollowUpInput`. Retain historical unscoped observations for clarification.
+* Use `CaseUpdateInput` for new writes. The base `CaseUpdate` and `FollowUp` examples illustrate event and observation fields. They do not define the required context for a new relay or dispute.
+* Return the active `assignment_id` on the reviewer case when assigned. Require it on each new referral and preserve it on the delivery. The assigned office receives only its approved material.
+* Return all authorized case evidence IDs even if several linked reports contribute more than 20. Fetch previews separately. The 20-item selection limits still apply to a single referral, transition or assessment.
 
 ## Try the contract
 
@@ -28,7 +39,15 @@ The upload contract covers whole pilot photographs. Enforce the [pilot limits](s
 
 An assigned officer opens `GET /staff/cases/{case_id}/agency`. Return the approved description, site, instructions, assigned office, permitted evidence, prior replies and allowed actions. Include a deadline only when an approved clock applies. Exclude report identifiers and private reviewer notes. Use the reviewer detail operation only for actors who hold that permission. Recheck assignment on every action.
 
-Use `POST /staff/cases/{case_id}/updates` for [office replies and relays](case-rules.md#office-replies-and-relays). The liaison supplies the related event ID for a relay. Reject a stale case version with 409. An update cannot change the workflow state. Review messages separately before exposing them to residents or the public.
+Use `POST /staff/cases/{case_id}/updates` for [office replies and relays](case-rules.md#office-replies-and-relays). For a relay, the liaison supplies the earlier reply ID, one active `recipient_link_id` and a private `proof_ref` for that resident's receipt. Reject a stale case version with 409. An update cannot change the workflow state. Review messages separately before exposing them to residents or the public.
+
+### Tickets that predate Resolba
+
+An authorized liaison reads `GET /staff/cases/{case_id}/liaison` for the current version, private ticket states, eligible replies and permitted recipient links. Use distinct labels within the case. The server must verify the intended recipient against the authorized desk record. Keep names, contacts and receipt credentials out of this response. If staff cannot distinguish recipients, leave the relay unrecorded.
+
+Use `POST /staff/cases/{case_id}/prior-tickets` for the [existing ticket procedure](integrations.md#existing-tickets). Each action checks the case version and authority, records its evidence privately and increments the version once. The response identifies the ticket state, event and updated version. None of these actions creates an outbound job. Keep partner callbacks for Resolba deliveries on their existing route.
+
+For example, a fictional desk has already linked ticket `fictional-desk-42`. The [examples](../../specs/examples/contract-examples.json) show a `PriorTicketInput` reply at version 3. The result identifies the event at version 4. The liaison reads that event in `LiaisonContext` and records a relay for Report A using `CaseUpdateInput`. Report B receives no personal relay event.
 
 For duplicate closure, staff must supply `retained_case` with its version. A partner supplies `retained_case_ref` in its own namespace. Check the target and save the link under the [case rules](case-rules.md#agency-decision-and-independent-verification). A partner cannot choose an internal case ID.
 
@@ -55,7 +74,7 @@ Return only `code`, a safe `message` and an opaque `request_id`. Do not echo the
 | 409 | Changed replay, stale version or conflicting link. Reconcile before another write. |
 | 410 | Expired upload session or unusable replay credential. Renew only the upload when permitted. |
 | 413, 415 | Reject an oversized or unsupported file. Keep the written report. |
-| 429, 503 | Respect retry guidance and preserve the original operation. An intake pause must still allow valid receipt recovery. |
+| 429, 503 | For report submission and recovery, follow the [intake decision table](offline-protocol.md#decide-what-to-send-next). Only the documented response for this attempt can confirm refusal. A pause still allows valid recovery. |
 
 ## Case exports
 

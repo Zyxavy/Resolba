@@ -16,6 +16,17 @@ Configure the database URL, storage credentials, signing keys, approved origins 
 2. Test receipt recovery, the public view and access boundaries. Deploy compatible API, worker, frontend and service worker versions. Monitor errors and queue delays.
 3. Roll back the application first. Restore the database only with approval. Reapply the deletion and redaction ledger before reopening access. Verify withdrawals and cache removal after either recovery path.
 
+## Recovery after deletion or withdrawal
+
+The proposed operator owns an encrypted, access-controlled record of recovery decisions outside the application database and its restore cycle. Under Q06 and Q08 the operator and privacy officer must name the custodian, approve the location, define retention and agree on who can reopen access. Until then use fictional records in isolated drills.
+
+1. Record each authorized decision with an ordered entry number, effective time, action and minimal subject reference. For public withdrawals keep the public ID and the highest suppressed revision. For private erasure keep only the approved identifiers needed to remove restored copies. Store a separate time-limited retirement marker for the credential digest. Never copy a secret, report text or photograph into the recovery record.
+2. Block affected reads and jobs during a withdrawal or deletion. Confirm the independent record before declaring the action complete. If recording fails, keep the block, escalate to the custodian and reconcile outstanding decisions. Record completion after checking affected files, caches and exports.
+3. Restore in isolation with access, intake and workers disabled. Compare the last applied entry with the custodian's latest confirmed entry. Verify continuity, outstanding decisions and the backup date. Keep affected operations closed on any missing entry or uncertain history. Return `replay_unavailable` for affected recovery attempts.
+4. Reapply deletions, retirement markers and withdrawals in order. Discard stale jobs and rebuild approved exports. Check private status, replay, media, both downloads and the manifest. Repeat the continuity check before reopening. Record who authorized reopening, the latest applied entry and elapsed time including reconciliation. Count this work against the eight-hour recovery target.
+
+Retire a replay marker only under the approved schedule. While present, it returns 410 on recovery. After expiry, a checked history with no operation returns 409 and cannot create a report. Expiring this marker never permits an old backup to restore deleted content. Keep deletion instructions for the life of every restorable copy or exclude the affected backup from restoration under the approved policy.
+
 ## Operating procedures and response to common problems
 
 | Event | First action | Follow-up |
@@ -47,11 +58,11 @@ Request quotes after hosting and jurisdiction approval. Set alerts and hard quot
 - Document pilot results, remaining risks, test outcomes, dataset schemas, licenses and public corrections.
 - Confirm who funds maintenance and moderation, who provides support and when releases occur.
 
-Without an adoption agreement by March, close intake and notify partners and residents through approved channels. Resolve or transfer every open case under agreement. Secure required records and apply the retention schedule. Disable external credentials and public media as needed. Publish only safe documentation and aggregate outcomes.
+At the proposed February progress review, confirm the adoption agreement and March support roster under Q08. Without an agreement by March, keep real intake closed. If already open, close it and notify partners and residents through approved channels. Resolve or transfer every open case under agreement. Secure required records and apply the retention schedule. Disable external credentials and public media as needed. Publish only safe documentation and aggregate outcomes.
 
 ## Progressive web app (PWA) rollout and resilience
 
-Use HTTPS, a same-origin API proxy and immutable versioned assets. Revalidate the service worker script. Support the previous API during the agreed upgrade window. Version 0.4 describes a draft contract. No deployed clients have migrated.
+Use HTTPS, a same-origin API proxy and immutable versioned assets. Revalidate the service worker script. Support the previous API during the agreed upgrade window. Version 0.5 describes a draft contract. No deployed clients have migrated.
 
 Test upgrades with queued drafts. Migrate IndexedDB in a transaction. Offer recovery for unsupported schemas and avoid reloading during uploads. On rollback, disable faulty worker assets without deleting drafts. Check receipt recovery and privacy cleanup.
 

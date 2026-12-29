@@ -82,6 +82,27 @@ For C04, C25, C26 and C28, repeat the lost reply in the same tab and after resta
 
 For C02, C14, C30 and C32, start empty with lookup unavailable. Submit the first fixture and then a second fictional report with a new token and key using only `category` = `defect`, `description` = `Loose railing` and `site_context` = `east railing by the footbridge`. Expect two 201 responses, two private receipts and no automatic match or dispatch. Read both reports back before and after a source revision. Preserve the portal, dataset, leading zeros and site text. Verify that public output and logs omit the raw input.
 
+## Phase 6.5 acceptance checks
+
+These proposed checks extend the existing scenarios. They address the [engineering audit](../for-humans/planning/engineering-audit.md) without changing the release set. Use fictional data and a local desk that counts outbound attempts. The contract checker can reject malformed requests. The outcomes below still need an integrated build.
+
+| Finding and checks | Exercise | Required result |
+|---|---|---|
+| 1. C28, C41 | Start empty with intake paused. Save the refusal in an authorized queue. Restart, lift the pause and wait before choosing "Resume sending". | The first response is 503 with `intake_paused`. Reopening the app alone creates zero reports. Resuming the original operation yields 201 and one report. |
+| 1. C25, C28, C41 | Drop a committed reply. Make the history unavailable, restart and restore it. Separately stop the app before transmission but after recording an attempt. | After `replay_unavailable`, recover the committed receipt with 200. In the second run expect `recovery_unresolved` and zero reports. Neither run permits automatic submission. |
+| 1. C28, C41 | Throttle a first send and a recovery separately. Repeat with an unrecognized 503 and a late refusal from an earlier attempt. | Wait for the specified delay on a valid 429. Preserve the original mode. Treat an unknown result as uncertain. Never downgrade an uncertain operation to a new send. |
+| 2. C04, C29 | Use an issued 22-character reference for status, follow-ups and every file operation. Try 21 and 23 characters, a slash and whitespace. | Preserve exact case and reject malformed references before lookup. A valid reference alone grants nothing. Check logs for private paths and credentials. |
+| 3. C14, C25, C28 | Save project `00042` at edition A. Publish B before sending. Replay the same request, then change the submitted edition. Repeat with no displayed edition. | Preserve A privately and leave a conflicting match pending. Return the original receipt for an exact replay and 409 for the edit. Never invent an edition. |
+| 4. C37, C38, C44 | Begin with a prior desk ticket and no local delivery. Hold it, verify it, record a reply and replay the source event with a new operation key. Try conflicting text, an unrelated issuer and a stale write. | Record one authorized reply. Keep conflicts for review and deny unrelated access. Create zero deliveries and zero outbound jobs. Leave acknowledgment and deadlines unset. |
+| 5. C10, C39 | Begin a dispute on repair A. Reopen and close again with repair B. Submit the original dispute. Repeat after moving the report and with a different resident's claim. | Preserve an authorized observation against A for clarification. Leave B unchanged. Reject a missing reference on a new dispute and return a safe 404 for an unrelated claim. |
+| 6. C39, C43 | Link two reports. Relay one office reply only to A. Replay it and then try missing proof, an ended link, an earlier time and a liaison without permission. | Record one personal receipt time for A. B, the public and the shared office history reveal no recipient or personal time. Deny invalid writes without changing the case. |
+| 7. C08, C09, C21 | Reassign before pickup, after pickup and after the worker records a send attempt. Restart the worker, return to the first office and replay the old acknowledgment. | Send nothing if the reassignment won. Otherwise hold successor dispatch until reconciliation. Earlier evidence cannot advance the new assignment. Require fresh approval. |
+| 8. C13, C40 | Publish a valid image. Try a missing, extra, duplicate, unrelated, stale or mismatched grant. Withdraw during a delayed rebuild. | Reject the entire inconsistent replacement. Keep the last valid publication until withdrawal. Check the page, direct media, manifest and both files for stale content. |
+| 9. C22, C28, C40, C41 | Back up, withdraw a publication, erase its report and restore the older snapshot. Withhold an entry in the independent history and then supply it. Repeat after marker expiry. | Keep affected operations closed during the gap. After reconciliation, check 410 before marker expiry and 409 afterward. No private content, withdrawn media or obsolete job returns. Measure time until safe reopening. |
+| Evidence volume. C07, C29 | Link seven reports with three authorized photos each. Select a smaller approved subset for the office. | Account for all 21 IDs in reviewer detail. Reject a single referral with 21 selections. The office sees only the approved subset. |
+
+For finding 10, use the [January demonstration](handover.md#january-demonstration) to record the completed steps and hours. Leave all unfinished work open.
+
 ## Additional scenarios for existing checks
 
 | Check | Scenario and expected result |

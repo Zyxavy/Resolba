@@ -24,13 +24,24 @@ uv run --locked --python 3.12 specs/check_contract.py
 | Check | Expected result at this revision | What a failure means |
 |---|---|---|
 | Coverage | 34 requirements, 14 threats, 44 scenarios and eight separate procedures. | Compare the indicated requirement, backlog ID, test trace and procedure before changing the checker. |
-| Contract | 37 operations, 25 schema examples, negative cases and exports pass. | Compare the failing example with the [contract](../../specs/openapi.yaml) and [API guide](api.md). Record missing tools or dependency access separately. |
+| Contract | 39 operations, 32 schema examples, negative cases and exports pass. | Compare the failing example with the [contract](../../specs/openapi.yaml) and [API guide](api.md). Record missing tools or dependency access separately. |
 
 For the storage checks, follow the [database instructions](database.md#local-checks) on a fresh, disposable local PostgreSQL database with PostGIS. The baseline commits schema changes. The checks roll back their fictional records. Verify the target before running either script. The recorded PGlite result does not establish native concurrency behavior.
 
+## January demonstration
+
+The proposed inception demonstration ends after one site-only report survives a lost reply. Start with fictional data, no partner access and an empty database. Skip the importer, office workflow and photos for this run.
+
+1. Submit a loose railing at the east footbridge entrance with category `defect`, a description and site text. Interrupt the reply after commit. Expect one report and zero outbound messages.
+2. In the same tab, choose "Check for receipt". Verify the original reference, receipt time and initial state. Repeat during an intake pause. Expect one report throughout.
+3. Change the description under the same identity. Expect 409. Try private status with the wrong credential. Expect 404. Keep credentials out of all recorded evidence.
+4. In a separate empty run, refuse the first send during an intake pause. Verify no report exists. Lift the pause and require the resident to resume before creating one report.
+
+Record the build, actual hours, observed results and remaining work. If only fixtures exist, describe the simulation and leave the integrated result open. The two initial prototype stages allow 14 person-days. Completing B03 through B07 and B27 in full takes an estimated 21 to 35 person-days. Do not close those items on the strength of this demonstration.
+
 ## First implementation task
 
-Build one local submission that survives a lost reply. @Zyxavy owns the storage and receipt path. @STR4T-coder owns the form, recovery action and device privacy. Either fellow should be able to repeat the other's demonstration.
+Use the [draft storage changes](database.md#storage-changes-for-draft-05) before planning any migration. @Zyxavy owns the storage and receipt path. @STR4T-coder owns the form, recovery action and device privacy. Either fellow should be able to repeat the other's demonstration. The table covers the subsequent backlog as well as the January exercise.
 
 | Work | What to prepare | Evidence to keep |
 |---|---|---|

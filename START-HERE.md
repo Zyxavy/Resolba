@@ -13,7 +13,7 @@ Resolba is a proposed service for following Philippine public works reports. Res
 
 ## After onboarding
 
-Before Phase 7, read the [engineering audit](docs/for-humans/planning/engineering-audit.md). It separates decisions for the first receipt test from questions about existing referrals, repair disputes and release approval.
+Start with the [January demonstration](docs/technical/handover.md#january-demonstration). It covers one fictional report, a lost reply and a refused first send. The [Phase 6.5 acceptance checks](docs/technical/testing.md#phase-65-acceptance-checks) connect each [engineering audit finding](docs/for-humans/planning/engineering-audit.md) to a proposed test. Review the [storage changes](docs/technical/database.md#storage-changes-for-draft-05) before using the SQL baseline.
 
 Read the [inception draft](docs/for-humans/planning/inception-report.md) and the [mentor decisions](docs/for-humans/planning/mentor-decisions.md) before the first meeting. The [monitoring update](docs/for-humans/research/sources.md#monitoring-update-on-29-december-2026) explains why we want to trace an existing Bisto referral. Use the [evaluation plan](docs/for-humans/planning/evaluation.md) to decide what to measure.
 
@@ -36,6 +36,6 @@ P0 covers required release work, including offline recovery and the COMPASS mapp
 
 ## What remains open
 
-The [architecture](docs/technical/architecture.md) proposes one Python backend, a worker and PostgreSQL with PostGIS. The team chose [Svelte 5](docs/adr/README.md#frontend-choice). Device tests remain pending. The [OpenAPI 0.4 draft](specs/openapi.yaml) covers reporting, review, delivery and publication. The [API guide](docs/technical/api.md) includes examples and local checks.
+The [architecture](docs/technical/architecture.md) proposes one Python backend, a worker and PostgreSQL with PostGIS. The team chose [Svelte 5](docs/adr/README.md#frontend-choice). Device tests remain pending. The [OpenAPI 0.5 draft](specs/openapi.yaml) covers reporting, review, delivery and publication. The [API guide](docs/technical/api.md) includes examples and local checks.
 
 Confirm partner authority, hosting, data sharing, response deadlines and staffing before live use. Use fictional records until the [release gates](docs/technical/requirements.md#release-gates) pass. The team has yet to complete penetration testing or obtain legal compliance certification. Official complaints, engineering certification and findings of wrongdoing remain with the responsible authorities.
