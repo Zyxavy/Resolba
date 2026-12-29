@@ -8,9 +8,9 @@ Our first test is a lost connection. A resident submits a fictional report. We s
 
 We completed [onboarding](meeting.md) on 21 December. We expect an update on agency coordination in the first week of January 2027. No partner meeting or access agreement is confirmed.
 
-For the rest of December, @Zyxavy will draft the [Inception Report](deliverables.md), prepare the [partner questions](../overview/stakeholders.md#our-first-conversations) and set up local tests. @STR4T-coder will test the Svelte 5 form and check privacy on shared phones. We'll use fictional records while we wait for introductions.
+For the rest of December, @Zyxavy will review the [Inception Report draft](inception-report.md), prepare the [partner questions](../overview/stakeholders.md#our-first-conversations) and set up local tests. @STR4T-coder will test the Svelte 5 form and check privacy on shared phones. We'll use fictional records while we wait for introductions.
 
-Before January, we'll review [Q01 through Q10](../overview/stakeholders.md) and agree on our available hours. For Q10, @Zyxavy will bring the [scope decisions](documentation-audit.md#decisions-to-take-to-mentors) to mentors. Record each proposed change, owner, approval status, date, evidence and effect on capacity in the decision issue. Retain the original commitment until a change is approved.
+Before January, we'll review [Q01 through Q10](../overview/stakeholders.md) and agree on our available hours. For Q10, @Zyxavy will bring the [scope decisions](mentor-decisions.md) to mentors. Record each proposed change, owner, approval status, date, evidence and effect on capacity in the decision issue. Retain the original commitment until a change is approved.
 
 ## Capacity check
 

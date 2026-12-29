@@ -2,6 +2,10 @@
 
 We reviewed the evidence on 11 December 2026 and edited the notes on 12 December. The [interview notes](../overview/project-context.md) and their PDF copy count as one source. We used these sources to decide what residents should see and what staff need to check. We still need a separate compliance review and partner approval.
 
+## Findings on 29 December 2026
+
+The [monitoring update](sources.md#monitoring-update-on-29-december-2026) documents existing Bisto referrals, separate DPWH proposal and contract searches, the inquiry into project photos and DBM's monitoring work. Our first interview should trace an existing referral through the response a resident can see. Test whether a second report adds evidence without creating a second ticket.
+
 ## Findings on 16 December 2026
 
 | Question | What changed | Evidence and remaining limit |

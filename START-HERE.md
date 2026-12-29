@@ -1,6 +1,6 @@
 # Resolba design and delivery handbook
 
-Updated after onboarding on 21 December 2026.
+Updated on 29 December 2026 after fellowship onboarding.
 
 Resolba is a proposed service for following Philippine public works reports. Residents keep private receipts. Offices can answer related reports together. The public timeline separates the office's decision from an independent check of the repair.
 
@@ -12,6 +12,10 @@ Resolba is a proposed service for following Philippine public works reports. Res
 - The [glossary](docs/glossary.md) explains the terms and identifiers. The [decision log](docs/adr/README.md) records proposals, alternatives and reasons to revisit them.
 
 ## After onboarding
+
+Read the [inception draft](docs/for-humans/planning/inception-report.md) and the [mentor decisions](docs/for-humans/planning/mentor-decisions.md) before the first meeting. The [monitoring update](docs/for-humans/research/sources.md#monitoring-update-on-29-december-2026) explains why we want to trace an existing Bisto referral. Use the [evaluation plan](docs/for-humans/planning/evaluation.md) to decide what to measure.
+
+To continue development on a fresh checkout, follow the [developer handover](docs/technical/handover.md). It lists the checks that run today and the first receipt test to implement.
 
 The [28 December documentation audit](docs/for-humans/planning/documentation-audit.md) identifies decisions for the first receipt test and scope questions for mentors.
 

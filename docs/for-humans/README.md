@@ -21,6 +21,8 @@ Our [research findings](research/research.md) explain which decisions we can mak
 
 ## Plan the work
 
+Start with the [inception draft](planning/inception-report.md). Take the [open scope decisions](planning/mentor-decisions.md) to mentors and the [field evaluation plan](planning/evaluation.md) to the proposed operator. The [December monitoring update](research/sources.md#monitoring-update-on-29-december-2026) identifies what to ask about existing referrals and project evidence.
+
 1. We’ll use the [onboarding notes](planning/meeting.md) to prepare our [fellowship deliverables](planning/deliverables.md).
 2. We’ll compare the [first demonstration](planning/mvp.md) with the [available hours](planning/roadmap.md#capacity-check).
 3. We’ll check the [release requirements](../technical/requirements.md#release-gates) before discussing [optional experiments](planning/stretch-goals.md).

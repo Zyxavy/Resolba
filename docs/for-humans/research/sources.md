@@ -2,6 +2,36 @@
 
 We use these records to check what we can tell residents about a project. For example, the Tacloban documents give two different lengths for what appears to be the same road project. We keep both figures visible until the issuing office explains which one applies.
 
+## Monitoring update on 29 December 2026
+
+We reviewed public pages and reporting for the [first partner discussions](../overview/stakeholders.md#our-first-conversations). We sent no reports. We could not verify the BetterGov central form or inspect the interactive Bisto workflow. Ask the maintainers to demonstrate both before drawing conclusions about access or availability.
+
+### R16. The portal separates proposals and contracts
+
+The [DPWH Transparency Portal](https://transparency.dpwh.gov.ph/) lists contracts for 2016 through 2026. Its [proposed 2027 infrastructure program](https://transparency.dpwh.gov.ph/nep) has a separate search by proposal code, office, project name or category. The text we retrieved showed the search controls without populated proposal results. We could not verify the totals. An empty response cannot establish that a project is absent.
+
+On 6 October 2026 the [Philippine Center for Investigative Journalism](https://pcij.org/2026/10/06/guide-dpwh-projects/) described how to identify the district office and check portal records against award notices, contract agreements and notices to proceed. A resident may know only the site. Keep that description and the original source stage. Ask the reviewer to document the evidence for any contract match under C14.
+
+### R17. Bisto already refers cases to DPWH
+
+On 16 December 2026 [Carl Benedict Adriano of WeSolve and Sophie Brown](https://www.open-contracting.org/2026/12/16/fed-up-with-corruption-filipinos-use-open-data-to-demand-safer-infrastructure/) reported that volunteers inspected 359 distinct projects through 15 December. They flagged 147 projects. After internal review Bisto referred 91 cases to DPWH. The authors describe BetterGov supplying project records from the DPWH portal to Bisto.
+
+Bisto classified 11 of the 91 cases as corrected by contractors. That classification alone cannot establish that an independent reviewer confirmed a repair. Keep the original status and ask who checked the work. The counts use different units. Do not use them as a Resolba success rate.
+
+Under Q03 and Q04, ask which reference survives referral, who can see the response and how staff handle another observation about the same defect. The account establishes no permission for Resolba to read or reuse those records.
+
+### R18. DPWH ordered an inquiry into project photographs
+
+On 29 December 2026 [Philstar](https://www.philstar.com/headlines/2026/12/29/2579816/dpwh-investigates-officials-over-allegedly-manipulated-project-photos) and the [Manila Bulletin](https://mb.com.ph/2026/12/29/dpwh-probes-into-manipulated-geotagged-photos-in-govt-infra-projects) reported an investigation into allegations that officials submitted altered or duplicate project photographs. The reports describe the order to investigate. They establish no finding against a particular person or project.
+
+For the [evidence review](../../technical/verification.md), ask for a fictional example of legitimate image reuse. Check that reviewers can trace the uploaded file and any sanitized copy under C29. If mentors retain photo comparison, use C18 to measure missed matches and false matches. Keep candidate matches private.
+
+### R19. Project DIME and COMPASS have different purposes
+
+[Project DIME](https://www.dime.gov.ph/) describes monitoring with satellite imagery, drones and geotagging. DBM's [27 November 2026 invitation](https://www.dbm.gov.ph/wp-content/uploads/Bids/InvitatontoForeignManufacturers/2026/Invitation-to-Foreign-Suppliers-Project-DIME-Geostore-Website_November-27%2C-2026.pdf) seeks a platform subscription, expansion, hosting and support. The invitation establishes procurement intent only. We have no evidence of delivery or access for Resolba.
+
+DBM's [27 November COMPASS explanation](https://www.dbm.gov.ph/index.php/management-2/4427-sec-kim-to-filipinos-track-public-funds-demand-accountability-through-compass) describes public access to available budget and spending information. Under Q05 ask for a versioned project example, accepted identifiers and a correction process. Review the case export separately. An allocation cannot establish construction progress or receipt of a complaint.
+
 ## Source register
 
 R01. Our [project context brief](../overview/project-context.md) summarizes selected material from our private fellowship preparation guide. We use it for background. The accepted proposal and repository README define our scope. GitHub [Resolba README](https://github.com/Zyxavy/resolba/blob/main/README.md), retrieved directly using GitHub, blob `eada913f1dfea05914723dfe1b218900772a44cb`. This records our commitments. It does not establish what we’ve built.

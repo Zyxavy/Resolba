@@ -6,6 +6,8 @@ We want to see whether residents can follow a concern through the office’s rep
 
 We reviewed public sources on 16 December 2026. We sent no complaints and tested no private systems. The sources describe services and plans. We found no agreement that authorizes Resolba to receive partner data, represent an agency, or publish its replies.
 
+The [29 December review](../research/sources.md#monitoring-update-on-29-december-2026) found a published account of Bisto referrals to DPWH. Ask Bisto and the receiving office to trace the same fictional referral. Confirm what a resident sees after the office responds before deciding whether to build another tracking page.
+
 ## Follow a complaint through DPWH.
 
 The Department of Public Works and Highways (DPWH) [central office service guide, PDF pages 2 to 7](https://www.dpwh.gov.ph/DPWH/sites/default/files/central_office_external_and_internal_services_11302023.pdf#page=2) describes its Citizens Feedback Management Center. An action officer records feedback in the Stakeholders Affairs Division database. For complex matters, the officer prepares a Request for Action memorandum, follows up with the responsible office, and communicates its response. Regional offices and district engineering offices can both respond.
