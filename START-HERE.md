@@ -30,6 +30,6 @@ P0 covers required release work, including offline recovery and the COMPASS mapp
 
 ## What remains open
 
-The [architecture](docs/technical/architecture.md) proposes one Python backend, a worker and PostgreSQL with PostGIS. Compare SvelteKit and React on representative phones before choosing the frontend. The [OpenAPI 0.3 draft](specs/openapi.yaml) covers reporting, review, delivery and publication. The [API guide](docs/technical/api.md) includes examples and local checks.
+The [architecture](docs/technical/architecture.md) proposes one Python backend, a worker and PostgreSQL with PostGIS. Compare SvelteKit and React on representative phones before choosing the frontend. The [OpenAPI 0.4 draft](specs/openapi.yaml) covers reporting, review, delivery and publication. The [API guide](docs/technical/api.md) includes examples and local checks.
 
 Confirm partner authority, hosting, data sharing, response deadlines and staffing before live use. Use fictional records until the [release gates](docs/technical/requirements.md#release-gates) pass. The team has yet to complete penetration testing or obtain legal compliance certification. Official complaints, engineering certification and findings of wrongdoing remain with the responsible authorities.

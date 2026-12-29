@@ -34,8 +34,12 @@ Time-limited staff grants checked on every request.
 | `org_id` | `uuid` | No | Scope of authority → `core.organizations` |
 | `role` | `text` | No | Permission group |
 | `active` | `boolean` | No | Enabled only after review |
-| `granted_by` | `uuid` | No | Approving actor → `core.actors` |
+| `granted_by` | `uuid` | Yes | The approver has a record in `core.actors`. |
 | `expires_at` | `timestamptz` | Yes | End of grant |
+| `requested_by` | `uuid` | No | Actor who requested the grant |
+| `version` | `integer` | No | Revision checked before a change |
+| `approved_at` | `timestamptz` | Yes | Approval time |
+| `revoked_at` | `timestamptz` | Yes | Time the grant ended |
 
 ## core.policy_versions
 
@@ -148,6 +152,8 @@ Original submissions with mutable review status.
 | `triage_state` | `core.triage` | No | Current screening state |
 | `private_location` | `geometry(Point,4326)` | Yes | Optional approved private point |
 | `publication_state` | `text` | No | Moderation status only |
+| `version` | `integer` | No | Revision checked before a change |
+| `suggested_public_id` | `varchar(200)` | Yes | Original advisory match, subject to publication review |
 
 ## restricted.contacts
 
@@ -194,7 +200,7 @@ One actionable issue with an independent public identifier.
 | Field | Type | Nullable | Meaning or target |
 |---|---|---|---|
 | `id` | `uuid` | No | Internal record identifier |
-| `public_id` | `text` | No | Random public identifier |
+| `public_id` | `varchar(200)` | No | Random public identifier |
 | `canonical_case_id` | `uuid` | Yes | Retained case after merge → `core.cases` |
 | `category` | `text` | No | Reviewed issue category |
 | `processing_state` | `core.processing` | No | Office workflow stage |
@@ -257,6 +263,7 @@ Distinct decisions across reopenings.
 | `agency_response_at` | `timestamptz` | Yes | Time of decision |
 | `verification_state` | `core.verification` | No | Independent result |
 | `closed_at` | `timestamptz` | Yes | Cycle retired on reopening |
+| `retained_case_id` | `uuid` | Yes | Case that remains actionable after duplicate closure |
 
 ## restricted.event_details
 
@@ -286,6 +293,7 @@ Append-only workflow metadata.
 | `next_state` | `core.processing` | No | Resulting stage |
 | `reason_code` | `text` | No | Controlled reason |
 | `restricted_detail_ref` | `uuid` | Yes | Opaque removable detail locator |
+| `related_event_id` | `uuid` | Yes | Original office reply or progress note for a relay |
 
 ## restricted.evidence
 
@@ -308,7 +316,7 @@ Private files with separately reviewed derivatives.
 | `received_at` | `timestamptz` | No | Server time |
 | `review_state` | `text` | No | Review status |
 | `retention_until` | `timestamptz` | No | Review or erase by |
-| `derivative_key` | `text` | Yes | Sanitized private copy |
+| `version` | `integer` | No | Revision checked before a change |
 
 ## restricted.evidence_uploads
 
@@ -324,6 +332,9 @@ Independent file retries under a report.
 | `state` | `text` | No | Transfer status |
 | `expires_at` | `timestamptz` | No | Session expiry |
 | `evidence_id` | `uuid` | Yes | Final file in this report |
+| `expected_mime` | `text` | No | Declared pilot image type |
+| `expected_hash` | `bytea` | No | Expected digest of the incoming file |
+| `transformation` | `text` | Yes | Processing method and software version |
 
 ## private.verification_assessments
 
@@ -402,6 +413,10 @@ Authorized referrals and reconciliation.
 | `next_attempt_at` | `timestamptz` | Yes | Scheduled retry |
 | `receipt_ref` | `text` | Yes | Private proof reference |
 | `last_error_code` | `text` | Yes | Safe failure category |
+| `version` | `integer` | No | Revision checked before a change |
+| `event_id` | `uuid` | No | Stable outbound event identifier |
+| `created_at` | `timestamptz` | No | Time the reviewer approved dispatch |
+| `approved_referral` | `jsonb` | No | Exact approved referral with site and office instructions |
 
 ## private.delivery_attempts
 
@@ -424,9 +439,11 @@ Inbound deduplication and attribution.
 |---|---|---|---|
 | `adapter` | `text` | No | Partner namespace |
 | `external_event_id` | `text` | No | Upstream event key |
-| `delivery_id` | `uuid` | No | Reconciled referral → `private.deliveries` |
+| `delivery_id` | `uuid` | Yes | The reviewer links the event to a record in `private.deliveries` after reconciliation. |
 | `received_at` | `timestamptz` | No | Receipt time |
 | `case_event_id` | `uuid` | Yes | Accepted update → `core.case_events` |
+| `revision` | `integer` | No | Partner revision |
+| `payload_ref` | `uuid` | No | Restricted event detail for reconciliation |
 
 ## core.outbox
 
@@ -482,6 +499,7 @@ Durable suppression ledger for restore and export checks.
 | `projection_version` | `integer` | No | Last suppressed edition |
 | `withdrawn_at` | `timestamptz` | No | Suppression time |
 | `reason_code` | `text` | No | Safe reason |
+| `correction_instructions` | `text` | No | Steps for recipients to replace the withdrawn edition |
 
 ## publication.public_cases
 
@@ -494,7 +512,7 @@ Current approved projection only.
 | `approved_title` | `text` | No | Reviewed title |
 | `sanitized_summary` | `text` | No | Reviewed summary |
 | `coarse_location` | `text` | Yes | Safe general area |
-| `approved_reference` | `text` | Yes | Reviewed display reference |
+| `approved_reference` | `jsonb` | Yes | Approved source system, dataset, key, edition and stage |
 | `state_label` | `core.processing` | No | Published processing state |
 | `organization_name` | `text` | Yes | Reviewed attribution |
 | `disposition` | `core.disposition` | Yes | Approved decision |
@@ -515,3 +533,91 @@ Reviewed timeline tied to one public revision.
 | `recorded_at` | `timestamptz` | No | Approved display time |
 | `summary` | `text` | No | Reviewed text |
 | `organization` | `text` | Yes | Approved attribution |
+
+## private.follow_ups
+
+Each resident clarification or correction adds a record.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `id` | `uuid` | No | Internal record identifier |
+| `report_id` | `uuid` | No | Parent report |
+| `kind` | `text` | No | Clarification, correction, confirmation, appeal or dispute |
+| `body` | `text` | No | Private follow-up text |
+| `received_at` | `timestamptz` | No | Server receipt time |
+
+## private.publication_reviews
+
+The publisher approves a specific revision.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `public_id` | `text` | No | Approved case identifier |
+| `projection_version` | `integer` | No | Publication revision |
+| `approved_by` | `uuid` | No | Reviewer who approved this revision |
+| `approved_at` | `timestamptz` | No | Approval time |
+| `snapshot` | `jsonb` | No | Exact approved projection at this revision |
+
+## private.report_timeline
+
+Reviewers select the entries that each resident can see.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `id` | `uuid` | No | Internal record identifier |
+| `report_id` | `uuid` | No | Parent report |
+| `event_id` | `uuid` | Yes | Optional source case event |
+| `type` | `text` | No | Resident timeline entry type |
+| `summary` | `text` | No | Text the resident may read |
+| `approved_by` | `uuid` | No | Reviewer who approved this revision |
+| `recorded_at` | `timestamptz` | No | Server recording time |
+
+## restricted.derivatives
+
+Each sanitized file has its own revision and storage key.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `evidence_id` | `uuid` | No | Private file identifier |
+| `version` | `integer` | No | Immutable revision of this sanitized copy |
+| `object_key` | `text` | No | Private storage locator for the sanitized copy |
+| `approved_by` | `uuid` | Yes | Reviewer who approved this revision |
+| `approved_at` | `timestamptz` | Yes | Approval time |
+
+## restricted.follow_up_evidence
+
+The follow-up and file must belong to the same report.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `report_id` | `uuid` | No | Parent report |
+| `follow_up_id` | `uuid` | No | Follow-up on the same report |
+| `evidence_id` | `uuid` | No | Private file identifier |
+
+## restricted.media_grants
+
+A grant links one publication revision to one approved file revision.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `public_id` | `text` | No | Approved case identifier |
+| `projection_version` | `integer` | No | Publication revision |
+| `media_id` | `text` | No | Public identifier for the approved copy |
+| `evidence_id` | `uuid` | No | Private file identifier |
+| `derivative_version` | `integer` | No | Approved revision of the sanitized copy |
+
+## restricted.mutation_replays
+
+After intake, the service records each action under the staff member or report that authorized it.
+
+| Field | Type | Nullable | Meaning or target |
+|---|---|---|---|
+| `id` | `uuid` | No | Internal record identifier |
+| `actor_id` | `uuid` | Yes | Acting staff member for a staff operation |
+| `report_id` | `uuid` | Yes | Parent report |
+| `operation` | `text` | No | Method and operation name |
+| `resource_id` | `uuid` | No | Internal target identifier |
+| `operation_key` | `varchar(128)` | No | Client key for this action |
+| `request_hash` | `bytea` | No | Fingerprint of the request |
+| `result_ref` | `uuid` | No | Locator for the committed outcome |
+| `expires_at` | `timestamptz` | No | Time to review replay retention |

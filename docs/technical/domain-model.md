@@ -43,7 +43,7 @@ Require at least one of the three context fields. A later match must preserve th
 
 | Entity | Fields (minimum) | Constraints |
 |---|---|---|
-| reports | id, receipt_id unique opaque, source_channel, source_event_id nullable, source_record_id nullable, submitted_reference nullable, site_context nullable, claimed_contract_ref nullable, category, private_description, observed_at nullable, received_at, triage_state, private_location nullable, publication_state | partner idempotency scoped by channel+event ID; direct anonymous intake scoped by client token digest + stable key; require category+description and reference or location/context; no public exposure |
+| reports | id, version, receipt_id unique opaque, suggested_public_id nullable, source_channel, source_event_id nullable, source_record_id nullable, submitted_reference nullable, site_context nullable, claimed_contract_ref nullable, category, private_description, observed_at nullable, received_at, triage_state, private_location nullable, publication_state | partner idempotency scoped by channel+event ID; direct anonymous intake scoped by client token digest + stable key; require category+description and reference or location/context; no public exposure |
 | report_access | report_id, token_digest, expires_at nullable, revoked_at, optional_contact_id | client-generated 256-bit secret never stored raw server-side; keyed digest, rotate/revoke; unique token |
 | contacts | id, encrypted_contact, verified_at, purpose, retention_until | separate restricted storage; optional; never exported |
 | cases | id, public_id, canonical_case_id nullable, category, processing_state, current_cycle_id nullable, version, created_at, updated_at | unique non-sequential public_id; no self redirect; merge graph acyclic |
@@ -51,18 +51,20 @@ Require at least one of the three context fields. A later match must preserve th
 | case_references | case_id, source_record_id, project_id nullable, contract_id nullable, mapping_state | evidence for association, no assumed equality of IDs |
 | case_events | id, case_id, sequence, type, actor_id or service_id, actor_org_id, recorded_at, occurred_at nullable, previous_state, next_state, reason_code, restricted_detail_ref nullable | unique case+sequence; immutable safe metadata, correction/redaction events; private request content separate |
 | assignments | id, case_id, organization_id, assignee_id nullable, start_at, end_at, routing_policy_id | at most one active accountable office; CFMC oversight via scoped role |
-| resolution_cycles | id, case_id, cycle_no, disposition nullable, agency_response_at, verification_state, closed_at nullable | one active cycle; on reopen new cycle, retain prior assessment |
+| resolution_cycles | id, case_id, cycle_no, disposition nullable, retained_case_id nullable, agency_response_at, verification_state, closed_at nullable | one active cycle; on reopen new cycle, retain prior assessment |
 | verification_assessments | id, cycle_id, reviewer_id, outcome, evidence_refs, rationale, created_at | reviewer independent of assigned agency; conflicts declared; prior assessments retained |
-| evidence | id, report_id nullable, case_id nullable, kind, original_object_key, sha256, mime, bytes, source_type, capture_at nullable, received_at, review_state, retention_until, derivative_key nullable | at least one parent; private original; sanitized derivative separate; missing EXIF allowed; no public arbitrary object key |
+| evidence | id, report_id nullable, case_id nullable, kind, original_object_key, sha256, mime, bytes, source_type, capture_at nullable, received_at, review_state, retention_until, version | at least one parent; private original; sanitized derivative separate; missing EXIF allowed; no public arbitrary object key |
 | location_observations | id, project_id nullable, case_id nullable, source_record_id nullable, evidence_id nullable, point, horizontal_accuracy_m nullable, capture_at nullable, observer_scope, source_type, review_state | valid WGS84 range; accuracy positive if supplied; private by default; never equate camera point and asset extent |
 | flags | id, subject_type, subject_id, rule_version, reason_code, confidence_note, review_state, created_at, reviewer_id nullable | use typed references or constrained tables; candidate until reviewed; no public allegation |
+
+Residents add corrections, confirmations and disputes to `private.follow_ups`. The service preserves the original submission. Reviewers select safe entries for `private.report_timeline`. A correction never replaces the original site or the request used for receipt recovery. Link files through `restricted.follow_up_evidence` within the original report.
 
 ## Organizations, delivery and publication
 
 | Entity | Fields | Constraints |
 |---|---|---|
-| organizations, memberships | org_id, name, type, authoritative_office_code; user_id, role, org_id, active, granted_by | revocation effective; no self-escalation |
-| deliveries | id, case_id, adapter, dedupe_key, recipient_org_id, external_case_id nullable, state, attempt_count, next_attempt_at, receipt_ref, last_error_code | unique adapter+dedupe_key; external reference scoped to partner; do not log request content/PII |
+| organizations, memberships | org_id, name, type, authoritative_office_code; user_id, role, org_id, version, active, requested_by, granted_by, approved_at, revoked_at | revocation effective; no self-escalation |
+| deliveries | id, case_id, adapter, dedupe_key, event_id, approved_referral, version, recipient_org_id, external_case_id nullable, state, attempt_count, next_attempt_at, receipt_ref, last_error_code | unique adapter+dedupe_key; external reference scoped to partner; do not log request content/PII |
 | outbox | event_id, type, aggregate_id, payload_ref, created_at, processed_at, attempts | transactional creation; worker at-least-once delivery, idempotent consumer |
 | public_cases, public_events | public_id, approved_title, sanitized_summary, coarse_location, approved_reference, state_label, organization_name, safe_times, verification_label, projection_version | explicit allowlist, no unrestricted combinations of database records or contact; withdraw/minimal deletion marker on redaction |
 | moderation_actions | id, target, reason_code, reviewer_id, decided_at, safe_public_reason nullable, restricted_detail | append decisions; review/appeal separation |
@@ -82,7 +84,7 @@ Apply retention rules and legal holds to restricted records and backups. Exclude
 | Record | Fields / invariants |
 |---|---|
 | `intake_idempotency` | token_digest, idempotency_key, comparison_version, canonical_body_hash, report_id, initial_triage_state, created_at; unique token_digest for one report, unique scope+key; same token/key/body replays receipt, mismatched key/body conflicts; commit with report and access digest |
-| `evidence_uploads` (proposed) | report_id, client_evidence_id, expected_byte_count, received_hash, representation, state, expires_at; unique report+client_evidence_id; retry/reconcile same item; never equate transport completion with approval |
+| `evidence_uploads` (proposed) | report_id, client_evidence_id, expected_byte_count, expected_mime, expected_hash, transformation, received_hash, representation, state, expires_at; unique report+client_evidence_id; retry/reconcile same item; never equate transport completion with approval |
 | Client IndexedDB `drafts`, `outbox`, `evidence_blobs` | local IDs, schema version, request content snapshot, consent timestamp, stable key/token, state, attempt metadata, optional attachment blobs; local-only until actual transmission; separate from server domain records |
 
 Reconstruct the original receipt from the immutable receipt ID and received time plus the initial triage state. Apply the [versioned comparison rule](offline-protocol.md#when-two-submissions-match). Keep the retry mapping while the report exists and the token remains valid. If retention or revocation prevents recovery, reject the retry. Never create a replacement report silently. Keep secrets out of logs, exports and staff events.

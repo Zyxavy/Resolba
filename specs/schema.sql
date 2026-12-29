@@ -43,7 +43,15 @@ CREATE TABLE core.memberships (
     org_id uuid NOT NULL REFERENCES core.organizations(id),
     role text NOT NULL,
     active boolean NOT NULL DEFAULT false,
-    granted_by uuid NOT NULL REFERENCES core.actors(id),
+    granted_by uuid REFERENCES core.actors(id),
+    requested_by uuid NOT NULL REFERENCES core.actors(id),
+    version integer NOT NULL DEFAULT 1 CHECK (version > 0),
+    approved_at timestamptz,
+    revoked_at timestamptz,
+    CHECK (user_id <> requested_by),
+    CHECK ((approved_at IS NULL) = (granted_by IS NULL)),
+    CHECK (NOT active OR (approved_at IS NOT NULL AND revoked_at IS NULL AND expires_at > approved_at AND expires_at IS NOT NULL)),
+    CHECK (role <> 'publisher' OR approved_at IS NULL OR requested_by <> granted_by),
     expires_at timestamptz,
     CHECK (user_id <> granted_by)
 );
@@ -130,15 +138,17 @@ CREATE INDEX asset_extent ON core.project_geometry USING gist(geometry);
 -- Original submissions with mutable review status
 CREATE TABLE private.reports (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    receipt_id text NOT NULL UNIQUE CHECK (length(receipt_id) BETWEEN 1 AND 100),
+    receipt_id text NOT NULL UNIQUE CHECK (length(receipt_id) BETWEEN 1 AND 100 AND receipt_id ~ '[^[:space:]]'),
+    version integer NOT NULL DEFAULT 1 CHECK (version > 0),
+    suggested_public_id varchar(200) CHECK (suggested_public_id ~ '[^[:space:]]'),
     source_channel text NOT NULL,
     source_event_id text,
     source_record_id uuid REFERENCES core.source_records(id),
     submitted_reference jsonb,
-    site_context varchar(500) CHECK (length(site_context) > 0),
-    claimed_contract_ref varchar(100) CHECK (length(claimed_contract_ref) > 0),
-    category varchar(80) NOT NULL CHECK (length(category) > 0),
-    private_description text NOT NULL CHECK (length(private_description) BETWEEN 5 AND 4000),
+    site_context varchar(500) CHECK (site_context ~ '[^[:space:]]'),
+    claimed_contract_ref varchar(100) CHECK (claimed_contract_ref ~ '[^[:space:]]'),
+    category varchar(80) NOT NULL CHECK (category ~ '[^[:space:]]'),
+    private_description text NOT NULL CHECK (length(private_description) BETWEEN 5 AND 4000 AND private_description ~ '[^[:space:]]'),
     observed_at timestamptz,
     received_at timestamptz NOT NULL DEFAULT now(),
     triage_state core.triage NOT NULL DEFAULT 'received',
@@ -153,6 +163,7 @@ CREATE TABLE private.reports (
     AND submitted_reference->>'dataset' IN ('dpwh','fmr','hfep','nia')
     AND jsonb_typeof(submitted_reference->'dataset') = 'string'
     AND jsonb_typeof(submitted_reference->'project') = 'string'
+    AND submitted_reference->>'project' ~ '[^[:space:]]'
     AND length(submitted_reference->>'project') BETWEEN 1 AND 200
     AND (NOT submitted_reference ? 'portal' OR
          (jsonb_typeof(submitted_reference->'portal') = 'string' AND length(submitted_reference->>'portal') <= 100))
@@ -194,7 +205,7 @@ CREATE TABLE restricted.intake_idempotency (
 -- One actionable issue with an independent public identifier
 CREATE TABLE core.cases (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    public_id text NOT NULL UNIQUE,
+    public_id varchar(200) NOT NULL UNIQUE CHECK (public_id ~ '[^[:space:]]'),
     canonical_case_id uuid REFERENCES core.cases(id),
     category text NOT NULL,
     processing_state core.processing NOT NULL DEFAULT 'triage',
@@ -250,16 +261,53 @@ CREATE TABLE core.resolution_cycles (
     case_id uuid NOT NULL REFERENCES core.cases(id),
     cycle_no integer NOT NULL CHECK (cycle_no > 0),
     disposition core.disposition,
+    retained_case_id uuid REFERENCES core.cases(id),
     agency_response_at timestamptz,
     verification_state core.verification NOT NULL DEFAULT 'not_applicable',
     closed_at timestamptz,
     UNIQUE (case_id, cycle_no),
+    CHECK ((disposition IS NOT DISTINCT FROM 'duplicate') = (retained_case_id IS NOT NULL)),
+    CHECK (retained_case_id <> case_id),
     UNIQUE (case_id, id),
     CHECK ((disposition IS NULL) = (agency_response_at IS NULL)),
     CHECK ((disposition IS NOT DISTINCT FROM 'fixed') = (verification_state <> 'not_applicable'))
 );
 CREATE UNIQUE INDEX one_open_cycle ON core.resolution_cycles(case_id) WHERE closed_at IS NULL;
 ALTER TABLE core.cases ADD FOREIGN KEY (id, current_cycle_id) REFERENCES core.resolution_cycles(case_id, id);
+
+-- Check both sides at transaction end so a decision and its case can change together.
+CREATE FUNCTION core.check_cycle() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    target uuid;
+    issue core.cases%ROWTYPE;
+    current_decision core.resolution_cycles%ROWTYPE;
+BEGIN
+    IF TG_TABLE_NAME = 'cases' THEN
+        target := NEW.id;
+    ELSIF TG_OP = 'DELETE' THEN
+        target := OLD.case_id;
+    ELSE
+        target := NEW.case_id;
+    END IF;
+    SELECT * INTO issue FROM core.cases WHERE id = target FOR UPDATE;
+    IF NOT FOUND THEN RETURN NULL; END IF;
+    SELECT * INTO current_decision FROM core.resolution_cycles
+        WHERE case_id = target AND closed_at IS NULL;
+    IF issue.current_cycle_id IS DISTINCT FROM current_decision.id
+       OR (issue.processing_state = 'agency_closed') <> (current_decision.disposition IS NOT NULL)
+       OR (current_decision.disposition = 'duplicate'
+           AND issue.canonical_case_id IS DISTINCT FROM current_decision.retained_case_id) THEN
+        RAISE EXCEPTION 'Inconsistent current resolution cycle' USING ERRCODE = '23514';
+    END IF;
+    RETURN NULL;
+END
+$$;
+
+CREATE CONSTRAINT TRIGGER check_case_cycle AFTER INSERT OR UPDATE ON core.cases
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION core.check_cycle();
+CREATE CONSTRAINT TRIGGER check_resolution_case AFTER INSERT OR UPDATE OR DELETE ON core.resolution_cycles
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION core.check_cycle();
 
 -- Removable sensitive detail kept outside audit history
 CREATE TABLE restricted.event_details (
@@ -282,6 +330,13 @@ CREATE TABLE core.case_events (
     next_state core.processing NOT NULL,
     reason_code text NOT NULL,
     restricted_detail_ref uuid,
+    related_event_id uuid,
+    UNIQUE (case_id, id),
+    FOREIGN KEY (case_id, related_event_id) REFERENCES core.case_events(case_id, id),
+    CHECK (related_event_id <> id),
+    CHECK ((type = 'response_relayed') = (related_event_id IS NOT NULL)),
+    CHECK (type NOT IN ('agency_reply','progress_update','response_relayed')
+        OR (occurred_at IS NOT NULL AND previous_state IS NOT DISTINCT FROM next_state)),
     UNIQUE (case_id, sequence)
 );
 
@@ -300,11 +355,10 @@ CREATE TABLE restricted.evidence (
     transformation text,
     capture_at timestamptz,
     received_at timestamptz NOT NULL DEFAULT now(),
+    version integer NOT NULL DEFAULT 1 CHECK (version > 0),
     review_state text NOT NULL DEFAULT 'quarantined',
     retention_until timestamptz NOT NULL,
-    derivative_key text,
     CHECK (num_nonnulls(report_id, case_id) > 0),
-    CHECK (derivative_key <> original_object_key),
     CHECK (representation <> 'client_processed' OR transformation IS NOT NULL),
     UNIQUE (report_id, id)
 );
@@ -313,6 +367,9 @@ CREATE TABLE restricted.evidence (
 CREATE TABLE restricted.evidence_uploads (
     report_id uuid NOT NULL REFERENCES private.reports(id),
     client_evidence_id uuid NOT NULL,
+    expected_mime text NOT NULL CHECK (expected_mime IN ('image/jpeg','image/png')),
+    expected_hash bytea NOT NULL CHECK (octet_length(expected_hash) = 32),
+    transformation text,
     expected_byte_count bigint NOT NULL CHECK (expected_byte_count BETWEEN 1 AND 10000000),
     received_hash bytea CHECK (octet_length(received_hash) = 32),
     representation core.representation NOT NULL,
@@ -320,6 +377,8 @@ CREATE TABLE restricted.evidence_uploads (
     expires_at timestamptz NOT NULL,
     evidence_id uuid,
     PRIMARY KEY (report_id, client_evidence_id),
+    CHECK (representation <> 'client_processed' OR (transformation IS NOT NULL AND transformation ~ '[^[:space:]]')),
+    CHECK (received_hash = expected_hash),
     FOREIGN KEY (report_id, evidence_id) REFERENCES restricted.evidence(report_id, id)
 );
 
@@ -378,6 +437,17 @@ CREATE TABLE private.deliveries (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     case_id uuid NOT NULL REFERENCES core.cases(id),
     adapter text NOT NULL,
+    version integer NOT NULL DEFAULT 1 CHECK (version > 0),
+    event_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    approved_referral jsonb NOT NULL CHECK (jsonb_typeof(approved_referral) = 'object'
+        AND approved_referral ?& ARRAY['approved_description','approved_site','instructions']
+        AND jsonb_typeof(approved_referral->'approved_site') = 'string'
+        AND jsonb_typeof(approved_referral->'instructions') = 'string'
+        AND approved_referral->>'approved_site' ~ '[^[:space:]]'
+        AND approved_referral->>'instructions' ~ '[^[:space:]]'
+        AND jsonb_typeof(approved_referral->'approved_description') = 'string'
+        AND approved_referral->>'approved_description' ~ '[^[:space:]]'),
     dedupe_key text NOT NULL,
     recipient_org_id uuid NOT NULL REFERENCES core.organizations(id),
     routing_policy_id uuid NOT NULL REFERENCES core.policy_versions(id),
@@ -389,7 +459,7 @@ CREATE TABLE private.deliveries (
     receipt_ref text,
     last_error_code text,
     UNIQUE (adapter, dedupe_key),
-    CHECK (state <> 'delivered' OR nullif(btrim(receipt_ref),'') IS NOT NULL)
+    CHECK (state <> 'delivered' OR (receipt_ref IS NOT NULL AND receipt_ref ~ '[^[:space:]]'))
 );
 CREATE INDEX partner_ticket ON private.deliveries(adapter, external_case_id);
 CREATE INDEX delivery_due ON private.deliveries(next_attempt_at) WHERE state IN ('queued','failed');
@@ -409,9 +479,12 @@ CREATE TABLE private.delivery_attempts (
 CREATE TABLE private.partner_events (
     adapter text NOT NULL,
     external_event_id text NOT NULL,
-    delivery_id uuid NOT NULL REFERENCES private.deliveries(id),
+    delivery_id uuid REFERENCES private.deliveries(id),
+    revision integer NOT NULL CHECK (revision > 0),
+    payload_ref uuid NOT NULL REFERENCES restricted.event_details(id),
     received_at timestamptz NOT NULL DEFAULT now(),
     case_event_id uuid REFERENCES core.case_events(id),
+    CHECK (delivery_id IS NOT NULL OR case_event_id IS NULL),
     PRIMARY KEY (adapter, external_event_id)
 );
 
@@ -458,6 +531,7 @@ CREATE TABLE core.withdrawals (
     public_id text NOT NULL,
     projection_version integer NOT NULL CHECK (projection_version > 0),
     withdrawn_at timestamptz NOT NULL DEFAULT now(),
+    correction_instructions text NOT NULL CHECK (correction_instructions ~ '[^[:space:]]'),
     reason_code text NOT NULL,
     PRIMARY KEY (public_id, projection_version)
 );
@@ -469,13 +543,22 @@ CREATE TABLE publication.public_cases (
     approved_title text NOT NULL,
     sanitized_summary text NOT NULL,
     coarse_location text,
-    approved_reference text,
+    approved_reference jsonb CHECK (jsonb_typeof(approved_reference) = 'object'
+        AND approved_reference ?& ARRAY['source_system','dataset','source_key','source_version','stage']
+        AND approved_reference - ARRAY['source_system','dataset','source_key','source_version','stage'] = '{}'::jsonb
+        AND jsonb_typeof(approved_reference->'source_system') = 'string'
+        AND jsonb_typeof(approved_reference->'dataset') = 'string'
+        AND jsonb_typeof(approved_reference->'source_key') = 'string'
+        AND jsonb_typeof(approved_reference->'source_version') = 'string'
+        AND jsonb_typeof(approved_reference->'stage') = 'string'),
     state_label core.processing NOT NULL,
     organization_name text,
     disposition core.disposition,
     verification_label core.verification NOT NULL,
     overdue boolean,
     published_at timestamptz NOT NULL,
+    CHECK ((state_label = 'agency_closed') = (disposition IS NOT NULL)),
+    CHECK ((disposition IS NOT DISTINCT FROM 'fixed') = (verification_label <> 'not_applicable')),
     UNIQUE (public_id, projection_version)
 );
 
@@ -492,6 +575,81 @@ CREATE TABLE publication.public_events (
     FOREIGN KEY (public_id, projection_version) REFERENCES publication.public_cases(public_id, projection_version) ON DELETE CASCADE
 );
 
+-- Residents submit corrections as new records. Reviewers approve timeline entries separately.
+CREATE TABLE private.follow_ups (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    report_id uuid NOT NULL REFERENCES private.reports(id),
+    kind text NOT NULL CHECK (kind IN ('clarification','correction','confirmation','appeal','dispute')),
+    body text NOT NULL CHECK (body ~ '[^[:space:]]' AND length(body) <= 4000),
+    received_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (report_id, id)
+);
+
+CREATE TABLE restricted.follow_up_evidence (
+    report_id uuid NOT NULL,
+    follow_up_id uuid NOT NULL,
+    evidence_id uuid NOT NULL,
+    PRIMARY KEY (follow_up_id, evidence_id),
+    FOREIGN KEY (report_id, follow_up_id) REFERENCES private.follow_ups(report_id, id),
+    FOREIGN KEY (report_id, evidence_id) REFERENCES restricted.evidence(report_id, id)
+);
+
+CREATE TABLE private.report_timeline (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    report_id uuid NOT NULL REFERENCES private.reports(id),
+    event_id uuid REFERENCES core.case_events(id),
+    type text NOT NULL,
+    summary text NOT NULL CHECK (summary ~ '[^[:space:]]'),
+    approved_by uuid NOT NULL REFERENCES core.actors(id),
+    recorded_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Keep a result locator rather than a copy of a private response.
+CREATE TABLE restricted.mutation_replays (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    actor_id uuid REFERENCES core.actors(id),
+    report_id uuid REFERENCES private.reports(id),
+    operation text NOT NULL,
+    resource_id uuid NOT NULL,
+    operation_key varchar(128) NOT NULL CHECK (length(operation_key) >= 16),
+    request_hash bytea NOT NULL,
+    result_ref uuid NOT NULL,
+    expires_at timestamptz NOT NULL,
+    CHECK (num_nonnulls(actor_id, report_id) = 1),
+    UNIQUE (actor_id, operation, resource_id, operation_key),
+    UNIQUE (report_id, operation, resource_id, operation_key)
+);
+
+CREATE TABLE restricted.derivatives (
+    evidence_id uuid NOT NULL REFERENCES restricted.evidence(id),
+    version integer NOT NULL CHECK (version > 0),
+    object_key text NOT NULL UNIQUE,
+    approved_by uuid REFERENCES core.actors(id),
+    approved_at timestamptz,
+    PRIMARY KEY (evidence_id, version),
+    CHECK ((approved_at IS NULL) = (approved_by IS NULL))
+);
+
+CREATE TABLE private.publication_reviews (
+    public_id text NOT NULL REFERENCES core.cases(public_id),
+    projection_version integer NOT NULL CHECK (projection_version > 0),
+    approved_by uuid NOT NULL REFERENCES core.actors(id),
+    approved_at timestamptz NOT NULL DEFAULT now(),
+    snapshot jsonb NOT NULL CHECK (jsonb_typeof(snapshot) = 'object'),
+    PRIMARY KEY (public_id, projection_version)
+);
+
+CREATE TABLE restricted.media_grants (
+    public_id text NOT NULL,
+    projection_version integer NOT NULL,
+    media_id text NOT NULL,
+    evidence_id uuid NOT NULL,
+    derivative_version integer NOT NULL,
+    PRIMARY KEY (public_id, projection_version, media_id),
+    FOREIGN KEY (public_id, projection_version) REFERENCES private.publication_reviews(public_id, projection_version),
+    FOREIGN KEY (evidence_id, derivative_version) REFERENCES restricted.derivatives(evidence_id, version)
+);
+
 CREATE FUNCTION core.reject_history_change() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -502,10 +660,52 @@ $$;
 CREATE TRIGGER preserve_events BEFORE UPDATE OR DELETE ON core.case_events
 FOR EACH ROW EXECUTE FUNCTION core.reject_history_change();
 
-CREATE TRIGGER preserve_receipt BEFORE UPDATE ON private.reports
-FOR EACH ROW WHEN (OLD.receipt_id IS DISTINCT FROM NEW.receipt_id
-                   OR OLD.received_at IS DISTINCT FROM NEW.received_at)
+CREATE FUNCTION core.check_relay() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT FROM core.case_events e
+        WHERE e.case_id = NEW.case_id AND e.id = NEW.related_event_id
+          AND e.type IN ('agency_reply','progress_update')
+          AND e.sequence < NEW.sequence AND e.occurred_at <= NEW.occurred_at
+    ) THEN
+        RAISE EXCEPTION 'Relay requires an earlier reply in this case' USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END
+$$;
+
+CREATE TRIGGER validate_relay BEFORE INSERT ON core.case_events
+FOR EACH ROW WHEN (NEW.type = 'response_relayed') EXECUTE FUNCTION core.check_relay();
+
+CREATE TRIGGER preserve_intake BEFORE UPDATE ON private.reports
+FOR EACH ROW WHEN (
+    ROW(OLD.receipt_id, OLD.received_at, OLD.source_channel, OLD.source_event_id, OLD.submitted_reference,
+        OLD.site_context, OLD.claimed_contract_ref, OLD.category, OLD.private_description,
+        OLD.observed_at, OLD.private_location, OLD.suggested_public_id)
+    IS DISTINCT FROM
+    ROW(NEW.receipt_id, NEW.received_at, NEW.source_channel, NEW.source_event_id, NEW.submitted_reference,
+        NEW.site_context, NEW.claimed_contract_ref, NEW.category, NEW.private_description,
+        NEW.observed_at, NEW.private_location, NEW.suggested_public_id))
 EXECUTE FUNCTION core.reject_history_change();
+
+CREATE TRIGGER preserve_cycle_owner BEFORE UPDATE ON core.resolution_cycles
+FOR EACH ROW WHEN (OLD.case_id IS DISTINCT FROM NEW.case_id)
+EXECUTE FUNCTION core.reject_history_change();
+
+CREATE TRIGGER preserve_dispatch BEFORE UPDATE ON private.deliveries
+FOR EACH ROW WHEN (OLD.approved_referral IS DISTINCT FROM NEW.approved_referral OR OLD.event_id <> NEW.event_id)
+EXECUTE FUNCTION core.reject_history_change();
+
+CREATE TRIGGER preserve_follow_up BEFORE UPDATE ON private.follow_ups
+FOR EACH ROW EXECUTE FUNCTION core.reject_history_change();
+
+CREATE TRIGGER preserve_derivative BEFORE UPDATE ON restricted.derivatives
+FOR EACH ROW WHEN (OLD.object_key <> NEW.object_key OR OLD.version <> NEW.version OR OLD.evidence_id <> NEW.evidence_id)
+EXECUTE FUNCTION core.reject_history_change();
+
+CREATE TRIGGER preserve_approval BEFORE UPDATE ON private.publication_reviews
+FOR EACH ROW EXECUTE FUNCTION core.reject_history_change();
 
 CREATE TRIGGER preserve_replay BEFORE UPDATE ON restricted.intake_idempotency
 FOR EACH ROW EXECUTE FUNCTION core.reject_history_change();
@@ -536,6 +736,15 @@ FOR EACH ROW WHEN (NEW.canonical_case_id IS NOT NULL) EXECUTE FUNCTION core.chec
 CREATE FUNCTION core.check_publication() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+    IF NOT EXISTS (
+        SELECT FROM core.cases c
+        LEFT JOIN core.resolution_cycles r ON r.id = c.current_cycle_id
+        WHERE c.public_id = NEW.public_id AND c.processing_state = NEW.state_label
+          AND r.disposition IS NOT DISTINCT FROM NEW.disposition
+          AND coalesce(r.verification_state, 'not_applicable') = NEW.verification_label
+    ) THEN
+        RAISE EXCEPTION 'Publication differs from current decision' USING ERRCODE = '23514';
+    END IF;
     IF EXISTS (SELECT FROM core.withdrawals w WHERE w.public_id = NEW.public_id
                AND w.projection_version >= NEW.projection_version) THEN
         RAISE EXCEPTION 'Suppressed revision' USING ERRCODE = '23514';

@@ -89,7 +89,9 @@
     "routing_reason": "Test coverage",
     "category": "defect",
     "approved_description": "Inspect the railing",
-    "evidence_ids": []
+    "evidence_ids": [],
+    "approved_site": "East entrance of the example footbridge",
+    "instructions": "Inspect the railing and report the findings."
   },
   "Proof": {
     "expected_version": 1,
@@ -107,7 +109,9 @@
     "recipient_office": "example-desk",
     "routing_reason": "Test coverage",
     "route_version": "demo-1",
-    "evidence_refs": []
+    "evidence_refs": [],
+    "approved_site": "East entrance of the example footbridge",
+    "instructions": "Inspect the railing and report the findings."
   },
   "PartnerEvent": {
     "source_event_id": "demo-event",
@@ -143,7 +147,9 @@
     "expected_version": 5,
     "outcome": "inconclusive",
     "rationale": "The reviewed image shows a different railing.",
-    "evidence_ids": ["00000000-0000-4000-8000-000000000002"]
+    "evidence_ids": [
+      "00000000-0000-4000-8000-000000000002"
+    ]
   },
   "EvidenceDecision": {
     "expected_version": 1,
@@ -195,5 +201,41 @@
     "expected_version": 1,
     "action": "approve",
     "reason": "Independent review"
+  },
+  "AgencyCase": {
+    "item": {
+      "case_id": "00000000-0000-4000-8000-000000000001",
+      "version": 4,
+      "category": "defect",
+      "processing_state": "in_progress",
+      "updated_at": "2026-12-20T08:00:00Z",
+      "organization_id": "00000000-0000-4000-8000-000000000002"
+    },
+    "approved_description": "Inspect the loose railing.",
+    "approved_site": "East entrance of the example footbridge",
+    "instructions": "Inspect the railing and report the findings.",
+    "evidence_ids": [],
+    "verification_state": "not_applicable",
+    "allowed_actions": [
+      "progress_update",
+      "agency_reply",
+      "close"
+    ],
+    "history": [
+      {
+        "event_id": "00000000-0000-4000-8000-000000000003",
+        "type": "agency_reply",
+        "summary": "The office scheduled an inspection.",
+        "occurred_at": "2026-12-20T07:00:00Z",
+        "recorded_at": "2026-12-20T07:30:00Z"
+      }
+    ]
+  },
+  "CaseUpdate": {
+    "expected_version": 4,
+    "type": "response_relayed",
+    "related_event_id": "00000000-0000-4000-8000-000000000003",
+    "summary": "The liaison shared the inspection date.",
+    "occurred_at": "2026-12-20T08:00:00Z"
   }
 }

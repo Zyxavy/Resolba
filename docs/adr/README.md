@@ -32,10 +32,16 @@ All decisions were drafted on 11 December 2026 and remain **Proposed**. We will 
 |---|---|---|---|
 | 011 | Keep FastAPI/PostGIS; evaluate SvelteKit as preferred standalone frontend | React retains BetterGov component alignment; Go/Rust may improve request or job throughput but add implementation burden; Django offers built-in admin; benchmark the reporting workflow | [B25 client comparison](../technical/testing.md#short-framework-prototype-comparison-and-performance-checks), team/partner handover and real device targets N09 through N10. Keep the choice provisional until evidence is recorded. B17 covers integrated tests |
 | 012 | Offline-capable PWA with opt-in IndexedDB outbox, manual retries and retries while the app is open | online-only excludes field users; native app adds install/distribution work; Background Sync alone not reliable across browsers | C25 through C27 and operator PIA; no guarantee of first-ever offline use or storage persistence |
-| 013 | Durable anonymous receipt recovery using pre-generated secret and scoped idempotency | expiring anonymous session cannot reliably recover lost response; server-generated token replay adds secret redisclosure risks | C28; pre-implementation API 0.3 review and threat assessment |
+| 013 | Durable anonymous receipt recovery using pre-generated secret and scoped idempotency | expiring anonymous session cannot reliably recover lost response; server-generated token replay adds secret redisclosure risks | C28; pre-implementation API 0.4 review and threat assessment |
 | 014 | Bandwidth-aware evidence representation and independent transfer | original files cost more to transfer, and compression can obscure details; distinguish bytes and provenance, formal original only if approved | C29, reviewer quality sample, operator retention/rights approval |
 
 Performance budgets N09 through N10, safe worker upgrade, SSR deployment, and privacy controls are part of these proposed decisions. We have not yet completed the prototype comparison or obtained stakeholder approval.
+
+## Receipt recovery and corrections
+
+On 29 December 2026 we revised proposal 013. A submission after a lost response uses [recovery mode](../technical/offline-protocol.md#processing-order). If history has expired, a client that repeats the original create request risks filing twice. Recovery mode stops when it cannot find a receipt. A resident whose first attempt never arrived may need to check again before choosing to file. Test C28 and C41 before agreeing on the retention policy with the operator.
+
+The [case rules](../technical/case-rules.md#agency-decision-and-independent-verification) keep a resident confirmation separate from an independent assessment. Reviewers can publish the current outcome only after checking it against the current cycle. Revisit the wording with mentors under Q10.
 
 ## Abbreviations used in this document
 

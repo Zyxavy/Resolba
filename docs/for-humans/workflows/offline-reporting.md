@@ -14,6 +14,8 @@ Keep the receipt reference and recovery code safe. Both are needed to check prog
 
 ![Offline draft, submission and receipt recovery](../../assets/diagrams/offline-reporting.png)
 
+If Resolba cannot find your receipt, keep the saved report and check again. Your first request may still be in progress. A recovery check cannot file another report. If you choose to delete the local copy, you may lose the details needed to check again.
+
 ## How we’ll test receipt recovery
 
 With a saved and authorized queue, we’ll disconnect the phone just after the server saves a report, reopen the app and retry. We should get the original receipt back. Then we’ll interrupt the photo upload and retry just the photo. We’ll ask the resident what they think the office knows at that point.

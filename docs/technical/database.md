@@ -13,7 +13,7 @@ psql -X -v ON_ERROR_STOP=1 -d resolba_scratch -f specs/schema-checks.sql
 
 The first script commits the schema once. The [second script](../../specs/schema-checks.sql) runs fictional examples inside a transaction and ends with `ROLLBACK`. An unexpected success or error fails the script. Repeat only the checks against the same empty schema. Use a fresh database when changing the baseline.
 
-On 28 December 2026 both scripts passed in a single disposable PGlite 0.6.4 session with PostgreSQL 19.0 and PostGIS 3.7. The catalog matched the dictionary for all 35 tables and 269 column names and nullability settings. The four workflow enums matched the draft API. Repeat on the selected native PostgreSQL build with concurrent connections before accepting the database integration checks.
+On 29 December 2026 both scripts passed in a disposable PGlite 0.6.4 session with PostgreSQL 19.0 and PostGIS 3.7. The catalog matched the dictionary for all 42 tables and 326 column names and nullability settings. Repeat on the selected native PostgreSQL build with concurrent connections before accepting the database integration checks.
 
 | [Scenario](testing.md) | What the SQL checks | What remains to test |
 |---|---|---|
@@ -21,8 +21,18 @@ On 28 December 2026 both scripts passed in a single disposable PGlite 0.6.4 sess
 | C03, C28 | Digest binding, distinct scopes, replay uniqueness and receipt stability | Canonicalization, concurrent HTTP retries and lost responses |
 | C07, C09 | Historical links, single active assignments and merge cycles | Competing transactions, revoked access and version conflicts |
 | C08, C10, C11 | Required receipt reference, cycle ownership and decision consistency | Authentic delivery, independent reviewers and reopening |
+| C23 | Independent approval for a publisher grant | Revocation across sessions and pending work |
+| C43 | Separate time and sequence checks for a reply and its relay | Actor permissions, review and the resident timeline |
 | C15 | Geographic coordinate bounds | Boundary datasets, asset type and uncertain observations |
 | C13, C40 | Projection withdrawal, timeline removal and stale revision rejection | Export contents, external caches, restored backups and stale workers |
+
+## Checks before commit
+
+The database checks the current cycle when the transaction ends. Create a cycle and set the case pointer in the same transaction. A closed case needs a decision on its current cycle. A duplicate needs a retained case that matches the redirect. Retire the old cycle before starting the next one. The new cycle begins with no disposition and `not_applicable` verification.
+
+The publication trigger compares the new public state to the current case and decision. The service must still lock the case, remove stale projections on change and verify the exact approved snapshot. The publisher must check each media grant against the approved derivative. The database cannot decide whether a description identifies a resident.
+
+An authorized deletion follows the [governance plan](data-governance.md). Ordinary edits preserve original intake fields, receipt data and follow-ups. The service records corrections separately. The operator must define how to remove dependent data, including snapshots and files, during an approved erasure.
 
 ## Access boundaries
 

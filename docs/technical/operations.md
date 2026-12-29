@@ -51,7 +51,7 @@ Without an adoption agreement by March, close intake and notify partners and res
 
 ## Progressive web app (PWA) rollout and resilience
 
-Use HTTPS, a same-origin API proxy and immutable versioned assets. Revalidate the service worker script. Support the previous API during the agreed upgrade window. Version 0.3 describes a draft contract. No deployed clients have migrated.
+Use HTTPS, a same-origin API proxy and immutable versioned assets. Revalidate the service worker script. Support the previous API during the agreed upgrade window. Version 0.4 describes a draft contract. No deployed clients have migrated.
 
 Test upgrades with queued drafts. Migrate IndexedDB in a transaction. Offer recovery for unsupported schemas and avoid reloading during uploads. On rollback, disable faulty worker assets without deleting drafts. Check receipt recovery and privacy cleanup.
 

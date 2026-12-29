@@ -1,10 +1,10 @@
 # Resolba API contract
 
-Draft 0.3.0 describes 34 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
+Draft 0.4.0 describes 37 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
 
 ## Try the contract
 
-From the repository root, run `uv run --python 3.12 specs/check_contract.py`. The first run may fetch Python dependencies. The [checker](../../specs/check_contract.py) validates the document, operation security declarations, selected response headers, mutation keys, [fictional payloads](../../specs/examples/contract-examples.json), negative cases and the paired exports. Each payload illustrates one schema independently. IDs, dates, digest placeholders and versions do not form a live session.
+From the repository root, run `uv run --locked --python 3.12 specs/check_contract.py`. The first run may fetch the versions in the [dependency lock](../../specs/check_contract.py.lock). The [checker](../../specs/check_contract.py) validates the document, operation security declarations, selected response headers, mutation keys, [fictional payloads](../../specs/examples/contract-examples.json), negative cases and the paired exports. Each payload illustrates one schema independently. IDs, dates, digest placeholders and versions do not form a live session.
 
 The checks never send a request. Once the service exists, run the corresponding [acceptance scenarios](testing.md) against actual permissions, storage, concurrency, network failures and restored data.
 
@@ -12,17 +12,25 @@ The checks never send a request. Once the service exists, run the corresponding 
 
 | Task | Operations and expected behavior | Trace |
 |---|---|---|
-| Start from a portal or directly | Resolve the source server-side. Filter public suggestions by approved reference. An optional suggested public ID never replaces required site context or a reference. Ignore a withdrawn suggestion after checking replay identity. | C01–C03, C07, C14, C30 |
-| Submit and recover | Use the [intake comparison and replay order](offline-protocol.md#processing-order). A new report returns 201. An identical authorized replay returns 200 with the original receipt. A changed request in that scope returns 409. | C03, C04, C28, C41 |
-| Track and follow up | Send the receipt ID in the private path and its secret in the report header. Return a reviewed timeline even if empty or unpublished. Omit inaccessible case IDs, linked reports and private evidence. A follow-up starts private review. | C04, C06, C39 |
-| Transfer one image | Reserve with a stable client ID, byte count, digest, MIME type and representation. PUT the bytes to that ID, query status after a lost reply, then complete with matching size and digest. An expired session can be renewed for unchanged bytes. A rejected file leaves the receipt valid. | C05, C25–C29 |
-| Screen and group | Read the scoped queue and detail, then submit the displayed version. A reviewer can request information, create a case, link or unlink. Require a resident-safe message when requesting information. Split selected links into a new case or merge all source links into a versioned target. | C06, C07, C09 |
-| Route and reconcile | Assign the approved office, authorize the dispatch and check the delivery queue. A timeout enters manual review. Distinguish a desk entry, memorandum, destination receipt and explicit office acknowledgment. | C08, C37, C38, C42–C44 |
-| Decide and verify | Use current case and cycle IDs. A closure needs a disposition plus authorized evidence or a reason it is unavailable. Only an independent reviewer may confirm a repair. An accepted dispute reopens the case atomically. | C09–C12, C39 |
+| Start from a portal or directly | Resolve the source server-side. Filter public suggestions by approved reference. An optional suggested public ID never replaces required site context or a reference. Ignore a withdrawn suggestion after checking replay identity. | C01 through C03, C07, C14, C30 |
+| Submit and recover | Use the [intake comparison and replay order](offline-protocol.md#processing-order). Send `Intake-Mode: submit` on the first attempt. Send `Intake-Mode: recover` after an uncertain result. Only the first mode can create a report. A new report returns 201. An identical authorized replay returns 200 with the original receipt. A changed request in that scope returns 409. | C03, C04, C28, C41 |
+| Track and follow up | Send the receipt ID in the private path and its secret in the report header. Return a reviewed timeline even if empty or unpublished. Omit inaccessible case IDs, linked reports and private evidence. A correction, confirmation or dispute starts private review. Preserve the original submission. | C04, C06, C39 |
+| Transfer one image | Reserve with a stable client ID, byte count, digest, MIME type and representation. PUT the bytes to that ID, query status after a lost reply, then complete with matching size and digest. An expired session can be renewed for unchanged bytes. A rejected file leaves the receipt valid. | C05, C25 through C29 |
+| Screen and group | Read the scoped queue and detail, then submit the displayed version. A reviewer can request information, create a case, link or unlink. Require a safe message for information requests, rejections and referrals. Split selected links into a new case or merge all source links into a versioned target. | C06, C07, C09 |
+| Route and reconcile | Assign the approved office, authorize the dispatch and check the delivery queue. A timeout enters manual review. Distinguish a desk entry, memorandum, destination receipt and explicit office acknowledgment. | C08, C37, C38, C42 through C44 |
+| Decide and verify | Use current case and cycle IDs. A closure needs a disposition plus authorized evidence or a reason it is unavailable. Only an independent reviewer may confirm a repair. An accepted dispute reopens the case atomically. | C09 through C12, C39 |
 | Publish and withdraw | Approve only the exact reviewed projection. Check case version and prior publication version, using zero before first publication. Every public media ID must match an approved derivative and revision. Withdrawal blocks reads, exports, media and stale rebuilds. | C13, C40 |
 | Administer access | Check administrator role, MFA, expiry and office scope. Derive the acting identity from authentication. A second authorized reviewer approves a publisher grant. Reject self-grants and revoke all affected access immediately. | C09, C23 |
 
 The upload contract covers whole pilot photographs. Enforce the [pilot limits](security.md) including decoded size, quarantine and consent. Keep formal resumable original transfers under B29 pending separate policy. Staff preview and public media reads serve sanitized bytes only.
+
+## Office work
+
+An assigned officer opens `GET /staff/cases/{case_id}/agency`. Return the approved description, site, instructions, assigned office, permitted evidence, prior replies and allowed actions. Include a deadline only when an approved clock applies. Exclude report identifiers and private reviewer notes. Use the reviewer detail operation only for actors who hold that permission. Recheck assignment on every action.
+
+Use `POST /staff/cases/{case_id}/updates` for [office replies and relays](case-rules.md#office-replies-and-relays). The liaison supplies the related event ID for a relay. Reject a stale case version with 409. An update cannot change the workflow state. Review messages separately before exposing them to residents or the public.
+
+For duplicate closure, staff must supply `retained_case` with its version. A partner supplies `retained_case_ref` in its own namespace. Check the target and save the link under the [case rules](case-rules.md#agency-decision-and-independent-verification). A partner cannot choose an internal case ID.
 
 ## Authorization and replay
 
@@ -51,6 +59,10 @@ Return only `code`, a safe `message` and an opaque `request_id`. Do not echo the
 
 ## Case exports
 
+Fetch the [manifest](../../specs/examples/manifest.json) at `GET /api/v1/public/exports/cases/manifest`. Match each download's `Dataset-Version` header to `dataset_version`. The schema version describes the file layout. The dataset version identifies the exact edition. The publisher must issue a new edition after any correction or withdrawal.
+
+Check the SHA-256 digest of each file's exact bytes before parsing. Count case rows without the CSV header. The manifest records the same row count for both formats. If the version, digest or count differs, discard the pair and fetch the current manifest again. Follow its correction and withdrawal instructions. Stop public downloads during a rebuild if an older file still contains withdrawn data.
+
 Request `GET /api/v1/public/exports/cases` with `Accept: application/json` or `Accept: text/csv`. Version 1.0 [JSON](../../specs/examples/cases.json) carries the generation time, reviewed case revisions, events and optional approved media IDs. The [CSV](../../specs/examples/cases.csv) contains one row per public case and omits event and media collections. Use UTF-8, comma separation, double-quoted fields when needed and doubled embedded quotes. Keep identifiers as strings, including leading zeros. Empty optional cells mean unknown or withheld. Use lowercase booleans and UTC timestamps. Exclude spreadsheet formulas during projection review.
 
 Use this exact column order.
@@ -59,15 +71,15 @@ Use this exact column order.
 schema_version,generated_at,public_id,publication_version,summary,source_system,dataset,source_key,source_version,stage,responsible_organization,processing_state,disposition,verification_state,overdue
 ```
 
-Repeat the manifest fields on every row. Flatten only `source_reference` into the five columns from `source_system` through `stage`. Keep an empty export header-only. Rebuild both formats from the same approved versions after withdrawal. The [COMPASS proposal](integrations.md) still needs DBM review. This export makes no claim of OC4IDS conformance.
+Repeat the schema version and generation time on every row. Use the five source columns for `source_reference`. Keep an empty export header-only. Rebuild both formats from the same approved versions after withdrawal. The [COMPASS proposal](integrations.md) still needs DBM review. This export makes no claim of OC4IDS conformance.
 
 ## Storage work before implementation
 
-The [Phase 2 baseline](database.md) supports core receipts, links, cycles, assignments and withdrawals. Plan additive migrations with each feature. Do not infer these records from logs or public summaries.
+The [database design](database.md) defines the proposed records. These service checks still need implementation and tests.
 
-| Owner and work | Persistent information still needed |
+| Owner and task | Work to verify |
 |---|---|
-| @STR4T-coder and @Zyxavy · B07, B10 | Private follow-ups, reviewed resident timeline, advisory suggestions and report versions |
-| Both · B08, B28 | Reservation MIME, expected digest, transformation, review versions and immutable derivative identifiers |
-| @Zyxavy · B10, B12 | Mutation replay results, delivery revisions and creation times, approved outbound snapshots and unmatched inbound reconciliation before a delivery is identified |
-| Both · B09, B13, B15 | Grant requests and independent approvals, exact publication snapshots, structured approved references, media grants and correction tasks |
+| @STR4T-coder and @Zyxavy, B07 and B10 | Check the report version and increment it on review. Write corrections as follow-ups. Show each resident their own reviewed timeline. |
+| Both, B08 and B28 | Compare declared and received bytes, type and digest. Bind every derivative to its evidence and check review permission at read time. |
+| @Zyxavy, B10 and B12 | Authorize mutation replays and load the original result by its locator. Freeze each approved referral. Hold unmatched callbacks privately until a reviewer reconciles them. |
+| Both, B09, B13 and B15 | Verify independent grants, compare approved snapshots, enforce media grants and replace withdrawn exports. Test the restore procedure before real intake. |

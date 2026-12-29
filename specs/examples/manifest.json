@@ -1,0 +1,10 @@
+{
+  "dataset_version": "demo-20261220-01",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-20T08:00:00Z",
+  "row_count": 1,
+  "correction_instructions": "Replace the previous edition with both files listed in this manifest.",
+  "withdrawal_instructions": "Remove missing cases and their cached timelines. Discard older copies.",
+  "json_sha256": "5f9b0b1581d2f5272ddc100f878e85d78dd15a77f850920fb03c0dd1918af576",
+  "csv_sha256": "b59144b430787a28a9bd293b131f0f12972240cd619f1717ca7a6b7a3e950ed5"
+}

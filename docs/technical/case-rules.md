@@ -49,7 +49,7 @@ Check the expected version and record a unique event ID, actor, source, timestam
 
 ## Agency decision and independent verification
 
-For `agency_closed`, record one disposition. Use `fixed`, `no_defect_found`, `not_in_scope`, `referred_external`, `duplicate`, `insufficient_information` or `other`. Reassign internal referrals. For a duplicate, link the retained case and exclude the closure from repair counts.
+For `agency_closed`, record one disposition. Use `fixed`, `no_defect_found`, `not_in_scope`, `referred_external`, `duplicate`, `insufficient_information` or `other`. Reassign internal referrals. For a duplicate, link the retained case and exclude the closure from repair counts. Staff supply its ID and expected version. A partner supplies its own scoped reference. Resolve that reference within the authenticated partner account. Hold an unknown or ambiguous target for reconciliation. Lock both cases and reject a stale version, self-link or cycle. Save the retained link and closure together.
 
 For `fixed`, record `pending`, `confirmed`, `disputed`, `inconclusive` or `not_available` for each resolution cycle. For other outcomes use `not_applicable` and keep appeals open. Only an authorized independent reviewer can confirm a repair. Exclude staff of the resolving office. Accept relevant documents when safe. Never require a revisit.
 
@@ -64,6 +64,12 @@ For `fixed`, record `pending`, `confirmed`, `disputed`, `inconclusive` or `not_a
 | routed+ | any | Current state with safe dates and responsible organization |
 
 Moderators can approve a sanitized public notice that a dispute is under review. An authorized reviewer who accepts a credible dispute moves the case from `agency_closed` to `in_progress` and preserves prior evidence. Record reasons for rejecting disputes privately and publish a safe outcome if relevant. Independent confirmation requires review. If policy permits, end the review window with verification pending or unavailable and accept later evidence. The proposed 14-day window is a pilot reminder. Official deadlines require partner policy.
+
+A resident can confirm a repair through a private follow-up. The reviewer checks that observation against the current cycle. A resident confirmation alone cannot change the independent result. Only an agency closure with a `fixed` disposition can carry a current verification result other than `not_applicable`. On reopening, clear the current disposition and show the dispute in the previous cycle.
+
+## Office replies and relays
+
+An assigned officer can record an office reply or progress update. A liaison with permission can record when the resident received that reply. Store each as a separate event. Link the relay to an earlier reply or progress update in the same case. Keep the source time and server recording time separate. Each write checks and increments the case version. None of these events changes the processing state, confirms delivery or publishes the message.
 
 ## Delivery and overdue responses
 

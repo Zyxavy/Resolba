@@ -4,6 +4,10 @@ People should be able to file a report on a low-end phone without installing an 
 
 Design for phones in English and Filipino first. Check local language needs with Bisto and local participants. The accessibility target is WCAG 2.2 Level AA (R13), with conformance still to be tested. Basic reporting works without an account, map, photo or GPS.
 
+## Responding to a repair claim
+
+Show the office decision and the independent result separately. Offer "Confirm the repair" and "Dispute the repair" through private tracking. Tell the resident that a reviewer will assess their observation. Keep prior decisions in the history when a case reopens. The assigned office sees the [approved referral](api.md#office-work) and its own permitted actions.
+
 ## Suggesting a public case
 
 When a site is available, offer similar cases from the approved public view only. Show the reviewed summary and public status. Never expose private matches, identities, precise private coordinates or unpublished counts. Skip suggestions when offline or unavailable. Keep the original form usable without a map.
@@ -11,6 +15,9 @@ When a site is available, offer similar cases from the approved public view only
 “I observed this too” starts a new observation with the public case as a proposed match. “Add supporting evidence” lets the resident provide details with an optional attachment for private review. “Report a different issue” clears the suggestion and keeps the draft. Recheck publication at submission. If a case has been withdrawn, drop the suggestion and keep the report. A public case ID never grants private access.
 
 ## Receipt and recovery
+
+If the service returns `recovery_unresolved`, say "We could not find a receipt. Your report may still be processing. Check again before filing another report." Offer a recovery check. Never turn that action into a new submission.
+
 
 Before sending on a shared phone, say “Keep this tab open until you get a receipt. If you close it first, the recovery code alone can’t retrieve the receipt.” Keep the request in memory. Offer a deliberate way to copy the code. If secure randomness is unavailable, explain that sending requires a supported browser and leave the text editable.
 

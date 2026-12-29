@@ -106,7 +106,7 @@ EO 126 establishes the disclosure policy described in [R09](../for-humans/resear
 
 Pin the OC4IDS version, include package metadata and run the [review tool](https://review-oc4ids.standard.open-contracting.org). Check a reconciliation sample manually before claiming conformance. Schema checks alone cannot establish accuracy. Leave missing facts unresolved.
 
-Keep cases in a separate dataset. Use `project_id` for confirmed links and namespaced source references otherwise. Document each license and exclusion. Publish a safe manifest with version, `generated_at`, row count, checksum, schema version and correction or withdrawal instructions. Limit disclosure because recipients can retain downloaded copies.
+Keep cases in a separate dataset. Use a publisher-assigned project identifier for confirmed links in the project dataset. Case exports use a reviewed source reference. Never expose an internal project key. Document each license and exclusion. Publish a safe manifest with version, `generated_at`, row count, checksum, schema version and correction or withdrawal instructions. Limit disclosure because recipients can retain downloaded copies.
 
 ## Open311 and Model Context Protocol (MCP)
 

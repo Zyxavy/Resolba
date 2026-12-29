@@ -26,7 +26,9 @@ Request persistent storage where supported. Handle denial, quotas, eviction and 
 
 Generate a fresh 256-bit secret and random operation key with Web Crypto before the first attempt. Encode the 32-byte secret as 43 characters of unpadded base64url. If secure randomness is unavailable, keep the form editable and disable submission and queueing. Explain how to try a supported browser. Never substitute a weaker secret.
 
-Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. Freeze the input and credentials before sending. Persist them together only with explicit consent to store the credential and queue the report. Keep shared-phone submissions in memory. A fresh abuse challenge or session never changes the operation. Partner events use separate source-event deduplication.
+Send `POST /api/v1/reports` with `X-Report-Token` and `Idempotency-Key`. Set `Intake-Mode: submit` for the first attempt. Before transmitting, mark the operation as attempted in the same place as its credentials. If a crash or timeout leaves the result uncertain, send `Intake-Mode: recover` with the original credentials and payload. Keep this header outside the body comparison. Recovery can never insert a report.
+
+Freeze the input and credentials before sending. Persist them together only with explicit consent to store the credential and queue the report. Keep shared-phone submissions in memory. A fresh abuse challenge or session never changes the operation. Partner events use separate source-event deduplication.
 
 ### When two submissions match
 
@@ -39,8 +41,20 @@ For the stored body hash, serialize valid input as compact UTF-8 JSON with keys 
 1. Check request limits, header syntax, JSON parsing and abuse controls. A 429 leaves the operation unchanged. Use the keyed token digest to locate and serialize access to the operation. Never log credentials or request bodies.
 2. Reject known expired or revoked credentials and retained deletion markers with 410. If replay history cannot be checked, return 503 and reconcile before accepting new work. For 410 or an unresolved history gap, stop automatic retries and offer help. Never silently create a replacement. Retention and marker policy require operator approval before live use.
 3. For a valid existing operation, return 409 if the key or body differs. Otherwise return 200 with the original receipt, including its original triage state. Check this before applying a new intake pause, category change or source lookup. Use private status for current information.
-4. For a new operation, return 503 during an intake pause. Otherwise validate the schema and current category rules (422 on invalid input). Preserve an unresolved reference for review. Commit the report, access digest, scoped key, versioned body hash and original receipt atomically. Return 201 only after commit. If another request won the same scope, recheck the committed operation under steps 2 and 3. A different token identifies a separate scope and cannot retrieve the first receipt.
+4. If the service can check the history but finds no match for `recover`, return 409 with `recovery_unresolved`. A prior request may still be running. Preserve the attempt and allow another recovery check. Never switch to `submit` automatically. For a new `submit` operation, return 503 during an intake pause. Otherwise validate the schema and current category rules (422 on invalid input). Preserve an unresolved reference for review. Commit the report, access digest, scoped key, versioned body hash and original receipt atomically. Return 201 only after commit. If another request won the same scope, recheck the committed operation under steps 2 and 3. A different token identifies a separate scope and cannot retrieve the first receipt.
 5. Confirm receipt only on a valid HTTPS success response. Keep uncertain attempts pending. Retry attachments independently. Independently created submissions can still produce duplicates.
+
+### Expiry and reconciliation
+
+| Record | Action |
+|---|---|
+| Unsent draft | Apply the [proposed device schedule](data-governance.md#device-local-data-and-cache-policy). Ask before deleting pending work. |
+| Attempt with no confirmed result | Keep the original operation while the resident permits storage. Pause automatic retries at the retry limit. Offer a manual recovery check, an approved help channel or local deletion with a warning. |
+| Active credential | Keep its replay record while the report and credential remain valid. Expiring a browser session leaves the credential unchanged. |
+| Revoked or expired credential | Block access and replay. Return 410 for a known retired scope. Keep only an approved marker after deletion. |
+| History missing after deletion or restore | Return 409 for an unmatched recovery. If the ledger is unavailable, return 503. Do not advise a new submission until staff can rule out an existing one or the resident knowingly chooses to start over. |
+
+The operator and privacy officer must approve retention periods, marker contents and removal procedures under Q06. After a marker expires, the service cannot distinguish an old token presented as a new submission. The client must preserve the attempted flag across upgrades. Treat a legacy queue item with unknown send history as an attempt.
 
 ### Recovery on the device
 

@@ -61,7 +61,7 @@ Use an isolated local database, disabled dispatch and the [prototype categories]
 }
 ```
 
-Start each row independently after the first request commits with 201 and its reply is dropped, except where the row specifies an empty database. Count all reports after the action. Use the original token and key unless stated.
+Start each row independently after the first request commits with 201 and its reply is dropped, except where the row specifies an empty database. Count all reports after the action. Use the original token and key unless stated. Set `Intake-Mode` to `submit` for first attempts and `recover` for uncertain retries.
 
 | Check | Action | Expected result | Reports |
 |---|---|---|---|
@@ -70,6 +70,8 @@ Start each row independently after the first request commits with 201 and its re
 | **C03, C28** | Separately change the key, add a space inside the description, remove the portal, or replace the timestamp with `2026-12-20T00:00:00Z` | 409 for each independent change, no receipt | 1 |
 | **C03** | From empty, repeat the project member within the source object | 400 before saving | 0 |
 | **C28, C41** | Retire the category, make lookup unavailable or pause intake, then replay | 200 in each case with original receipt | 1 |
+| **C28, C41** | Try recovery against an empty database or after marker expiry | 409 with `recovery_unresolved`. No automatic resubmission. | 0 |
+| **C41** | Simulate an unavailable replay ledger after a commit | 503. Keep the original operation and stop sending until reconciliation. | 1 |
 | **C41** | Pause intake and attempt a new submission with fresh credentials | 503, keep unsent input available | 1 |
 | **C04, C28** | Revoke or expire the original credential, then replay | 410, no replacement | 1 |
 | **C04, C28** | Read the private receipt with a different token | 404, no report details | 1 |
@@ -80,6 +82,15 @@ For C04, C25, C26 and C28, repeat the lost reply in the same tab and after resta
 For C02, C14, C30 and C32, start empty with lookup unavailable. Submit the first fixture and then a second fictional report with a new token and key using only `category` = `defect`, `description` = `Loose railing` and `site_context` = `east railing by the footbridge`. Expect two 201 responses, two private receipts and no automatic match or dispatch. Read both reports back before and after a source revision. Preserve the portal, dataset, leading zeros and site text. Verify that public output and logs omit the raw input.
 
 ## Additional scenarios for existing checks
+
+| Check | Scenario and expected result |
+|---|---|
+| C02, C04 | Reject blank descriptions and references. Apply the same receipt length limit to every operation. A correction preserves the original submission. |
+| C06, C07 | Reject requests for information, referrals and rejections without a safe message. The resident sees only the reviewed explanation. |
+| C08, C09, C23 | Read an assigned referral with instructions and history. Verify that the office cannot read raw report IDs or reviewer notes. Reassign it and repeat the read with the former office credentials. Expect denial. |
+| C10, C11, C39 | Accept a private confirmation. Keep independent review pending. Reject closure without a decision or a duplicate without a retained case. After reopening, keep prior verification in history only. Repeat against public, resident and staff responses. |
+| C13, C40 | Verify both file hashes and row counts. Withdraw a case between downloads and require a new matching edition. Check the files and media again after restore. |
+| C43 | Record a reply, then a relay. Reject a cross-case or earlier relay. Preserve both times, the recording time and the case state. |
 
 - **C06** — Submit legitimate reports from a shared network and a burst of repeated claims. Check proportionate limits, an accessible fallback, private review and appeal. A missing GPS tag alone cannot cause rejection.
 - **C08** — Repeat the exchange with an authorized manual route and a file import. A repeated acknowledgment must not create a second event. With permission withdrawn, block dispatch and keep the last supported status.
