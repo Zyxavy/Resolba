@@ -12,7 +12,7 @@ The estimates cover focused work in person-days. Small means 1 to 2, medium mean
 |---|---|---|---|---|---|---|
 | B01 | P0 | Confirm routing with CFMC, portal ownership with BetterGov, evidence permissions with Bisto Proyekto and export requirements with DBM | @Zyxavy | M | none | Q01 through Q05 tracked, redacted samples |
 | B02 | P0 | PIA, operator and pilot safety | @STR4T-coder + @Zyxavy | M | B01 | Q06, G1 approval before live |
-| B03 | P0 | Repo skeleton, Compose, CI, test fixtures | @Zyxavy | M | none | repeatable dev, no secrets |
+| B03 | P0 | Repo skeleton, Compose, CI, test fixtures | @Zyxavy | M | none | Repeat the setup on a clean checkout. Verify the [required checks](testing.md#checks-for-b03) and exclude secrets. |
 | B04 | P0 | Accessible intake prototype and UX test | @STR4T-coder | M | None for local work. B01 for partner validation. | F01 through F03 and N01 through N02 tested locally with fictional categories. Record partner validation separately |
 | B05 | P0 | Project/source reference model and importer | @Zyxavy | L | B03 | F01/C14; unresolved mapping between identifier systems supported |
 | B06 | P0 | Intake, scoped receipt, idempotency | @Zyxavy | M | B03,B05 | F02 through F03/C02 through C04 |

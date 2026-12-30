@@ -32,7 +32,7 @@ Show the reviewed description, stage, responsible office, redacted timeline and 
 
 ## Functional requirements and acceptance criteria
 
-Use the [Phase 6.5 acceptance checks](testing.md#phase-65-acceptance-checks) for the draft 0.5 cases that span several requirements. They retain the scenario IDs below.
+Use the [Phase 6.5 checks](testing.md#phase-65-acceptance-checks) and [Phase 6.75 checks](testing.md#phase-675-acceptance-checks) for cases that span several requirements. Both sets retain the scenario IDs below.
 
 | ID | Priority | Requirement | Acceptance criteria | Work | Checks |
 |---|---|---|---|---|---|

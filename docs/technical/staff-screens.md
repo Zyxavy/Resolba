@@ -83,7 +83,9 @@ Show the evidence state before fetching a preview. For a quarantined or unavaila
 
 The verifier needs the current repair claim, its cycle, relevant evidence and the office responsible. Check independence before offering a decision. An officer cannot verify their own office's work. Let a reviewer report a conflict and leave the decision pending. Never require a site visit.
 
-Show resident confirmations and disputes as observations for review. Require a rationale and the selected evidence references. Offer "Confirmed", "Disputed", "Inconclusive" and "Verification unavailable". Explain before submitting that an accepted dispute reopens the case. A later decision must address the new cycle.
+Show each authorized observation with its receipt time and the repair it concerns. Keep identical descriptions separate. Submit the selected `follow_up_ids` with the cycle, version, rationale and evidence references. A reviewer who considers no resident observations submits an empty list. Never infer a selection by matching text. Leave the action unavailable without the [scoped read](#decisions-before-live-use).
+
+Offer "Confirmed", "Disputed", "Inconclusive" and "Verification unavailable". Explain before submitting that an accepted dispute reopens the case. A later decision must address the new cycle.
 
 ## Publish or withdraw
 
@@ -116,7 +118,7 @@ The [contract](api.md) covers writes that need more information than a list row 
 |---|---|
 | Both, B09 | Agree on sign-in, active role and office selection, and how staff look up approved identities. |
 | @Zyxavy, B10 and B12 | Define how staff find eligible offices, routing policies and retained duplicate targets. The delivery list alone cannot supply the full desk register. |
-| Both, B11 and B13 | Define a scoped read for verifiers and publishers. They need the reviewed history, current cycle, evidence permissions and current publication revision. Never grant raw reviewer access just to fill the screen. |
+| Both, B11 and B13 | Define a scoped read for verifiers and publishers. Verifiers need the current cycle, responsible office, authorized observations with IDs and receipt times, and permitted evidence. Publishers need reviewed history, approved derivatives and the current publication revision. Never grant raw reviewer access just to fill the screen. |
 | Both, B13 and B15 | Agree on media descriptions, the public correction channel, source licensing and the operator who verifies export replacement. |
 
 The browser never calls `receivePartnerEvent` or `importObservation`. Only approved partner systems can use those operations. Record the authorization in the [stakeholder register](../for-humans/overview/stakeholders.md).
