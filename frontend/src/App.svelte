@@ -50,7 +50,49 @@
     initialSearch,
   }: Props = $props();
 
-  type Route = 'report' | 'review' | 'saved' | 'receipt' | 'track' | 'cases' | 'case_detail' | 'data';
+  type Route =
+    | 'report'
+    | 'review'
+    | 'saved'
+    | 'receipt'
+    | 'track'
+    | 'cases'
+    | 'case_detail'
+    | 'data'
+    | 'staff';
+
+  // Lazy-loaded staff module (keeps initial public route JS bundle well within N09 budget)
+  type StaffModule = {
+    StaffWorkspace: typeof import('./components/StaffWorkspace.svelte').default;
+    staffBackend: import('./lib/staff-simulator').SimulatedStaffBackend;
+  };
+  let staffModule = $state<StaffModule | null>(null);
+  let staffLoadError = $state<string | null>(null);
+
+  async function openStaffWorkspace() {
+    await navigate('staff');
+    if (staffModule) return;
+    staffLoadError = null;
+    try {
+      const [{ default: StaffWorkspace }, { SimulatedStaffBackend }] = await Promise.all([
+        import('./components/StaffWorkspace.svelte'),
+        import('./lib/staff-simulator'),
+      ]);
+      const staffBackend = new SimulatedStaffBackend({
+        onPublish: (projection) => {
+          simulator.upsertPublishedCase(projection);
+          simTick += 1;
+        },
+        onWithdraw: (publicId) => {
+          simulator.withdrawPublishedCase(publicId);
+          simTick += 1;
+        },
+      });
+      staffModule = { StaffWorkspace, staffBackend };
+    } catch {
+      staffLoadError = 'Could not load staff screens. Staff tools require an online connection.';
+    }
+  }
 
   function emptyFields(): DraftFormFields {
     return {
@@ -140,6 +182,7 @@
       cases: `${copy.publicCasesHeading} — Resolba`,
       case_detail: `${copy.publicCasesHeading} — Resolba`,
       data: `${copy.dataHeading} — Resolba`,
+      staff: 'Staff sign-in — Resolba',
     };
     if (typeof document !== 'undefined') {
       document.title = titles[r];
@@ -705,6 +748,19 @@
             {copy.navPublicCases}
           </a>
         </li>
+        <li>
+          <a
+            href="#/staff"
+            class="nav-link"
+            aria-current={route === 'staff' ? 'page' : undefined}
+            onclick={(e) => {
+              e.preventDefault();
+              openStaffWorkspace();
+            }}
+          >
+            Staff sign-in
+          </a>
+        </li>
       </ul>
     </nav>
   </div>
@@ -826,6 +882,24 @@
       onClearSession={handleClearSession}
       onAnnounce={announce}
     />
+  {:else if route === 'staff'}
+    {#if staffLoadError}
+      <h1 tabindex="-1">Staff sign-in</h1>
+      <p class="notice notice-danger" role="alert">{staffLoadError}</p>
+    {:else if !staffModule}
+      <h1 tabindex="-1">Loading staff workspace…</h1>
+    {:else}
+      <staffModule.StaffWorkspace
+        staffBackend={staffModule.staffBackend}
+        {lang}
+        {isOnline}
+        onOpenPublicCase={(publicId) => {
+          selectedPublicId = publicId;
+          navigate('case_detail');
+        }}
+        onAnnounce={announce}
+      />
+    {/if}
   {:else}
     <PublicCasesView
       {copy}

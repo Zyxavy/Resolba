@@ -203,7 +203,36 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
   private readonly operationsByReceiptId = new Map<string, StoredOperation>();
   private readonly deletedMarkers = new Map<string, number>(); // tokenDigest -> expiresAtMs
   private readonly scopeLocks = new Map<string, Promise<void>>();
+  private readonly dynamicPublicCases = new Map<string, PublicCase>();
   private requestCounter = 0;
+
+  /** Sync hook called when simulated Publisher approves a public projection (C13). */
+  upsertPublishedCase(projection: PublicCase): void {
+    this.dynamicPublicCases.set(projection.public_id, structuredClone(projection));
+    this.faults.withdrawnPublicIds = this.faults.withdrawnPublicIds.filter(
+      (id) => id !== projection.public_id,
+    );
+  }
+
+  /** Sync hook called when simulated Publisher withdraws a public case (C13, C40). */
+  withdrawPublishedCase(publicId: string): void {
+    this.dynamicPublicCases.delete(publicId);
+    if (!this.faults.withdrawnPublicIds.includes(publicId)) {
+      this.faults.withdrawnPublicIds = [...this.faults.withdrawnPublicIds, publicId];
+    }
+  }
+
+  private getActivePublicCases(): PublicCase[] {
+    const withdrawn = new Set(this.faults.withdrawnPublicIds);
+    const merged = new Map<string, PublicCase>();
+    for (const c of FICTIONAL_PUBLIC_CASES) {
+      if (!withdrawn.has(c.public_id)) merged.set(c.public_id, c);
+    }
+    for (const [id, c] of this.dynamicPublicCases.entries()) {
+      if (!withdrawn.has(id)) merged.set(id, c);
+    }
+    return Array.from(merged.values());
+  }
 
   private async withScopeLock<T>(scopeKey: string, fn: () => Promise<T>): Promise<T> {
     const prev = this.scopeLocks.get(scopeKey) ?? Promise.resolve();
@@ -392,8 +421,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     await this.maybeDelay();
     if (this.faults.offline) return { ok: false, status: 0, networkError: true };
 
-    const withdrawn = new Set(this.faults.withdrawnPublicIds);
-    let items = FICTIONAL_PUBLIC_CASES.filter((c) => !withdrawn.has(c.public_id));
+    let items = this.getActivePublicCases();
     if (params?.publicReference) {
       items = items.filter((c) => c.source_reference?.source_key === params.publicReference);
     }
@@ -408,18 +436,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     await this.maybeDelay();
     if (this.faults.offline) return { ok: false, status: 0, networkError: true };
 
-    if (this.faults.withdrawnPublicIds.includes(publicId)) {
-      return {
-        ok: false,
-        status: 404,
-        error: {
-          code: 'not_found',
-          message: 'This case is unavailable.',
-          request_id: this.nextRequestId(),
-        },
-      };
-    }
-    const found = FICTIONAL_PUBLIC_CASES.find((c) => c.public_id === publicId);
+    const found = this.getActivePublicCases().find((c) => c.public_id === publicId);
     if (!found) {
       return {
         ok: false,
@@ -1123,10 +1140,12 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     jsonText: string;
     csvText: string;
   } {
-    const withdrawn = new Set(this.faults.withdrawnPublicIds);
-    const items = FICTIONAL_PUBLIC_CASES.filter((c) => !withdrawn.has(c.public_id));
+    const items = this.getActivePublicCases();
     const generatedAt = '2026-12-20T08:00:00Z';
-    const datasetVersion = withdrawn.size > 0 ? '2026.12.20-rev2' : '2026.12.20-rev1';
+    const datasetVersion =
+      this.faults.withdrawnPublicIds.length > 0 || this.dynamicPublicCases.size > 0
+        ? `2026.12.20-rev${2 + this.dynamicPublicCases.size}`
+        : '2026.12.20-rev1';
 
     const caseExport: CaseExport = {
       schema_version: '1.0',
