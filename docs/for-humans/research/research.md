@@ -55,3 +55,5 @@ We use these records to check what we can tell residents about a project. For ex
 
 The [source register](sources.md) includes the dated references, the Tacloban document comparison and the limits of the procurement search.
 
+For @STR4T-coder's proposed frontend architecture (React vs. Svelte 5 vs. SvelteKit), offline privacy, EXIF/GPS photo verification, perceptual hashing, satellite imagery, and interactive maps research, see the [frontend architecture and verification research brief](frontend-and-verification-research.md).
+
