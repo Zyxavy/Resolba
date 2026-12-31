@@ -21,6 +21,11 @@
     markAttemptStarting,
   } from './lib/intake-state';
   import { parsePartnerLink, type ParsedPartnerLink } from './lib/partner-link';
+  import {
+    HttpResolbaClient,
+    resolveConfiguredApiBaseUrl,
+    type ResolbaApiClient,
+  } from './lib/api-client';
   import { SimulatedResolbaClient } from './lib/simulator';
   import {
     acquireTabSyncLease,
@@ -39,16 +44,38 @@
   } from './lib/types';
 
   interface Props {
+    client?: ResolbaApiClient;
     simulator?: SimulatedResolbaClient;
     storage?: DeviceStorage;
     initialSearch?: string;
   }
 
+  const configuredApiBaseUrl = resolveConfiguredApiBaseUrl(
+    import.meta.env.VITE_API_BASE_URL as string | undefined,
+  );
+
+  const defaultApiClient: ResolbaApiClient = configuredApiBaseUrl
+    ? new HttpResolbaClient(configuredApiBaseUrl)
+    : new SimulatedResolbaClient();
+
   let {
-    simulator = new SimulatedResolbaClient(),
+    client: providedClient,
+    simulator: providedSimulator,
     storage = new DeviceStorage(),
     initialSearch,
   }: Props = $props();
+
+  const resolvedSimulator = $derived.by((): SimulatedResolbaClient | null => {
+    if (providedClient) {
+      return providedClient instanceof SimulatedResolbaClient ? providedClient : null;
+    }
+    if (providedSimulator) return providedSimulator;
+    return defaultApiClient instanceof SimulatedResolbaClient ? defaultApiClient : null;
+  });
+
+  const apiClient = $derived.by(
+    (): ResolbaApiClient => providedClient ?? providedSimulator ?? defaultApiClient,
+  );
 
   type Route =
     | 'report'
@@ -80,11 +107,11 @@
       ]);
       const staffBackend = new SimulatedStaffBackend({
         onPublish: (projection) => {
-          simulator.upsertPublishedCase(projection);
+          resolvedSimulator?.upsertPublishedCase(projection);
           simTick += 1;
         },
         onWithdraw: (publicId) => {
-          simulator.withdrawPublishedCase(publicId);
+          resolvedSimulator?.withdrawPublishedCase(publicId);
           simTick += 1;
         },
       });
@@ -148,7 +175,7 @@
   const copy = $derived(getCopy(lang));
   const isOnline = $derived.by(() => {
     void simTick;
-    return browserOnline && !simulator.faults.offline;
+    return browserOnline && !(resolvedSimulator?.faults.offline ?? false);
   });
   const secureRandomAvailable = $derived.by(() => {
     void randomnessDisabledSim;
@@ -156,11 +183,11 @@
   });
   const reportCount = $derived.by(() => {
     void simTick;
-    return simulator.getReportCount();
+    return resolvedSimulator ? resolvedSimulator.getReportCount() : 0;
   });
   const outboundCount = $derived.by(() => {
     void simTick;
-    return simulator.getOutboundPartnerMessageCount();
+    return resolvedSimulator ? resolvedSimulator.getOutboundPartnerMessageCount() : 0;
   });
   const pendingCount = $derived(outbox.filter((item) => item.status !== 'received').length);
 
@@ -230,8 +257,8 @@
         projectKey: parsed.projectKey ?? '',
         portal: parsed.portal ?? '',
       };
-      if (parsed.dataset && parsed.projectKey && !simulator.faults.offline) {
-        simulator.resolveReference(parsed.dataset, parsed.projectKey).then((res) => {
+      if (parsed.dataset && parsed.projectKey && !(resolvedSimulator?.faults.offline ?? false)) {
+        apiClient.resolveReference(parsed.dataset, parsed.projectKey).then((res) => {
           if (res.ok && res.data) {
             fields = {
               ...fields,
@@ -325,7 +352,7 @@
       if (!blob) continue;
 
       const updatedMeta = await transferSinglePhoto({
-        client: simulator,
+        client: apiClient,
         receiptId,
         token: currentItem.frozenToken,
         meta,
@@ -377,7 +404,7 @@
       activeSubmission = preSend;
       activeSubmissionInStorage = persisted;
 
-      const response = await simulator.submitReport(preSend.frozenBody, {
+      const response = await apiClient.submitReport(preSend.frozenBody, {
         token: preSend.frozenToken,
         idempotencyKey: preSend.frozenKey,
         mode: modeToSend,
@@ -581,7 +608,7 @@
 
     const current = activeSubmission;
     const updated = await transferSinglePhoto({
-      client: simulator,
+      client: apiClient,
       receiptId: current.receipt!.receipt_id,
       token: current.frozenToken,
       meta,
@@ -645,7 +672,11 @@
 <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
 
 <div class="prototype-banner" role="note">
-  {copy.prototypeBanner}
+  {#if apiClient.isSimulated}
+    {copy.prototypeBanner}
+  {:else}
+    Local B07 integration mode ({configuredApiBaseUrl ?? 'custom client'}) — fictional local backend only; live agency delivery remains disabled.
+  {/if}
 </div>
 
 <header class="site-header">
@@ -780,7 +811,7 @@
   {#if route === 'report' || route === 'review'}
     <ReportView
       {copy}
-      client={simulator}
+      client={apiClient}
       step={route === 'review' ? 'review' : 'form'}
       {fields}
       {photos}
@@ -872,7 +903,7 @@
     <TrackView
       {copy}
       {lang}
-      client={simulator}
+      client={apiClient}
       initialReceiptId={trackReceiptId}
       initialToken={trackToken}
       onOpenPublicCase={(publicId) => {
@@ -904,7 +935,7 @@
     <PublicCasesView
       {copy}
       {lang}
-      client={simulator}
+      client={apiClient}
       mode={route === 'data' ? 'data' : route === 'case_detail' ? 'detail' : 'list'}
       {selectedPublicId}
       onSelectCase={(publicId) => {
@@ -917,26 +948,28 @@
     />
   {/if}
 
-  <TestHarnessDrawer
-    {simulator}
-    {reportCount}
-    {outboundCount}
-    storageDenied={storageDeniedSim}
-    randomnessDisabled={randomnessDisabledSim}
-    lastReceiptId={activeSubmission?.receipt?.receipt_id ?? null}
-    onSyncFaults={() => (simTick += 1)}
-    onToggleStorageDenied={(val) => {
-      storageDeniedSim = val;
-      setSimulateStorageDenied(val);
-      refreshStorage();
-    }}
-    onToggleRandomnessDisabled={(val) => {
-      randomnessDisabledSim = val;
-      setSimulateDisabledRandomness(val);
-    }}
-    onResetSimulator={() => {
-      simulator.resetReports();
-      simTick += 1;
-    }}
-  />
+  {#if resolvedSimulator}
+    <TestHarnessDrawer
+      simulator={resolvedSimulator}
+      {reportCount}
+      {outboundCount}
+      storageDenied={storageDeniedSim}
+      randomnessDisabled={randomnessDisabledSim}
+      lastReceiptId={activeSubmission?.receipt?.receipt_id ?? null}
+      onSyncFaults={() => (simTick += 1)}
+      onToggleStorageDenied={(val) => {
+        storageDeniedSim = val;
+        setSimulateStorageDenied(val);
+        refreshStorage();
+      }}
+      onToggleRandomnessDisabled={(val) => {
+        randomnessDisabledSim = val;
+        setSimulateDisabledRandomness(val);
+      }}
+      onResetSimulator={() => {
+        resolvedSimulator.resetReports();
+        simTick += 1;
+      }}
+    />
+  {/if}
 </main>

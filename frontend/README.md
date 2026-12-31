@@ -19,6 +19,10 @@ npm.cmd run test:e2e
 npm.cmd run dev
 ```
 
+### Connecting to a local B07 backend
+
+By default (no `.env.local`), the app uses the local in-memory fictional simulator with zero outbound network requests. To test against @Zyxavy's local FastAPI service (`B07`), copy [`.env.example`](.env.example) to `.env.local` and set `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`. Non-local plain-HTTP URLs are rejected automatically (`T08`).
+
 ## What this prototype covers
 
 - **Accessible single-column reporting (`B04`, `N01`, `N02`, `C20`):** 360px-first layout, system fonts, 44×44px touch targets, linked error summary, focus management, EN/FIL switch preserving unsent form state, no mandatory map or location permission.

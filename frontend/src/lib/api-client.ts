@@ -97,15 +97,49 @@ function isSafeErrorBody(val: unknown): val is ApiErrorBody {
 }
 
 /**
+ * Validates an optional configured API base URL (B07 local integration guardrail, T08).
+ * Accepts relative same-origin paths (e.g. `/api/v1`) or local loopback HTTP URLs
+ * (`http://127.0.0.1:*` / `http://localhost:*`), or explicit HTTPS origins.
+ * Rejects non-local plain HTTP, javascript:/data: schemes, and credentialed URLs.
+ */
+export function resolveConfiguredApiBaseUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed.replace(/\/+$/, '') || '/';
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.username || parsed.password) return null;
+  const isLoopback = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost';
+  if (parsed.protocol === 'http:' && !isLoopback) return null;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+
+  return parsed.toString().replace(/\/+$/, '');
+}
+
+/**
  * Local HTTP client ready for B07 integration against a local FastAPI instance.
  * Never enabled against any live agency endpoint.
  */
 export class HttpResolbaClient implements ResolbaApiClient {
   readonly isSimulated = false;
-  private readonly baseUrl: string;
+  readonly baseUrl: string;
 
   constructor(baseUrl = '/api/v1') {
-    this.baseUrl = baseUrl.replace(/\/+$/, '');
+    const validated = resolveConfiguredApiBaseUrl(baseUrl);
+    if (!validated) {
+      throw new Error('Refusing unsafe or non-local plain-HTTP API base URL.');
+    }
+    this.baseUrl = validated;
   }
 
   private async requestJson<T>(path: string, init: RequestInit): Promise<ApiResponse<T>> {
