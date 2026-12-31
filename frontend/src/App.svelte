@@ -379,51 +379,6 @@
     }
   }
 
-  async function transferPhotosForItem(item: OutboxRecord, persisted: boolean) {
-    if (!item.receipt || item.evidence.length === 0) return;
-    const version = sessionVersion;
-    const receiptId = item.receipt.receipt_id;
-    let currentItem = item;
-
-    for (let i = 0; i < currentItem.evidence.length; i += 1) {
-      const meta = currentItem.evidence[i];
-      if (meta.transferState === 'received') continue;
-
-      let blob = inMemoryBlobs.get(meta.clientEvidenceId);
-      if (!blob && persisted) {
-        const stored = await storage.getEvidenceBlob(meta.clientEvidenceId);
-        blob = stored?.blob;
-      }
-      if (version !== sessionVersion) return;
-      if (!blob) {
-        cleanupWarning = 'A saved photo is missing. Your written receipt remains valid.';
-        continue;
-      }
-
-      const updatedMeta = await transferSinglePhoto({
-        client: apiClient,
-        receiptId,
-        token: currentItem.frozenToken,
-        meta,
-        blob,
-        onUpdate: (nextMeta) => {
-          const nextEv = currentItem.evidence.map((e) =>
-            e.clientEvidenceId === nextMeta.clientEvidenceId ? nextMeta : e,
-          );
-          currentItem = { ...currentItem, evidence: nextEv };
-          if (activeSubmission?.id === currentItem.id) {
-            activeSubmission = currentItem;
-          }
-        },
-      });
-
-      // Clean up local blob after confirmed photo quarantine transfer
-      if (updatedMeta.transferState === 'received') {
-        inMemoryBlobs.delete(meta.clientEvidenceId);
-      }
-      if (persisted) await reconcile(currentItem);
-    }
-  }
 
   async function executeSend(record: OutboxRecord, persisted: boolean, resume = false) {
     if (!persisted) return sendAttempt(record, false, resume);
@@ -487,7 +442,10 @@
 
     if (after.status === 'received' && after.receipt) {
       announce(copy.stateReceived);
-      await transferPhotosForItem(after, persisted);
+      for (const photo of after.evidence) {
+        if (version !== sessionVersion || activeSubmission?.id !== after.id) break;
+        await transferPhoto(photo.clientEvidenceId, false);
+      }
       if (after.sourceDraftId) {
         try {
           await storage.deleteDraft(after.sourceDraftId);
@@ -657,18 +615,27 @@
     announce('Queued delivery cancelled. Your report returned to drafts.');
   }
 
-  async function handleRetrySinglePhoto(clientEvidenceId: string) {
+  async function transferPhoto(clientEvidenceId: string, retry = true) {
     if (!activeSubmission || !activeSubmission.receipt) return;
     const current = activeSubmission;
-    const meta = current.evidence.find((e) => e.clientEvidenceId === clientEvidenceId);
-    if (!meta) return;
+    const version = sessionVersion;
+    const findPhoto = () => activeSubmission?.evidence.find(e => e.clientEvidenceId === clientEvidenceId);
+    const isCurrent = () => version === sessionVersion && current.id === activeSubmission?.id && !!findPhoto();
+    if (!findPhoto()) return;
 
     let blob = inMemoryBlobs.get(clientEvidenceId);
     if (!blob && activeSubmissionInStorage) {
       const stored = await storage.getEvidenceBlob(clientEvidenceId);
       blob = stored?.blob;
     }
-    if (!blob || activeSubmission?.id !== current.id) return;
+    if (!isCurrent()) return;
+    const meta = findPhoto();
+    if (!meta || (meta.transferState !== 'pending' &&
+        !(retry && (meta.transferState === 'failed' || meta.transferState === 'paused')))) return;
+    if (!blob) {
+      cleanupWarning = 'A saved photo is missing. Your written receipt remains valid.';
+      return;
+    }
 
     const updated = await transferSinglePhoto({
       client: apiClient,
@@ -676,8 +643,9 @@
       token: current.frozenToken,
       meta,
       blob,
+      isCurrent,
       onUpdate: (nextMeta) => {
-        if (activeSubmission?.id !== current.id) return;
+        if (!activeSubmission || !isCurrent()) return;
         activeSubmission = {
           ...activeSubmission,
           evidence: activeSubmission.evidence.map((e) =>
@@ -686,7 +654,7 @@
         };
       },
     });
-    if (activeSubmission?.id !== current.id) return;
+    if (!isCurrent()) return;
     if (updated.transferState === 'received') {
       inMemoryBlobs.delete(clientEvidenceId);
       announce(copy.photoReceivedForReview);
@@ -950,7 +918,7 @@
         if (!activeSubmission) return;
         await executeSend(activeSubmission, activeSubmissionInStorage, true);
       }}
-      onRetryPhoto={handleRetrySinglePhoto}
+      onRetryPhoto={transferPhoto}
       onDismissPhoto={handleDismissPhoto}
       onTrackThisReport={(receiptId, token) => {
         trackReceiptId = receiptId;

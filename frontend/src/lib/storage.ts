@@ -474,11 +474,15 @@ export class DeviceStorage {
         const existing = outbox.get(record.id);
         existing.onsuccess = () => {
           if (!existing.result || existing.result.attemptNumber !== record.attemptNumber) return;
-          const pending = record.evidence.filter(photo => photo.transferState !== 'received');
+          const evidence = record.evidence.map(photo =>
+            ['reserving', 'reconciling', 'uploading', 'completing'].includes(photo.transferState)
+              ? { ...photo, transferState: 'failed' as const }
+              : photo);
+          const pending = evidence.filter(photo => photo.transferState !== 'received');
           if (record.receipt && !pending.length) {
             outbox.delete(record.id);
           } else {
-            outbox.put(plainClone(record));
+            outbox.put(plainClone({ ...record, evidence }));
           }
           const keys = blobs.index('ownerId').getAllKeys(record.id);
           keys.onsuccess = () => {
