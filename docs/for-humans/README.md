@@ -26,5 +26,6 @@ Start with the [inception draft](planning/inception-report.md). Take the [open s
 1. We’ll use the [onboarding notes](planning/meeting.md) to prepare our [fellowship deliverables](planning/deliverables.md).
 2. We’ll compare the [first demonstration](planning/mvp.md) with the [available hours](planning/roadmap.md#capacity-check).
 3. We’ll check the [release requirements](../technical/requirements.md#release-gates) before discussing [optional experiments](planning/stretch-goals.md).
+4. Review @STR4T-coder’s working [privacy impact assessment draft (B02)](planning/privacy-impact-assessment.md) and [Svelte 5 prototype test record (B25)](planning/b25-test-record.md) ahead of the January inception review.
 
 You can use the [glossary](../glossary.md) for unfamiliar terms. For exact rules and tests, open the [technical reference](../technical/README.md).

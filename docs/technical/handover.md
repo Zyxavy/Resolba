@@ -4,7 +4,7 @@ Start here on a fresh checkout. This guide covers the design and the first imple
 
 ## What exists today
 
-As of 30 December 2026 the repository contains a database proposal, an OpenAPI draft, fictional examples, documentation checks and planned acceptance tests. The team chose [Svelte 5](../adr/README.md#frontend-choice). Routing, hosting and the proposed backend stack still need review. There is no application to start, migration runner or configured delivery service.
+Start the [Svelte 5 frontend prototype](../../frontend/README.md) to try the reporting and staff screens with fictional data. Its server simulator resets on reload. Consented drafts and pending submissions stay in the browser. The [frontend test record](../for-humans/planning/b25-test-record.md) separates browser checks from the planned device and integration tests. The repository has a database proposal and a draft API. The backend, migration runner and delivery service remain open.
 
 Use the [backlog](backlog.md) to identify the owner and dependencies. Use the [requirements](requirements.md) to find the tests. For the first exercise, keep all fixtures local and external delivery disabled. No agency credentials or contact details are needed.
 
