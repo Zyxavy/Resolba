@@ -224,7 +224,7 @@ export async function keyedTokenDigest(token: string, keyScope: string): Promise
 
 const RECEIPT_ID_RE = /^[A-Za-z0-9_-]{22}$/;
 const REPORT_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
-const OPERATION_KEY_RE = /^\S{16,128}$/;
+const OPERATION_KEY_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
 export function isValidReceiptId(value: string): boolean {
   return RECEIPT_ID_RE.test(value);
@@ -240,7 +240,7 @@ export function isValidOperationKey(value: string): boolean {
 
 /**
  * Generates a fictional 22-character case-sensitive base64url receipt reference
- * matching OpenAPI 0.5.0 ReceiptId (`^[A-Za-z0-9_-]{22}$`).
+ * matching OpenAPI 0.6.0 ReceiptId (`^[A-Za-z0-9_-]{22}$`).
  */
 export function generateReceiptId(): string {
   const provider = customCryptoProvider ?? (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
@@ -254,4 +254,8 @@ export function generateReceiptId(): string {
     }
   }
   return bytesToBase64Url(buf).slice(0, 22);
+}
+
+export function isValidPathId(value: string): boolean {
+  return /^[A-Za-z0-9_-]{1,200}$/.test(value);
 }

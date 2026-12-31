@@ -2,7 +2,7 @@
 
 Local, accessible, offline-capable reporting prototype built with **Svelte 5**, **TypeScript**, and **Vite** per [ADR 011](../docs/adr/README.md#frontend-choice), [UX specification](../docs/technical/ux.md), and the [offline protocol](../docs/technical/offline-protocol.md).
 
-> **Simulated local mode only:** This prototype uses local fictional fixtures and an in-memory OpenAPI 0.5.0 simulator. Zero requests leave the device for any government agency or partner. SvelteKit routing/SSR remains deferred until the operator hosting review ([ADR 011](../docs/adr/README.md#frontend-choice)).
+> **Simulated local mode only:** This prototype uses local fictional fixtures and an in-memory OpenAPI 0.6.0 simulator. Zero requests leave the device for any government agency or partner. SvelteKit routing/SSR remains deferred until the operator hosting review ([ADR 011](../docs/adr/README.md#frontend-choice)).
 
 ## Commands
 

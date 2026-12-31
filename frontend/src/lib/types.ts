@@ -1,5 +1,5 @@
 /**
- * Resolba core TypeScript types aligned with specs/openapi.yaml (draft 0.5.0)
+ * Resolba core TypeScript types aligned with specs/openapi.yaml (draft 0.6.0)
  * and docs/technical/offline-protocol.md.
  */
 
@@ -42,7 +42,6 @@ export type Disposition =
 export type VerificationState =
   | 'pending'
   | 'confirmed'
-  | 'disputed'
   | 'inconclusive'
   | 'not_available'
   | 'not_applicable';
@@ -96,6 +95,7 @@ export interface PrivateStatus {
   public_case_id?: string | null;
   safe_message?: string;
   claim_ref?: string;
+  claim_recorded_at?: string;
   processing_state?: ProcessingState;
   verification_state?: VerificationState;
   disposition?: Disposition;

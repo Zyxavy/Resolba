@@ -66,6 +66,8 @@
   let closeEvidenceUnavailable = $state('');
   let closeRetainedCaseId = $state('');
 
+  let review = $state<ReturnType<SimulatedStaffBackend['reviewContext']>>(null);
+  let observationIds = $state<string[]>([]);
   let verifyOutcome = $state<'confirmed' | 'disputed' | 'inconclusive' | 'not_available'>('confirmed');
   let verifyRationale = $state('');
 
@@ -272,6 +274,10 @@
         return;
       }
       selectedStaffCase = res.data;
+      review = staffBackend.reviewContext(session, caseId);
+      observationIds = [];
+      verifyRationale = '';
+      verifyOutcome = 'confirmed';
       splitSelectedIds = [];
       // Publisher preview MUST start empty (staff-screens.md#publish-or-withdraw)
       if (session.role === 'publisher') {
@@ -423,7 +429,7 @@
 
   async function handleAssessResolution(event: Event) {
     event.preventDefault();
-    if (!session || !selectedStaffCase || busy || !isOnline) return;
+    if (!session || !selectedStaffCase?.cycle_id || !review || busy || !isOnline) return;
     busy = true;
     errorNotice = null;
     statusNotice = null;
@@ -434,7 +440,8 @@
         selectedStaffCase.item.case_id,
         generateOperationKey(),
         {
-          cycle_id: selectedStaffCase.cycle_id ?? '00000000-0000-4000-8000-000000006001',
+          cycle_id: selectedStaffCase.cycle_id,
+          follow_up_ids: [...observationIds],
           expected_version: selectedStaffCase.item.version,
           outcome: verifyOutcome,
           rationale: verifyRationale,
@@ -1105,8 +1112,20 @@
         </article>
       {/each}
 
-      {#if selectedStaffCase}
+      {#if review}
+        {#each review.assessments as assessment}
+          <p>Previous cycle {assessment.cycle_id}: {assessment.outcome}. {assessment.rationale}</p>
+        {/each}
+      {/if}
+      {#if selectedStaffCase?.cycle_id && selectedStaffCase.disposition === 'fixed' && review}
         <form class="card" onsubmit={handleAssessResolution}>
+          {#each review.observations as item (item.follow_up_id)}
+            <label>
+              <input type="checkbox" bind:group={observationIds} value={item.follow_up_id} />
+              {item.observation.claim_ref}, {formatPhilippineTime(item.received_at, lang)}.
+              {item.observation.text}
+            </label>
+          {/each}
           <h3>Assess {selectedStaffCase.public_id} (cycle: {selectedStaffCase.cycle_id?.slice(0, 8)})</h3>
           <p class="help-text">
             Responsible office: {orgLabel(selectedStaffCase.item.organization_id)}. Never require a hazardous site visit.

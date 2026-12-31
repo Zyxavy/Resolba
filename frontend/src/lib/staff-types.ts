@@ -1,5 +1,5 @@
 /**
- * Staff screen & RBAC TypeScript types aligned with specs/openapi.yaml (0.5.0)
+ * Staff screen & RBAC TypeScript types aligned with specs/openapi.yaml (0.6.0)
  * and docs/technical/staff-screens.md (B09, B11, B13).
  */
 
@@ -44,6 +44,12 @@ export interface Suggestion {
   conflicting_details?: string;
 }
 
+export interface StaffFollowUp {
+  follow_up_id: string;
+  received_at: string;
+  observation: FollowUpInput;
+}
+
 export interface StaffReport {
   item: ReportItem;
   description: string;
@@ -54,7 +60,7 @@ export interface StaffReport {
   observed_at?: string;
   evidence_ids: string[];
   suggestions: Suggestion[];
-  follow_ups: FollowUpInput[];
+  follow_ups: StaffFollowUp[];
 }
 
 export type ReviewAction =
@@ -135,7 +141,7 @@ export interface AssignmentInput {
 
 export interface OfficeEvent {
   event_id: string;
-  type: 'agency_reply' | 'progress_update' | 'response_relayed' | 'transition' | 'assessment';
+  type: 'agency_reply' | 'progress_update' | 'routed' | 'acknowledged' | 'agency_closed' | 'reopened';
   summary: string;
   occurred_at: string;
   recorded_at: string;
@@ -189,6 +195,7 @@ export interface MutationResult {
 }
 
 export interface AssessmentInput {
+  follow_up_ids: string[];
   cycle_id: string;
   expected_version: number;
   outcome: 'confirmed' | 'disputed' | 'inconclusive' | 'not_available';

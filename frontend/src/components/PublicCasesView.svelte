@@ -150,8 +150,6 @@
         return copy.independentCheckPending;
       case 'confirmed':
         return copy.independentConfirmed;
-      case 'disputed':
-        return copy.independentDisputed;
       default:
         return c.verification_state.replaceAll('_', ' ');
     }

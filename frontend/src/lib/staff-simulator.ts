@@ -10,7 +10,7 @@
  * All accounts, organizations, and cases are fictional. No external delivery occurs.
  */
 
-import { generateUuidV4 } from './crypto';
+import { generateUuidV4, isValidOperationKey, isValidPathId } from './crypto';
 import type { ApiResponse, PublicCase } from './types';
 import type {
   AgencyAllowedAction,
@@ -33,6 +33,7 @@ import type {
   ReviewResult,
   StaffCase,
   StaffReport,
+  StaffFollowUp,
   StaffRole,
   StaffSession,
   TransitionInput,
@@ -112,6 +113,8 @@ interface InternalCaseRecord {
   approvedDescription: string;
   instructions: string;
   history: OfficeEvent[];
+  observations?: StaffFollowUp[];
+  assessments?: AssessmentInput[];
   dueAt?: string;
   publishedProjection?: PublicCase;
   withdrawn: boolean;
@@ -305,7 +308,7 @@ export class SimulatedStaffBackend {
       history: [
         {
           event_id: '00000000-0000-4000-8000-000000005001',
-          type: 'transition',
+          type: 'routed',
           summary: 'Confirmed referral delivered to Example North District Office (fictional).',
           occurred_at: '2026-12-20T08:25:00Z',
           recorded_at: '2026-12-20T08:30:00Z',
@@ -343,12 +346,17 @@ export class SimulatedStaffBackend {
           stage: 'awarded_contract',
         },
       },
+      observations: ['7001', '7002'].map((suffix, index) => ({
+        follow_up_id: '00000000-0000-4000-8000-00000000' + suffix,
+        received_at: index ? '2026-12-22T02:00:00Z' : '2026-12-21T02:00:00Z',
+        observation: { kind: 'dispute', text: 'The grate remains blocked.', claim_ref: 'drain-claim-A' },
+      })),
       approvedDescription: 'Blocked storm drain outfall along Example Creek.',
       instructions: 'Clear debris and inspect grate alignment.',
       history: [
         {
           event_id: '00000000-0000-4000-8000-000000005002',
-          type: 'transition',
+          type: 'agency_closed',
           summary: 'Example North District Office closed case as fixed (pending independent check).',
           occurred_at: '2026-12-20T16:10:00Z',
           recorded_at: '2026-12-20T16:15:00Z',
@@ -419,7 +427,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<ReviewResult>> {
     const authErr = this.validateSession(session, ['reviewer']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const cacheKey = `${session!.userId}:review:${reportId}:${idempotencyKey}`;
     if (this.idempotencyCache.has(cacheKey)) {
@@ -634,7 +642,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<GroupResult>> {
     const authErr = this.validateSession(session, ['reviewer']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
     const source = this.cases.get(caseId);
     if (!source) return this.err(404, 'not_found', 'Source case not found.');
     if (source.staffCase.item.version !== input.expected_version) {
@@ -738,7 +746,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<MutationResult>> {
     const authErr = this.validateSession(session, ['reviewer']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec) return this.err(404, 'not_found', 'Case not found.');
@@ -761,14 +769,6 @@ export class SimulatedStaffBackend {
     rec.staffCase.item.updated_at = new Date().toISOString();
 
     const eventId = generateUuidV4();
-    rec.history.push({
-      event_id: eventId,
-      type: 'transition',
-      summary: `Assigned to office ${input.organization_id} (${input.reason}).`,
-      occurred_at: rec.staffCase.item.updated_at,
-      recorded_at: rec.staffCase.item.updated_at,
-    });
-
     return {
       ok: true,
       status: 200,
@@ -789,7 +789,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<MutationResult>> {
     const authErr = this.validateSession(session, ['agency']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec || rec.staffCase.item.organization_id !== session!.orgId) {
@@ -839,7 +839,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<MutationResult>> {
     const authErr = this.validateSession(session, ['agency', 'reviewer']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec) return this.err(404, 'not_found', 'Case not found.');
@@ -901,12 +901,14 @@ export class SimulatedStaffBackend {
         }
       }
       rec.staffCase.disposition = input.disposition;
+      rec.observations = [];
       rec.staffCase.cycle_id = generateUuidV4();
       // Only a `fixed` claim opens independent verification (C11)
       rec.staffCase.verification_state =
         input.disposition === 'fixed' ? 'pending' : 'not_applicable';
     } else if (from === 'agency_closed' && to === 'in_progress') {
-      // Reopening clears current disposition and keeps prior decision in history (C10)
+      rec.observations = [];
+      delete rec.staffCase.cycle_id;
       rec.staffCase.disposition = null;
       rec.staffCase.verification_state = 'not_applicable';
     }
@@ -918,7 +920,8 @@ export class SimulatedStaffBackend {
     const eventId = generateUuidV4();
     rec.history.push({
       event_id: eventId,
-      type: 'transition',
+      type: to === 'agency_closed' ? 'agency_closed' : to === 'acknowledged' ? 'acknowledged'
+        : from === 'agency_closed' ? 'reopened' : 'progress_update',
       summary: `State changed to ${to}${to === 'agency_closed' ? ` (${input.disposition})` : ''}: ${input.reason}`,
       occurred_at: now,
       recorded_at: now,
@@ -938,6 +941,17 @@ export class SimulatedStaffBackend {
 
   // --- Independent Verification (C10, C11) ---
 
+  // Fictional verifier view only. A live scoped read still needs partner approval.
+  reviewContext(session: StaffSession | null, caseId: string) {
+    if (this.validateSession(session, ['verifier'])) return null;
+    const rec = this.cases.get(caseId);
+    if (!rec || rec.staffCase.item.organization_id === session!.orgId) return null;
+    return structuredClone({
+      observations: rec.observations ?? [],
+      assessments: rec.assessments ?? [],
+    });
+  }
+
   async assessResolution(
     session: StaffSession | null,
     caseId: string,
@@ -946,7 +960,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<MutationResult>> {
     const authErr = this.validateSession(session, ['verifier']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec) return this.err(404, 'not_found', 'Case not found.');
@@ -971,7 +985,7 @@ export class SimulatedStaffBackend {
         'Independent verification applies only to an agency repair claim.',
       );
     }
-    if (rec.staffCase.cycle_id && rec.staffCase.cycle_id !== input.cycle_id) {
+    if (!rec.staffCase.cycle_id || rec.staffCase.cycle_id !== input.cycle_id) {
       return this.err(409, 'stale_cycle', 'Repair cycle changed; refresh before recording assessment.');
     }
     if (!/\S/.test(input.rationale)) {
@@ -981,27 +995,32 @@ export class SimulatedStaffBackend {
     const now = new Date().toISOString();
     const eventId = generateUuidV4();
 
+    const ids = input.follow_up_ids;
+    if (!Array.isArray(ids) || new Set(ids).size !== ids.length ||
+        ids.some(id => !rec.observations?.some(o => o.follow_up_id === id))) {
+      return this.err(422, 'invalid_observation', 'Select observations for this repair only.');
+    }
+    (rec.assessments ??= []).push({ ...input, follow_up_ids: [...ids], evidence_ids: [...input.evidence_ids] });
     if (input.outcome === 'disputed') {
-      // Accepted dispute atomically reopens the case to `in_progress` and clears disposition (C10)
       rec.staffCase.item.processing_state = 'in_progress';
       rec.staffCase.disposition = null;
       rec.staffCase.verification_state = 'not_applicable';
+      delete rec.staffCase.cycle_id;
+      rec.observations = [];
       rec.history.push({
         event_id: eventId,
-        type: 'assessment',
-        summary: `Independent reviewer accepted dispute and reopened case: ${input.rationale}`,
+        type: 'reopened',
+        summary: 'Reopened after independent review.',
         occurred_at: now,
         recorded_at: now,
       });
+      rec.withdrawn = true;
+      rec.publishedProjection = undefined;
+      rec.staffCase.publication_version++;
+      this.hooks.onWithdraw?.(rec.staffCase.public_id);
     } else {
       rec.staffCase.verification_state = input.outcome;
-      rec.history.push({
-        event_id: eventId,
-        type: 'assessment',
-        summary: `Independent verification outcome: ${input.outcome}. Rationale: ${input.rationale}`,
-        occurred_at: now,
-        recorded_at: now,
-      });
+      rec.observations = rec.observations?.filter(o => !ids.includes(o.follow_up_id));
     }
 
     rec.staffCase.item.version += 1;
@@ -1029,7 +1048,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<PublicationResult>> {
     const authErr = this.validateSession(session, ['publisher']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec) return this.err(404, 'not_found', 'Case not found.');
@@ -1047,6 +1066,10 @@ export class SimulatedStaffBackend {
       return this.err(422, 'summary_required', 'Enter an approved, redacted public summary.');
     }
 
+    if (!isValidPathId(input.projection.public_id) || input.projection.public_id !== rec.staffCase.public_id ||
+        input.media_approvals.some(media => !isValidPathId(media.media_id))) {
+      return this.err(422, 'invalid_public_id', 'Check the public case and media references.');
+    }
     const nextPubVersion = rec.staffCase.publication_version + 1;
     const projection: PublicCase = {
       ...structuredClone(input.projection),
@@ -1080,7 +1103,7 @@ export class SimulatedStaffBackend {
   ): Promise<ApiResponse<PublicationResult>> {
     const authErr = this.validateSession(session, ['publisher']);
     if (authErr) return authErr;
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.cases.get(caseId);
     if (!rec) return this.err(404, 'not_found', 'Case not found.');
@@ -1143,7 +1166,7 @@ export class SimulatedStaffBackend {
     if (!session!.mfaVerified) {
       return this.err(403, 'mfa_required', 'Multifactor authentication is required.');
     }
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     // Reject self-grants (C23, staff-screens.md)
     if (input.user_id === session!.userId) {
@@ -1177,7 +1200,7 @@ export class SimulatedStaffBackend {
     if (!session!.mfaVerified) {
       return this.err(403, 'mfa_required', 'Multifactor authentication is required.');
     }
-    if (!idempotencyKey.trim()) return this.err(400, 'missing_key', 'Idempotency-Key is required.');
+    if (!isValidOperationKey(idempotencyKey)) return this.err(400, 'invalid_key', 'Invalid operation key.');
 
     const rec = this.memberships.get(membershipId);
     if (!rec) return this.err(404, 'not_found', 'Membership record not found.');

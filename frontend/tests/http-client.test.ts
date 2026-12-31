@@ -32,7 +32,7 @@ describe('B07 API base URL safety guardrails (T08, handover.md)', () => {
   });
 });
 
-describe('HttpResolbaClient OpenAPI 0.5.0 wire-contract checks (B07, C03, C04, C28, C29, C40)', () => {
+describe('HttpResolbaClient OpenAPI 0.6.0 wire-contract checks (B07, C03, C04, C28, C29, C40)', () => {
   it('sends X-Report-Token, Idempotency-Key, Intake-Mode, and cache:no-store on submitReport and parses Retry-After', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(

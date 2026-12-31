@@ -36,7 +36,8 @@
   // Follow-up state
   let followUpKind = $state<FollowUpKind>('clarification');
   let followUpText = $state('');
-  let lockedClaimRef = $state<string | undefined>(undefined);
+  let draftReceipt = $state('');
+  let claim = $state<{ ref: string; date: string }>();
   let followUpBusy = $state(false);
   let followUpMsg = $state<string | null>(null);
   let followUpErr = $state<string | null>(null);
@@ -56,7 +57,7 @@
       status &&
         status.processing_state === 'agency_closed' &&
         status.disposition === 'fixed' &&
-        status.claim_ref,
+        status.claim_ref && status.claim_recorded_at && claim,
     ),
   );
 
@@ -84,9 +85,15 @@
       return;
     }
 
+    if (draftReceipt !== trimmedRef) {
+      followUpText = '';
+      followUpKind = 'clarification';
+      draftReceipt = trimmedRef;
+    }
     status = res.data;
-    if (res.data.claim_ref) {
-      lockedClaimRef = res.data.claim_ref;
+    if (!followUpText.trim() || !claim) {
+      claim = status.claim_ref && status.claim_recorded_at && Number.isFinite(Date.parse(status.claim_recorded_at))
+        ? { ref: status.claim_ref, date: status.claim_recorded_at } : undefined;
     }
     onAnnounce('Private report status loaded.');
   }
@@ -103,7 +110,7 @@
     }
 
     const isRepairResponse = followUpKind === 'confirmation' || followUpKind === 'dispute';
-    if (isRepairResponse && !lockedClaimRef) {
+    if (isRepairResponse && (!claim || !canConfirmOrDispute)) {
       followUpErr = 'A valid repair claim reference is required to confirm or dispute a repair.';
       return;
     }
@@ -116,7 +123,7 @@
       {
         kind: followUpKind,
         text: followUpText.trim(),
-        ...(isRepairResponse && lockedClaimRef ? { claim_ref: lockedClaimRef } : {}),
+        ...(isRepairResponse && claim ? { claim_ref: claim.ref } : {}),
       },
     );
     followUpBusy = false;
@@ -132,10 +139,12 @@
     followUpMsg = copy.followUpSubmittedMsg;
     onAnnounce(copy.followUpSubmittedMsg);
 
-    // Refresh timeline while keeping locked claim ref intact
+    followUpKind = 'clarification';
     const refreshed = await client.getPrivateReportStatus(status.receipt_id, tokenInput.trim());
     if (refreshed.ok && refreshed.data) {
       status = refreshed.data;
+      claim = status.claim_ref && status.claim_recorded_at
+        ? { ref: status.claim_ref, date: status.claim_recorded_at } : undefined;
     }
   }
 
@@ -147,7 +156,9 @@
     followUpText = '';
     followUpMsg = null;
     followUpErr = null;
-    lockedClaimRef = undefined;
+    claim = undefined;
+    draftReceipt = '';
+    followUpKind = 'clarification';
   }
 </script>
 
@@ -228,17 +239,13 @@
           <span
             class={status.verification_state === 'confirmed'
               ? 'badge badge-ok'
-              : status.verification_state === 'disputed'
-                ? 'badge badge-danger'
-                : 'badge badge-warn'}
+              : 'badge badge-warn'}
           >
             {status.verification_state === 'pending'
               ? copy.independentCheckPending
               : status.verification_state === 'confirmed'
                 ? copy.independentConfirmed
-                : status.verification_state === 'disputed'
-                  ? copy.independentDisputed
-                  : status.verification_state}
+                : status.verification_state}
           </span>
         </p>
       {/if}
@@ -281,9 +288,9 @@
         Follow-ups enter private review and preserve your original submission. Only an independent assessment can confirm a repair.
       </p>
 
-      {#if canConfirmOrDispute && lockedClaimRef}
+      {#if canConfirmOrDispute && claim}
         <div class="notice notice-info">
-          Responding to repair claim <span class="mono">{lockedClaimRef}</span>. If a newer repair claim is issued, your observation stays tied to this claim for clarification.
+          Responding to repair claim <span class="mono">{claim.ref}</span> recorded {formatPhilippineTime(claim.date, lang)}. If a newer repair claim is issued, your observation stays tied to this claim for clarification.
         </div>
       {/if}
 

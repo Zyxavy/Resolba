@@ -1,5 +1,5 @@
 /**
- * Local fictional OpenAPI 0.5.0 simulator for B04/B25 prototype testing and the January demonstration.
+ * Local fictional OpenAPI 0.6.0 simulator for B04/B25 prototype testing and the January demonstration.
  *
  * Strictly local, in-memory, and fictional:
  * - Zero outbound network calls.
@@ -90,9 +90,10 @@ interface StoredOperation {
   verificationState?: PrivateStatus['verification_state'];
   disposition?: PrivateStatus['disposition'];
   claimRef?: string;
+  claims: Map<string, string>;
   revoked: boolean;
   deletedMarkerExpiresAtMs?: number;
-  followUpKeys: Map<string, FollowUpResult>;
+  followUpKeys: Map<string, { result: FollowUpResult; input: FollowUpInput }>;
   uploads: Map<
     string,
     {
@@ -311,7 +312,13 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     if (update.processingState !== undefined) op.processingState = update.processingState;
     if (update.verificationState !== undefined) op.verificationState = update.verificationState;
     if (update.disposition !== undefined) op.disposition = update.disposition;
-    if (update.claimRef !== undefined) op.claimRef = update.claimRef;
+    if (update.claimRef !== undefined) {
+      op.claimRef = update.claimRef;
+      if (!op.claims.has(update.claimRef)) {
+        op.claims.set(update.claimRef, new Date(this.nowProvider()).toISOString());
+      }
+    }
+    if (op.processingState !== 'agency_closed' || op.disposition !== 'fixed') op.claimRef = undefined;
     if (update.eventSummary) {
       op.timeline.push({
         type: update.processingState === 'agency_closed' ? 'agency_closed' : 'review',
@@ -649,6 +656,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
         reportInput: structuredClone(input),
         timeline: [],
         revoked: false,
+        claims: new Map(),
         followUpKeys: new Map(),
         uploads: new Map(),
       };
@@ -781,7 +789,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
       ...(op.processingState ? { processing_state: op.processingState } : {}),
       ...(op.verificationState ? { verification_state: op.verificationState } : {}),
       ...(op.disposition !== undefined ? { disposition: op.disposition } : {}),
-      ...(op.claimRef ? { claim_ref: op.claimRef } : {}),
+      ...(op.claimRef ? { claim_ref: op.claimRef, claim_recorded_at: op.claims.get(op.claimRef) } : {}),
     };
 
     return { ok: true, status: 200, data: status };
@@ -835,7 +843,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
       };
     }
 
-    // Confirmation / dispute require matching claim_ref (Phase 6.5 Finding 5, OpenAPI 0.5.0)
+    // Confirmation / dispute require matching claim_ref (Phase 6.5 Finding 5, OpenAPI 0.6.0)
     if (input.kind === 'confirmation' || input.kind === 'dispute') {
       if (!input.claim_ref) {
         return {
@@ -848,7 +856,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
           },
         };
       }
-      if (!op.claimRef || op.claimRef !== input.claim_ref) {
+      if (!op.claims.has(input.claim_ref)) {
         return {
           ok: false,
           status: 404,
@@ -863,16 +871,19 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
 
     const existingFollowUp = op.followUpKeys.get(idempotencyKey);
     if (existingFollowUp) {
-      return { ok: true, status: 200, data: existingFollowUp };
+      if (JSON.stringify(input) !== JSON.stringify(existingFollowUp.input)) {
+        return { ok: false, status: 409 };
+      }
+      return { ok: true, status: 200, data: existingFollowUp.result };
     }
 
     const result: FollowUpResult = {
       follow_up_id: generateUuidV4(),
       state: 'pending_review',
     };
-    op.followUpKeys.set(idempotencyKey, result);
+    op.followUpKeys.set(idempotencyKey, { result, input: structuredClone(input) });
     op.timeline.push({
-      type: `follow_up_${input.kind}`,
+      type: 'follow_up',
       recorded_at: new Date(this.nowProvider()).toISOString(),
       summary: `Resident submitted a private ${input.kind} (pending review).`,
     });

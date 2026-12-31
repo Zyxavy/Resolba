@@ -1,5 +1,5 @@
 /**
- * Resolba API client interface & local HTTP client aligned with specs/openapi.yaml (0.5.0).
+ * Resolba API client interface & local HTTP client aligned with specs/openapi.yaml (0.6.0).
  *
  * Security invariants:
  * - Send `X-Report-Token` ONLY in the dedicated request header (never URLs/query strings).
@@ -7,7 +7,7 @@
  * - Use `cache: 'no-store'` on every private and public dynamic request so withdrawals take effect.
  */
 
-import { isValidReceiptId } from './crypto';
+import { isValidReceiptId, isValidOperationKey, isValidPathId } from './crypto';
 import type {
   ApiErrorBody,
   ApiResponse,
@@ -198,12 +198,14 @@ export class HttpResolbaClient implements ResolbaApiClient {
   }
 
   getPublicCase(publicId: string): Promise<ApiResponse<PublicCase>> {
+    if (!isValidPathId(publicId)) return Promise.resolve({ ok: false, status: 400 });
     return this.requestJson<PublicCase>(`/public/cases/${encodeURIComponent(publicId)}`, {
       method: 'GET',
     });
   }
 
   submitReport(body: ReportInput, headers: SubmitReportHeaders): Promise<ApiResponse<Receipt>> {
+    if (!isValidOperationKey(headers.idempotencyKey)) return Promise.resolve({ ok: false, status: 400 });
     return this.requestJson<Receipt>('/reports', {
       method: 'POST',
       headers: {
@@ -240,7 +242,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
     idempotencyKey: string,
     input: FollowUpInput,
   ): Promise<ApiResponse<FollowUpResult>> {
-    if (!isValidReceiptId(receiptId)) {
+    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey)) {
       return {
         ok: false,
         status: 400,
@@ -268,7 +270,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
     idempotencyKey: string,
     input: UploadInput,
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId)) {
+    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey)) {
       return { ok: false, status: 400 };
     }
     return this.requestJson<UploadStatus>(`/reports/${receiptId}/evidence`, {
@@ -287,7 +289,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
     clientEvidenceId: string,
     token: string,
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId)) {
+    if (!isValidReceiptId(receiptId) || !isValidPathId(clientEvidenceId)) {
       return { ok: false, status: 400 };
     }
     return this.requestJson<UploadStatus>(
@@ -307,7 +309,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
     bytes: Uint8Array,
     mime: 'image/jpeg' | 'image/png',
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId)) {
+    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey) || !isValidPathId(clientEvidenceId)) {
       return { ok: false, status: 400 };
     }
     const copy = new Uint8Array(bytes.byteLength);
@@ -333,7 +335,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
     idempotencyKey: string,
     input: UploadCompletion,
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId)) {
+    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey) || !isValidPathId(clientEvidenceId)) {
       return { ok: false, status: 400 };
     }
     return this.requestJson<UploadStatus>(
