@@ -181,6 +181,10 @@ function wrapTxError(err: DOMException | null): DeviceStorageError {
   return new DeviceStorageError(err?.message ?? 'Device storage write failed.', 'tx_failed');
 }
 
+function plainClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 export class DeviceStorage {
   private readonly dbName: string;
 
@@ -220,11 +224,12 @@ export class DeviceStorage {
   }
 
   async saveDraft(draft: DraftRecord, blobs: EvidenceBlobRecord[] = []): Promise<void> {
+    const cleanDraft = plainClone({ ...draft, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_EVIDENCE_BLOBS], 'readwrite');
-        tx.objectStore(STORE_DRAFTS).put({ ...draft, schemaVersion: DB_VERSION });
+        tx.objectStore(STORE_DRAFTS).put(cleanDraft);
         const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
         for (const b of blobs) {
           blobStore.put(b);
@@ -306,11 +311,12 @@ export class DeviceStorage {
         'storage_denied',
       );
     }
+    const cleanRecord = plainClone({ ...record, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
-        tx.objectStore(STORE_OUTBOX).put({ ...record, schemaVersion: DB_VERSION });
+        tx.objectStore(STORE_OUTBOX).put(cleanRecord);
         const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
         for (const b of blobs) {
           blobStore.put(b);
@@ -335,12 +341,13 @@ export class DeviceStorage {
         'storage_denied',
       );
     }
+    const cleanRecord = plainClone({ ...record, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
         tx.objectStore(STORE_DRAFTS).delete(draftId);
-        tx.objectStore(STORE_OUTBOX).put({ ...record, schemaVersion: DB_VERSION });
+        tx.objectStore(STORE_OUTBOX).put(cleanRecord);
         const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
         const idx = blobStore.index('ownerId');
         const req = idx.openCursor(IDBKeyRange.only(draftId));
@@ -375,12 +382,13 @@ export class DeviceStorage {
         'tx_failed',
       );
     }
+    const cleanDraft = plainClone({ ...restoredDraft, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
         tx.objectStore(STORE_OUTBOX).delete(outboxId);
-        tx.objectStore(STORE_DRAFTS).put({ ...restoredDraft, schemaVersion: DB_VERSION });
+        tx.objectStore(STORE_DRAFTS).put(cleanDraft);
         const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
         const idx = blobStore.index('ownerId');
         const req = idx.openCursor(IDBKeyRange.only(outboxId));

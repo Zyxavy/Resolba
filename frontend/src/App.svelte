@@ -807,7 +807,7 @@
       {storageWarning}
       {isOnline}
       onEditDraft={(d) => {
-        fields = structuredClone(d.fields);
+        fields = structuredClone($state.snapshot(d.fields));
         editingDraftId = d.id;
         navigate('report');
       }}

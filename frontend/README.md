@@ -14,6 +14,8 @@ npm.cmd run check
 npm.cmd test
 npm.cmd run build
 npm.cmd run budget
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
 npm.cmd run dev
 ```
 

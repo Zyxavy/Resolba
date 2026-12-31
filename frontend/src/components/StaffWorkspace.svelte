@@ -476,7 +476,9 @@
           projection: {
             public_id: selectedStaffCase.public_id,
             summary: pubSummary.trim(),
-            source_reference: selectedStaffCase.source_reference,
+            source_reference: selectedStaffCase.source_reference
+              ? $state.snapshot(selectedStaffCase.source_reference)
+              : undefined,
             responsible_organization:
               selectedStaffCase.item.organization_id === FICTIONAL_ORGS.deoNorth.id
                 ? FICTIONAL_ORGS.deoNorth.name

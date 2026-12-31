@@ -1,0 +1,56 @@
+name: Frontend & Specification Checks
+
+on:
+  push:
+    branches:
+      - main
+      - 'str4t-coder/**'
+      - 'feat/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  docs-coverage:
+    name: Technical specification coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify requirement, threat, and scenario trace coverage
+        run: python specs/check_coverage.py
+
+  frontend-quality:
+    name: Svelte 5 checks, unit tests, N09 budget, and mobile E2E + axe
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies (locked)
+        run: npm ci
+      - name: Audit dependencies (T12)
+        run: npm audit --audit-level=high
+      - name: Type and Svelte 5 check
+        run: npm run check
+      - name: Unit and protocol tests (Vitest)
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Enforce N09 initial-route bundle budget
+        run: npm run budget
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run 360px mobile E2E, offline/SW cache, and WCAG 2.2 AA axe checks
+        run: npm run test:e2e
