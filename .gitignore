@@ -1,10 +1,37 @@
-logs/
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-frontend/coverage/
-frontend/playwright-report/
-frontend/test-results/
+# Local settings and private material
 .env
 .env.*
+*.env
 !.env.example
+!.env.*.example
+.secrets/
+secrets/
+*.key
+*.p12
+*.pfx
+*.pem
+*.log
+logs/
+
+# Python and frontend builds
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+node_modules/
+.svelte-kit/
+.vite/
+dist/
+build/
+
+# Local data and test recordings
+/local-data/
+*.dump
+*.sqlite
+*.sqlite3
+playwright-report/
+test-results/

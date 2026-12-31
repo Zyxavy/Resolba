@@ -1,6 +1,25 @@
 # Resolba API contract
 
-Draft 0.5.0 describes 39 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
+Draft 0.6.0 describes 39 operations under `/api/v1`. The [OpenAPI document](../../specs/openapi.yaml) defines the wire format. The [case rules](case-rules.md) govern decisions and [access rules](security.md) govern every read and write. Use fictional local exchanges only. The partner routes describe proposals for review. No remote endpoint, approved identity provider or production credential is implied.
+
+## Changes in draft 0.6
+
+This revision changes request and response formats before the first build. Apply the [storage changes](database.md#storage-changes-for-draft-06) and use the [acceptance checks](testing.md#phase-675-acceptance-checks) with the earlier scenarios.
+
+* Preserve case. Public case IDs, media IDs and adapter names use 1 to 200 ASCII letters, digits, underscores or hyphens. Operation keys use 16 to 128 characters in the same set. Claim references use 1 to 80. The receipt rule remains 22 characters. These limits do not change external project references or UUIDs.
+* A private status pairs `claim_ref` with `claim_recorded_at`. Use the time the service recorded that repair claim, even when no timeline entry is visible. Omit both fields when the resident has no eligible claim.
+* Each `StaffReport.follow_ups` entry now wraps the observation with its server receipt time and stable ID. `AssessmentInput.follow_up_ids` lists the observations considered. An assessment based on other evidence alone supplies an empty list. Require a nonblank rationale. See the [decision rules](case-rules.md#agency-decision-and-independent-verification).
+* Reserve `disputed` for the assessment and the retired cycle. After acceptance, return `in_progress` with no current disposition and `not_applicable` verification.
+
+The draft narrows the event types each reader can receive. The service must select authorized events before formatting a response. Omit unknown types and flag them for private review. Never rename a private event to fit another audience. Review free text, dates and organization names even when the type is allowed.
+
+| Reader | Permitted history |
+|---|---|
+| Resident | `TimelineEvent` contains reviewed entries for this report. Only the intended resident can see a `response_relayed` entry for their link. |
+| Assigned office | `AgencyCase.history` contains approved office events. Exclude personal relays, proof and recipient information. |
+| Liaison | `LiaisonContext.replies` lists eligible replies and progress updates. Keep authorized recipient choices separate. Check both selections again before recording a relay. |
+| Verifier or publisher | Require a [scoped read](staff-screens.md#decisions-before-live-use) before enabling the action. A staff login alone grants no access to raw reports. |
+| Public | `PublicCase.events` contains only events in the approved revision. A dispute notice needs its own safe summary. No personal relay time may appear in a page or export. |
 
 ## Changes in draft 0.5
 
@@ -15,9 +34,9 @@ These are proposed contract changes before the first build. The [storage changes
 
 ## Try the contract
 
-From the repository root, run `uv run --locked --python 3.12 specs/check_contract.py`. The first run may fetch the versions in the [dependency lock](../../specs/check_contract.py.lock). The [checker](../../specs/check_contract.py) validates the document, operation security declarations, selected response headers, mutation keys, [fictional payloads](../../specs/examples/contract-examples.json), negative cases and the paired exports. Each payload illustrates one schema independently. IDs, dates, digest placeholders and versions do not form a live session.
+Run `uv run --locked --python 3.12 specs/check_contract.py` at the repository root. The first run may fetch the versions in the [dependency lock](../../specs/check_contract.py.lock). The [checker](../../specs/check_contract.py) validates the document, operation security declarations, selected response headers, mutation keys, [fictional payloads](../../specs/examples/contract-examples.json), negative cases and the paired exports. The examples do not form a live session.
 
-The checks never send a request. Once the service exists, run the corresponding [acceptance scenarios](testing.md) against actual permissions, storage, concurrency, network failures and restored data.
+The checks never send a request. The dispute examples share one follow-up ID across the submission result, staff report and assessment. The checker compares that ID and the observation. Once the service exists, run the corresponding [acceptance scenarios](testing.md) against actual permissions, storage, concurrency, network failures and restored data.
 
 ## Reading and changing a report
 

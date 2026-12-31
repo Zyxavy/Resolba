@@ -90,7 +90,7 @@ On "Track a report", label both inputs and allow paste. Submit the secret only i
 
 Show the private review state, any safe request for information, office response, independent result and reviewed timeline. An empty timeline says "No updates yet." A missing public link leaves private tracking available. Offer clarification, correction or appeal where relevant. A correction adds an entry and preserves the submitted text.
 
-Offer "Confirm the repair" and "Dispute the repair" only for a reviewed repair with a private claim reference. Show which dated claim the resident is answering. Keep that reference with the text even if the page refreshes. If the claim changes, preserve the observation for clarification. Never substitute the latest claim. Ask what the resident observed and accept optional authorized evidence. After submission, say "A reviewer will check your observation." Only an independent assessment can confirm a repair. On reopening, show the previous decision in the history.
+Offer "Confirm the repair" and "Dispute the repair" only when private status supplies both `claim_ref` and `claim_recorded_at`. Show the date in Philippine time. Keep the reference and date with the text even if the page refreshes. If the claim changes, preserve the observation for clarification. Never substitute the latest claim. Ask what the resident observed and accept optional authorized evidence. After submission, say "A reviewer will check your observation." Only an independent assessment can confirm a repair. On reopening, show the previous decision in the history.
 
 ## Public cases and downloads
 

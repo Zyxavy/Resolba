@@ -45,6 +45,36 @@
     "claim_ref": "demo-claim-A",
     "text": "The railing still moves at the east entrance."
   },
+  "FollowUpResult": {
+    "follow_up_id": "00000000-0000-4000-8000-000000000007",
+    "state": "pending_review"
+  },
+  "StaffReport": {
+    "item": {
+      "report_id": "00000000-0000-4000-8000-000000000002",
+      "version": 3,
+      "category": "defect",
+      "received_at": "2026-12-20T08:00:00Z",
+      "triage_state": "linked",
+      "flags": []
+    },
+    "description": "Loose railing",
+    "site_context": "East footbridge",
+    "linked_case_id": "00000000-0000-4000-8000-000000000001",
+    "evidence_ids": [],
+    "suggestions": [],
+    "follow_ups": [
+      {
+        "follow_up_id": "00000000-0000-4000-8000-000000000007",
+        "received_at": "2026-12-22T09:00:00Z",
+        "observation": {
+          "kind": "dispute",
+          "claim_ref": "demo-claim-A",
+          "text": "The railing still moves at the east entrance."
+        }
+      }
+    ]
+  },
   "UploadInput": {
     "client_evidence_id": "00000000-0000-4000-8000-000000000001",
     "bytes": 812,
@@ -168,6 +198,9 @@
     "expected_version": 5,
     "outcome": "inconclusive",
     "rationale": "The reviewed image shows a different railing.",
+    "follow_up_ids": [
+      "00000000-0000-4000-8000-000000000007"
+    ],
     "evidence_ids": [
       "00000000-0000-4000-8000-000000000002"
     ]

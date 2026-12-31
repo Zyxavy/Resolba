@@ -103,6 +103,20 @@ These proposed checks extend the existing scenarios. They address the [engineeri
 
 For finding 10, use the [January demonstration](handover.md#january-demonstration) to record the completed steps and hours. Leave all unfinished work open.
 
+## Phase 6.75 acceptance checks
+
+Use fictional records and a local desk. These exercises extend the named scenarios. The [contract checker](../../specs/check_contract.py) covers message formats. The following results require a running build.
+
+| Checks | Exercise | Required result |
+|---|---|---|
+| C03, C04, C28, C41 | Drop a committed reply, rotate the server key and replay. Race two identical first sends across the switch in a separate run. Withhold a required lookup key, then restore it. | Each run keeps one report and its original receipt. Missing key history returns 503 with `replay_unavailable` and creates nothing. An unrelated token cannot read the report. |
+| C04, C22, C23, C28 | Back up two valid receipts. Revoke one without deleting the report. Suspend a suspect key version. Restore the backup in isolation and withhold the newer decisions. | Keep affected access closed until reconciliation. The revoked credential cannot read, upload or add a follow-up. Its replay returns 410. The unaffected receipt still works. A suspended version stays blocked until operator review. |
+| C08, C09, C21, C22, C23, C40 | Back up a queued referral. Record a send at the local desk, reassign the case, revoke the old grant and suspend the adapter. Restore the backup. Change a second grant during reconciliation. | Deny old sessions, both revoked grants and the former office on lists, detail, files and writes. Block the suspended adapter and reconcile the event before dispatch. Count zero repeat sends. Include the final authority check in recovery time. |
+| C13, C39, C43 | Relay a reply to A on a case shared with B. Try an unknown event. Inspect both timelines, the agency history, liaison replies, the public page and exports. | Only A sees the reviewed relay. No shared type, text or timestamp reveals personal receipt. Unknown events stay private. |
+| C13, C40 | After migration, insert a projection without a review and then with a review for a different revision. Try changing one approved summary or event. Repeat as the public reader. | The database rejects both missing review matches. The publication operation rejects altered content. The public reader cannot write or read private reviews. The previous edition remains intact. |
+| C10, C11, C39 | Use two observations with identical text and different IDs. Show a claim with an empty timeline. Try a selection that includes a prior cycle or an unrelated report. Accept one current dispute. | The resident sees the claim date. Invalid selections commit nothing. Preserve the selected ID and outcome on the old cycle. The second observation remains available. Reopen once and remove the stale public summary. No current response shows `disputed`. |
+| C03, C04, C13 | Use returned case and media IDs to request the page and file. Try separators, encoded slashes and control characters in local fixtures. Repeat with malformed operation keys. | Preserve letter case and leading zeros. Reject invalid identifiers before lookup or mutation. Do not alter submitted external project keys. |
+
 ## Additional scenarios for existing checks
 
 | Check | Scenario and expected result |
@@ -177,6 +191,14 @@ Keep real intake closed until G1 through G3 pass. Report the later N04 and N10 f
 ## Test coverage and continuous integration
 
 Run the [offline contract checks](api.md#try-the-contract) when modifying schemas or fictional exchanges. Keep runtime and partner results separate.
+
+### Checks for B03
+
+The repository has local checks. B03 will configure continuous integration. On proposed changes and pushes to the protected branch, run both [checkout checks](handover.md#check-the-checkout) on a clean checkout. Include edits to Markdown, examples, lockfiles and the checkers themselves. A missing interpreter, failed dependency install or skipped required check leaves the result open.
+
+For C23 and T12, scan proposed changes for secrets and review locked dependencies. Check the scanner with a harmless test marker. Keep secret values out of logs and failure reports. Record who reviewed each finding and how the team resolved it. Use fictional fixtures without partner credentials or delivery access. Before requiring these checks, verify that an invalid fixture fails the build and its correction passes.
+
+### Checks for the application
 
 - Unit tests cover transitions, labels, policy, permissions and distance calculations.
 - Integration tests run PostgreSQL and PostGIS migrations, event and outbox writes, quarantine, duplicate requests and partner stubs.

@@ -16,6 +16,16 @@ The [SQL baseline](../../specs/schema.sql) and [dictionary](data-dictionary.md) 
 | Publication | Require exactly one grant for each reviewed media ID and revision. Verify case ownership and current derivative approval in the same transaction as the projection. Refuse the entire replacement on any mismatch. |
 | Recovery | Keep withdrawal history and credential retirement markers in [independent recovery records](operations.md#recovery-after-deletion-or-withdrawal). A report foreign key cannot be the only way to recover a deletion decision. |
 
+## Storage changes for draft 0.6
+
+Apply these changes alongside the [draft 0.5 changes](#storage-changes-for-draft-05) during migration review. The SQL baseline implements neither revision in full.
+
+* B06 and B27. Pair `digest_key_version` with `token_digest` in access, replay and retirement records. Bind each replay to the same report and versioned digest as its access record. Enforce uniqueness within each version and one replay identity per report. The service must also [serialize intake across versions](security.md#reporter-credential-lifecycle). A unique pair alone cannot prevent a second report during rotation. Keep `comparison_version` for the request body.
+* B09 and B17. Keep [current authority and revocations](operations.md#reconcile-access-before-reopening) available outside each restored copy. Record enough information to deny a revoked credential without restoring an erased report.
+* B07, B10 and B11. Preserve the recorded claim time alongside the original claim association. Link each assessment to the selected follow-up IDs in private records. Require unique pairs of assessment and follow-up. Check the original report link and cycle before accepting the whole selection. Preserve those links across reopening. Restrict `disputed` to retired cycles and their assessments at commit.
+* B06, B12 and B13. Apply the [identifier formats](api.md#changes-in-draft-06) to stored operation keys, public case IDs, media IDs and adapter names. Preserve external references exactly.
+* B13 and B15. Require a composite foreign key on the public case ID and projection version to the matching `private.publication_reviews` row. The authorized publisher records the immutable snapshot first. Under the same case lock, check the current approval, compare every projected field and ordered event with the snapshot, and verify the exact media grants. Commit the revision as a unit. Deny direct writes to public tables outside this controlled operation. A matching key alone cannot prove that the content matches. Give the public reader access only to the approved projection.
+
 ## Local checks
 
 Use a new disposable local database called `resolba_scratch`, with PostGIS available and permission to create the extension. Confirm the connection points to that local database. Run from the repository root.
@@ -44,7 +54,7 @@ On 29 December 2026 both scripts passed in a disposable PGlite 0.6.4 session wit
 
 The database checks the current cycle when the transaction ends. Create a cycle and set the case pointer in the same transaction. A closed case needs a decision on its current cycle. A duplicate needs a retained case that matches the redirect. Retire the old cycle before starting the next one. The new cycle begins with no disposition and `not_applicable` verification.
 
-The publication trigger compares the new public state to the current case and decision. The service must still lock the case, remove stale projections on change and verify the exact approved snapshot. The publisher must check each media grant against the approved derivative. The database cannot decide whether a description identifies a resident.
+The baseline publication trigger compares the new public state to the current case and decision. It checks withdrawals but does not require a matching review. The [baseline fixture](../../specs/schema-checks.sql) inserts a projection without a review. Replace that setup during migration and keep the unapproved insert as a [rejection test](testing.md#phase-675-acceptance-checks). The service must remove stale projections on change. The publisher must check whether the description identifies a resident.
 
 An authorized deletion follows the [governance plan](data-governance.md). Ordinary edits preserve original intake fields, receipt data and follow-ups. The service records corrections separately. The operator must define how to remove dependent data, including snapshots and files, during an approved erasure.
 

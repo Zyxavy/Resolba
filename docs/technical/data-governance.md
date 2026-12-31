@@ -50,6 +50,7 @@ These are proposed retention defaults. Records law, agency policy and legal hold
 | Original report and evidence | review 90 days after administrative closure; retain only justified case record |
 | Optional contact | delete 30 days after final follow-up/unsubscribe unless recovery or legal purpose persists |
 | Operational security logs | 90 days subject to risk and investigation |
+| Recovery decisions | Under Q06 and Q08 the custodian limits access to recovery staff. Keep the decision, effective time, sequence and minimum subject reference needed to [reconcile access](operations.md#reconcile-access-before-reopening). Retain denials for every eligible restore point under the approved schedule. Review replay marker expiry separately. Exclude credentials, keys, message bodies and images. |
 | Approved case projection | review annually; preserve lawful nonpersonal history |
 | Backups | rolling 30 days; deletion applied on restore; legal holds separately managed |
 

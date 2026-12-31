@@ -46,7 +46,7 @@ If the form displayed edition A and lookup now returns B, keep A on the private 
 | Entity | Fields (minimum) | Constraints |
 |---|---|---|
 | reports | id, version, receipt_id unique opaque, suggested_public_id nullable, source_channel, source_event_id nullable, source_record_id nullable, submitted_reference nullable, site_context nullable, claimed_contract_ref nullable, category, private_description, observed_at nullable, received_at, triage_state, private_location nullable, publication_state | partner idempotency scoped by channel+event ID; direct anonymous intake scoped by client token digest + stable key; require category+description and reference or location/context; no public exposure |
-| report_access | report_id, token_digest, expires_at nullable, revoked_at, optional_contact_id | client-generated 256-bit secret never stored raw server-side; keyed digest, rotate/revoke; unique token |
+| report_access | report_id, digest_key_version, token_digest, expires_at nullable, revoked_at, optional_contact_id | Store only the versioned digest. Follow the [credential lifecycle](security.md#reporter-credential-lifecycle). |
 | contacts | id, encrypted_contact, verified_at, purpose, retention_until | separate restricted storage; optional; never exported |
 | cases | id, public_id, canonical_case_id nullable, category, processing_state, current_cycle_id nullable, version, created_at, updated_at | unique non-sequential public_id; no self redirect; merge graph acyclic |
 | report_case_links | report_id, case_id, linked_at, ended_at nullable, actor_id, reason | at most one active link per report; historical links kept; merge/split transaction |
@@ -54,7 +54,7 @@ If the form displayed edition A and lookup now returns B, keep A on the private 
 | case_events | id, case_id, sequence, type, actor_id or service_id, actor_org_id, recorded_at, occurred_at nullable, previous_state, next_state, reason_code, restricted_detail_ref nullable | unique case+sequence; immutable safe metadata, correction/redaction events; private request content separate |
 | assignments | id, case_id, organization_id, assignee_id nullable, start_at, end_at, routing_policy_id | at most one active accountable office; CFMC oversight via scoped role |
 | resolution_cycles | id, case_id, cycle_no, disposition nullable, retained_case_id nullable, agency_response_at, verification_state, closed_at nullable | one active cycle; on reopen new cycle, retain prior assessment |
-| verification_assessments | id, cycle_id, reviewer_id, outcome, evidence_refs, rationale, created_at | reviewer independent of assigned agency; conflicts declared; prior assessments retained |
+| verification_assessments | id, cycle_id, reviewer_id, outcome, evidence_refs, follow_up_ids, rationale, created_at | Retain prior assessments and the [selected observations](database.md#storage-changes-for-draft-06). Exclude the resolving office. |
 | evidence | id, report_id nullable, case_id nullable, kind, original_object_key, sha256, mime, bytes, source_type, capture_at nullable, received_at, review_state, retention_until, version | at least one parent; private original; sanitized derivative separate; missing EXIF allowed; no public arbitrary object key |
 | location_observations | id, project_id nullable, case_id nullable, source_record_id nullable, evidence_id nullable, point, horizontal_accuracy_m nullable, capture_at nullable, observer_scope, source_type, review_state | valid WGS84 range; accuracy positive if supplied; private by default; never equate camera point and asset extent |
 | flags | id, subject_type, subject_id, rule_version, reason_code, confidence_note, review_state, created_at, reviewer_id nullable | use typed references or constrained tables; candidate until reviewed; no public allegation |
@@ -85,7 +85,7 @@ Apply retention rules and legal holds to restricted records and backups. Exclude
 
 | Record | Fields / invariants |
 |---|---|
-| `intake_idempotency` | token_digest, idempotency_key, comparison_version, canonical_body_hash, report_id, initial_triage_state, created_at; unique token_digest for one report, unique scope+key; same token/key/body replays receipt, mismatched key/body conflicts; commit with report and access digest |
+| `intake_idempotency` | digest_key_version, token_digest, idempotency_key, comparison_version, canonical_body_hash, report_id, initial_triage_state, created_at. Commit one replay identity with the report and its access digest. A matching retry returns the receipt. A changed key or body conflicts. |
 | `evidence_uploads` (proposed) | report_id, client_evidence_id, expected_byte_count, expected_mime, expected_hash, transformation, received_hash, representation, state, expires_at; unique report+client_evidence_id; retry/reconcile same item; never equate transport completion with approval |
 | Client IndexedDB `drafts`, `outbox`, `evidence_blobs` | local IDs, schema version, request content snapshot, consent timestamp, stable key/token, state, attempt metadata, optional attachment blobs; local-only until actual transmission; separate from server domain records |
 

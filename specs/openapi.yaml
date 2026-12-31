@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Resolba core API (design draft)
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Proposed API for filing reports and tracking cases. Deployment and partner approval are pending.
     Public responses contain approved fields. Private endpoints check access to each resource.
@@ -707,7 +707,7 @@ paths:
       description: Authenticate the adapter with mutual TLS and verify office, namespace, freshness, event ID and revision. Reconcile unmatched or unknown events without advancing the case. Exact replays have no new effect.
       security: [{PartnerTLS: []}]
       parameters:
-        - {name: adapter, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: adapter, in: path, required: true, schema: {$ref: '#/components/schemas/PathId'}}
       requestBody:
         required: true
         content:
@@ -734,7 +734,7 @@ paths:
       description: Optional F18. Disabled without approved consent and reuse rights. Deduplicate within the authenticated partner namespace. Do not import identities.
       security: [{PartnerTLS: []}]
       parameters:
-        - {name: adapter, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: adapter, in: path, required: true, schema: {$ref: '#/components/schemas/PathId'}}
       requestBody:
         required: true
         content:
@@ -885,7 +885,7 @@ paths:
       description: Serve only an explicitly approved, current sanitized revision. Return 404 immediately on withdrawal.
       parameters:
         - {$ref: '#/components/parameters/PublicPath'}
-        - {name: media_id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {name: media_id, in: path, required: true, schema: {$ref: '#/components/schemas/PathId'}}
       responses:
         '200':
           description: Authorized sanitized bytes.
@@ -1023,7 +1023,16 @@ components:
               request_id: {type: string}
   schemas:
     InternalId: {type: string, format: uuid}
-    OperationKey: {type: string, minLength: 16, maxLength: 128, pattern: '\S'}
+    PathId:
+      type: string
+      minLength: 1
+      maxLength: 200
+      not: {pattern: '[^A-Za-z0-9_-]'}
+    OperationKey:
+      type: string
+      minLength: 16
+      maxLength: 128
+      not: {pattern: '[^A-Za-z0-9_-]'}
     ReceiptId:
       type: string
       description: Opaque server-issued reference. Preserve case. A reference alone grants no access.
@@ -1047,10 +1056,7 @@ components:
         message: {$ref: '#/components/schemas/RequiredText'}
         request_id: {$ref: '#/components/schemas/RequiredText'}
     PublicId:
-      type: string
-      minLength: 1
-      maxLength: 200
-      pattern: '\S'
+      $ref: '#/components/schemas/PathId'
     Version: {type: integer, minimum: 1}
     RequiredText:
       type: string
@@ -1101,7 +1107,7 @@ components:
       required: [event_id, type, summary, occurred_at, recorded_at]
       properties:
         event_id: {$ref: '#/components/schemas/InternalId'}
-        type: {type: string, minLength: 1, maxLength: 80}
+        type: {type: string, enum: [routed, acknowledged, agency_reply, progress_update, agency_closed, reopened]}
         summary: {$ref: '#/components/schemas/RequiredText'}
         occurred_at: {type: string, format: date-time}
         recorded_at: {type: string, format: date-time}
@@ -1143,7 +1149,8 @@ components:
       enum: [fixed, no_defect_found, not_in_scope, referred_external, duplicate, insufficient_information, other, null]
     VerificationState:
       type: string
-      enum: [pending, confirmed, disputed, inconclusive, not_available, not_applicable]
+      description: Current cycle only. An accepted dispute belongs to the retired cycle.
+      enum: [pending, confirmed, inconclusive, not_available, not_applicable]
     Reference:
       type: object
       additionalProperties: false
@@ -1238,19 +1245,24 @@ components:
             additionalProperties: false
             required: [type, recorded_at, summary]
             properties:
-              type: {type: string}
+              type: {type: string, enum: [review, routed, acknowledged, agency_reply, progress_update, agency_closed, verification, dispute_review, reopened, correction]}
               recorded_at: {type: string, format: date-time}
               summary: {$ref: '#/components/schemas/RequiredText'}
               organization: {type: [string, 'null']}
     AssessmentInput:
       type: object
       additionalProperties: false
-      required: [cycle_id, expected_version, outcome, rationale, evidence_ids]
+      required: [cycle_id, expected_version, outcome, rationale, evidence_ids, follow_up_ids]
       properties:
         cycle_id: {$ref: '#/components/schemas/InternalId'}
         expected_version: {$ref: '#/components/schemas/Version'}
         outcome: {type: string, enum: [confirmed, disputed, inconclusive, not_available]}
-        rationale: {type: string, minLength: 1, maxLength: 2000}
+        rationale: {$ref: '#/components/schemas/RequiredText', maxLength: 2000}
+        follow_up_ids:
+          type: array
+          uniqueItems: true
+          description: Identify each observation assessed for this claim and cycle. Use an empty list for a review independent of resident observations.
+          items: {$ref: '#/components/schemas/InternalId'}
         evidence_ids: {type: array, items: {$ref: '#/components/schemas/InternalId'}, maxItems: 20}
     TransitionInput:
       type: object
@@ -1299,7 +1311,7 @@ components:
       additionalProperties: false
       required: [type, recorded_at, summary]
       properties:
-        type: {type: string, minLength: 1, maxLength: 200}
+        type: {type: string, enum: [review, needs_information, rejected, referred, linked, follow_up, routed, acknowledged, agency_reply, progress_update, response_relayed, agency_closed, verification, dispute_review, reopened, correction]}
         recorded_at: {type: string, format: date-time}
         summary: {$ref: '#/components/schemas/RequiredText'}
         organization: {type: string, minLength: 1, maxLength: 200}
@@ -1315,6 +1327,8 @@ components:
               disposition: {const: fixed}
       dependentRequired:
         processing_state: [verification_state]
+        claim_ref: [claim_recorded_at]
+        claim_recorded_at: [claim_ref]
       additionalProperties: false
       required: [receipt_id, triage_state, timeline]
       properties:
@@ -1327,12 +1341,13 @@ components:
             - {type: 'null'}
         safe_message: {$ref: '#/components/schemas/RequiredText'}
         claim_ref: {$ref: '#/components/schemas/ClaimRef'}
+        claim_recorded_at: {type: string, format: date-time, description: Time the service recorded the reviewed repair claim.}
         processing_state: {$ref: '#/components/schemas/ProcessingState'}
         verification_state: {$ref: '#/components/schemas/VerificationState'}
         disposition: {$ref: '#/components/schemas/Disposition'}
     ClaimRef:
-      type: string
-      pattern: '^[A-Za-z0-9_-]{1,80}$'
+      $ref: '#/components/schemas/PathId'
+      maxLength: 80
       description: Opaque reference scoped to this report link and repair cycle. It grants no access.
     FollowUp:
       description: Stored observation. Historical entries without a claim need clarification before attribution.
@@ -1415,7 +1430,15 @@ components:
         observed_at: {type: string, format: date-time}
         evidence_ids: {type: array, uniqueItems: true, maxItems: 20, items: {$ref: '#/components/schemas/InternalId'}}
         suggestions: {type: array, items: {$ref: '#/components/schemas/Suggestion'}}
-        follow_ups: {type: array, items: {$ref: '#/components/schemas/FollowUp'}}
+        follow_ups: {type: array, items: {$ref: '#/components/schemas/StaffFollowUp'}}
+    StaffFollowUp:
+      type: object
+      additionalProperties: false
+      required: [follow_up_id, received_at, observation]
+      properties:
+        follow_up_id: {$ref: '#/components/schemas/InternalId'}
+        received_at: {type: string, format: date-time}
+        observation: {$ref: '#/components/schemas/FollowUp'}
     SubmittedReference:
       type: object
       additionalProperties: false
@@ -1683,7 +1706,7 @@ components:
         approved_description: {$ref: '#/components/schemas/RequiredText'}
         observed_at: {type: string, format: date-time}
         recipient_office: {type: string, minLength: 1}
-        routing_reason: {type: string, minLength: 1}
+        routing_reason: {$ref: '#/components/schemas/RequiredText'}
         route_version: {type: string, minLength: 1}
         evidence_refs: {type: array, items: {type: string}, maxItems: 20}
     PartnerResult:
@@ -1748,7 +1771,7 @@ components:
       additionalProperties: false
       required: [media_id, version]
       properties:
-        media_id: {type: string, minLength: 1, maxLength: 200}
+        media_id: {$ref: '#/components/schemas/PathId'}
         version: {$ref: '#/components/schemas/Version'}
     MediaApproval:
       type: object
@@ -1757,7 +1780,7 @@ components:
       properties:
         evidence_id: {$ref: '#/components/schemas/InternalId'}
         derivative_version: {$ref: '#/components/schemas/Version'}
-        media_id: {type: string, minLength: 1, maxLength: 200}
+        media_id: {$ref: '#/components/schemas/PathId'}
     Publication:
       type: object
       additionalProperties: false

@@ -51,7 +51,7 @@ Check the expected version and record a unique event ID, actor, source, timestam
 
 For `agency_closed`, record one disposition. Use `fixed`, `no_defect_found`, `not_in_scope`, `referred_external`, `duplicate`, `insufficient_information` or `other`. Reassign internal referrals. For a duplicate, link the retained case and exclude the closure from repair counts. Staff supply its ID and expected version. A partner supplies its own scoped reference. Resolve that reference within the authenticated partner account. Hold an unknown or ambiguous target for reconciliation. Lock both cases and reject a stale version, self-link or cycle. Save the retained link and closure together.
 
-For `fixed`, record `pending`, `confirmed`, `disputed`, `inconclusive` or `not_available` for each resolution cycle. For other outcomes use `not_applicable` and keep appeals open. Only an authorized independent reviewer can confirm a repair. Exclude staff of the resolving office. Accept relevant documents when safe. Never require a revisit.
+For a current `fixed` claim, record `pending`, `confirmed`, `inconclusive` or `not_available`. For other outcomes use `not_applicable` and keep appeals open. Only an authorized independent reviewer can confirm a repair. Exclude staff of the resolving office. Accept relevant documents when safe. Never require a revisit.
 
 ### Public labels
 
@@ -69,7 +69,9 @@ A resident can confirm or dispute a repair through a private follow-up. Issue a 
 
 For a known earlier claim on the same report, preserve the observation under that claim and queue clarification. Never transfer it to the current repair. For an unknown or unrelated reference, return the same safe 404 and keep the resident's unsent text available. Do not disclose another case. Only a reviewer can attribute an ambiguous observation after clarification.
 
-A resident confirmation alone cannot change the independent result. Only an agency closure with a `fixed` disposition can carry a current verification result other than `not_applicable`. On reopening, clear the current disposition and show the dispute in the previous cycle.
+Receiving an observation leaves the current decision unchanged. The independent reviewer selects each observation considered in an assessment. The service checks the case version, cycle, original link, claim and access for each selected ID under the same lock. Reject the entire assessment if any selection is stale, ambiguous or outside scope. Leave unselected observations available for review. Keep a private reason against the specific observation when declining a dispute.
+
+When a reviewer accepts a dispute, record `disputed` on the assessment and retire that cycle in one transaction with reopening. The new cycle starts at `in_progress` with no disposition and `not_applicable` verification. Withdraw the outdated public summary. A later closure requires a new assessment.
 
 ## Office replies and relays
 

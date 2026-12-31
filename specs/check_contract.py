@@ -20,6 +20,8 @@ validate(spec)
 if not __debug__:
     raise RuntimeError("Run the checks without Python optimization.")
 operations = {}
+no_store = spec["components"]["headers"]["NoStore"]
+assert no_store["required"] and no_store["schema"]["const"] == "no-store"
 for path, item in spec["paths"].items():
     for verb, op in item.items():
         if verb == "parameters":
@@ -30,13 +32,19 @@ for path, item in spec["paths"].items():
         prefix = path.split("/")[1]
         auth = {"staff": "StaffBearer", "reports": "ReporterToken", "partners": "PartnerTLS"}.get(prefix)
         assert op.get("security", spec["security"]) == ([{auth: []}] if auth else []), name
-        if auth:
+        if auth or prefix == "public":
             for code, response in op["responses"].items():
-                if code.startswith("2"):
-                    assert "Cache-Control" in response["headers"], name
+                if "$ref" in response:
+                    response = spec["components"]["responses"][response["$ref"].split("/")[-1]]
+                assert response["headers"]["Cache-Control"] == {"$ref": "#/components/headers/NoStore"}, (name, code)
         if verb in ("post", "put") and auth != "PartnerTLS":
-            assert any(p.get("$ref", "").endswith(("Idempotency", "ReportOperation"))
-                       for p in op["parameters"]), name
+            key = "ReportOperation" if prefix == "reports" else "Idempotency"
+            if path == "/reports":
+                key = "IntakeIdempotency"
+            assert {"$ref": f"#/components/parameters/{key}"} in op["parameters"], name
+            header = spec["components"]["parameters"][key]
+            assert header["required"] and header["in"] == "header" and header["name"] == "Idempotency-Key", name
+            assert header["schema"]["$ref"] == "#/components/schemas/OperationKey", name
 
 
 def check(schema, data, valid=True):
@@ -71,13 +79,36 @@ def check_decisions(case):
         check(schema, decision("agency_closed", "duplicate", "confirmed"), False)
         check(schema, decision("agency_closed", "duplicate", "not_applicable"))
         check(schema, decision("agency_closed", "fixed", "not_applicable"), False)
-        for outcome in ("pending", "confirmed", "disputed", "inconclusive", "not_available"):
+        check(schema, decision("agency_closed", "fixed", "disputed"), False)
+        for outcome in ("pending", "confirmed", "inconclusive", "not_available"):
             check(schema, decision("agency_closed", "fixed", outcome))
 
 
 examples = json.loads((EXAMPLES / "contract-examples.json").read_text(encoding="utf8"))
-mode = next(p for p in operations["submitReport"]["parameters"] if p.get("name") == "Intake-Mode")
-assert mode["required"] and set(mode["schema"]["enum"]) == {"submit", "recover"}
+intake = operations["submitReport"]
+mode = next(p for p in intake["parameters"] if p.get("name") == "Intake-Mode")
+assert mode["in"] == "header" and mode["required"] and set(mode["schema"]["enum"]) == {"submit", "recover"}
+delay = intake["responses"]["429"]["headers"].get("Retry-After")
+assert delay and delay["required"] and delay["schema"] == {"type": "integer", "minimum": 0}, "429 Retry-After"
+for name, responses in {
+    "submitReport": {"201": "Receipt", "200": "Receipt", "429": "IntakeThrottled", "503": "IntakeUnavailable"},
+    "getPrivateReportStatus": {"200": "PrivateStatus"},
+    "getStaffReport": {"200": "StaffReport"},
+    "addFollowUp": {"200": "FollowUpResult"},
+    "getPublicCase": {"200": "PublicCase"},
+    "getAgencyCase": {"200": "AgencyCase"},
+    "getLiaisonContext": {"200": "LiaisonContext"},
+}.items():
+    for code, schema in responses.items():
+        body = operations[name]["responses"][code]["content"]["application/json"]
+        assert body["schema"]["$ref"] == f"#/components/schemas/{schema}", (name, code)
+for name, schema in {
+    "addFollowUp": "FollowUpInput", "recordCaseUpdate": "CaseUpdateInput",
+    "approveDelivery": "Referral", "publishCase": "Publication", "assessResolution": "AssessmentInput",
+}.items():
+    request = operations[name]["requestBody"]
+    body = request["content"]["application/json"]
+    assert request["required"] and body["schema"]["$ref"] == f"#/components/schemas/{schema}", name
 for name, op in operations.items():
     body = op.get("requestBody", {}).get("content", {}).get("application/json")
     if body:
@@ -85,8 +116,84 @@ for name, op in operations.items():
 for schema, data in examples.items():
     check(schema, data)
 
+# C28 and C41. Only a confirmed refusal of the current send permits resumption.
+check("IntakeUnavailable", dict(examples["IntakeUnavailable"], code="replay_unavailable"))
+check("IntakeUnavailable", examples["IntakeThrottled"], False)
+check("IntakeThrottled", examples["IntakeUnavailable"], False)
+for value in ("a" * 21 + "/", "a" * 21, "a" * 23):
+    check("Receipt", dict(examples["Receipt"], receipt_id=value), False)
+check("PrivateStatus", dict(examples["PrivateStatus"], processing_state="in_progress"), False)
+
+for value in ("east/west", "..", "east west", "east%2Fwest", "east\n"):
+    check("PublicId", value, False)
+    check("PublicMedia", dict(media_id=value, version=1), False)
+    check("OperationKey", "x" * 16 + value, False)
+check("OperationKey", "a_B-0" * 4)
+check("OperationKey", "a" * 15, False)
+check("OperationKey", "a" * 129, False)
+check("PublicId", "east_1-A")
+for name in ("getPublicMedia", "receivePartnerEvent", "importObservation"):
+    param = next(p for p in operations[name]["parameters"] if p.get("name") in ("media_id", "adapter"))
+    assert param["schema"]["$ref"] == "#/components/schemas/PathId", name
+
+# C10 and C39. The date identifies the displayed claim even with an empty timeline.
+claim = dict(examples["PrivateStatus"], triage_state="linked", timeline=[],
+             processing_state="agency_closed", disposition="fixed", verification_state="pending",
+             claim_ref=examples["FollowUpInput"]["claim_ref"], claim_recorded_at="2026-12-21T08:00:00Z")
+check("PrivateStatus", claim)
+for field in ("claim_ref", "claim_recorded_at"):
+    check("PrivateStatus", {k: v for k, v in claim.items() if k != field}, False)
+follow_up = examples["StaffReport"]["follow_ups"][0]
+assessment = examples["AssessmentInput"]
+assert follow_up["observation"] == examples["FollowUpInput"]
+assert follow_up["follow_up_id"] == examples["FollowUpResult"]["follow_up_id"]
+assert assessment["follow_up_ids"] == [follow_up["follow_up_id"]]
+for field in ("follow_up_id", "received_at"):
+    entry = {k: v for k, v in follow_up.items() if k != field}
+    check("StaffReport", dict(examples["StaffReport"], follow_ups=[entry]), False)
+check("AssessmentInput", dict(assessment, outcome="disputed"))
+check("AssessmentInput", dict(assessment, follow_up_ids=[]))
+check("AssessmentInput", dict(assessment, follow_up_ids=assessment["follow_up_ids"] * 2), False)
+check("AssessmentInput", {k: v for k, v in assessment.items() if k != "follow_up_ids"}, False)
+check("AssessmentInput", dict(assessment, rationale=" \t"), False)
+
+# C08, C39 and C43. Historical observations and relays cannot stand in for new writes.
+for kind in ("confirmation", "dispute"):
+    check("FollowUpInput", dict(kind=kind, text="I checked the railing."), False)
+for field in ("related_event_id", "recipient_link_id", "proof_ref"):
+    check("CaseUpdateInput", {k: v for k, v in examples["CaseUpdateInput"].items() if k != field}, False)
+check("Referral", {k: v for k, v in examples["Referral"].items() if k != "assignment_id"}, False)
+
+# C13 and C40. The service must still check ownership and match each approved revision.
+publication = examples["Publication"]
+media = {"media_id": "railing-preview", "version": 2}
+approval = {"media_id": media["media_id"], "derivative_version": 2,
+            "evidence_id": examples["AssessmentInput"]["evidence_ids"][0]}
+illustrated = dict(publication, projection=dict(publication["projection"], media=[media]))
+check("Publication", dict(illustrated, media_approvals=[approval]))
+check("Publication", illustrated, False)
+check("Publication", dict(publication, media_approvals=[approval]), False)
+check("MediaApproval", dict(approval, media_id="east/west"), False)
+
 for field in ("report_ids", "receipt_id", "private_description", "restricted_detail"):
     check("AgencyCase", examples["AgencyCase"] | {field: "private"}, False)
+
+# C39 and C43. Only the recipient's private timeline can show a relay.
+agency = examples["AgencyCase"]
+status = examples["PrivateStatus"]
+personal = dict(status["timeline"][0], type="response_relayed")
+check("PrivateStatus", dict(status, timeline=[personal]))
+for schema, sample, field in (
+    ("AgencyCase", agency, "history"),
+    ("PublicCase", publication["projection"], "events"),
+    ("LiaisonContext", examples["LiaisonContext"], "replies"),
+):
+    event = sample[field][0]
+    for patch in ({"type": "response_relayed"}, {"type": "unknown_event"},
+                  {"recipient_link_id": examples["CaseUpdateInput"]["recipient_link_id"]},
+                  {"proof_ref": "private"}, {"claim_ref": "demo-claim-A"}):
+        check(schema, sample | {field: [event | patch]}, False)
+
 check("FollowUp", dict(kind="confirmation", text="I saw the repaired railing."))
 check("ReportInput", examples["ReportInput"] | {"description": "     "}, False)
 check("ReportInput", examples["ReportInput"] | {"site_context": " \t"}, False)

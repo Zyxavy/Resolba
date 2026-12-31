@@ -23,6 +23,18 @@ Require multifactor authentication, short staff sessions, credential rotation an
 
 Send the reporter token through a scoped header or secure session. Store its digest. Keep the raw token out of URLs and logs.
 
+### Reporter credential lifecycle
+
+The resident generates one secret per report. The operator manages the server keys used to look up that secret. Rotating a server key must preserve an authorized receipt. Revoking a resident's credential must end access.
+
+1. On first commit, store the active `digest_key_version` with the keyed digest in both access and replay records. Use a maintained cryptographic library. Keep key material in the operator's secret manager. The client never selects the key version.
+2. For routine rotation, let every reader check both versions before switching writers. Serialize the switch with intake so no writer can commit under the former version after the switch. Recheck the scope under the active policy before inserting. Keep existing digests under their original versions. A retry must find the same report across the switch.
+3. Check every version still needed for credentials or retirement markers. A missing key, conflicting match or uncertain version list blocks affected access and writes. Return `503 replay_unavailable` for intake or recovery. If the service cannot isolate the affected requests, pause all intake and recovery.
+4. On revocation, deny private reads, uploads and follow-ups. Record the decision outside the restore cycle. A known revoked scope returns 410 on replay. If a server key is suspect, the operator suspends affected access and writes, investigates exposure and approves a recovery decision before reopening. Never issue a replacement based on contact information alone.
+5. Retire a lookup key only after the custodian accounts for every dependent credential, marker and eligible backup. Exclude backups that cannot be reconciled. Keep the [restore rules](operations.md#reconcile-access-before-reopening) in force after key retirement.
+
+The operator and privacy officer must approve retention and recovery under Q06 and Q08. The [rotation exercises](testing.md#phase-675-acceptance-checks) use fictional records.
+
 ## Security risks and safeguards
 
 | ID / threat | Control | Verification |
