@@ -1,16 +1,4 @@
-/**
- * Versioned IndexedDB device storage (`drafts`, `outbox`, `evidence_blobs`)
- * implementing docs/technical/offline-protocol.md and docs/technical/data-governance.md.
- *
- * Privacy & safety invariants:
- * - Saving is OFF by default (memory-only for shared phones).
- * - Separate explicit consent required for saving drafts vs persisting credentials & queueing.
- * - Handles storage denial / private browsing / QuotaExceededError gracefully.
- * - Migrates legacy v1 outbox records conservatively (unknown send history -> `recover`).
- * - Never stores staff sessions or staff bearer tokens in IndexedDB or localStorage.
- * - Device-local sync lease prevents two tabs from sending the same item concurrently.
- */
-
+import { isValidOperationKey, isValidReportToken } from './crypto';
 import type { DraftRecord, EvidenceBlobRecord, OutboxRecord } from './types';
 
 export const DB_NAME = 'resolba-device-db';
@@ -49,33 +37,39 @@ export class DeviceStorageError extends Error {
  * unknown, treat it conservatively as an uncertain attempt (`recover` only).
  */
 export function migrateLegacyOutboxRecord(raw: Record<string, unknown>): OutboxRecord {
-  const rec = raw as unknown as Partial<OutboxRecord>;
-  const hasKnownAttemptFlag = typeof rec.hasAttempted === 'boolean';
-  const hasAttempted = hasKnownAttemptFlag ? rec.hasAttempted! : true;
-  const intakeMode = hasAttempted ? 'recover' : (rec.intakeMode ?? 'submit');
-  const status =
-    rec.status === 'received'
-      ? 'received'
-      : hasAttempted && rec.status === 'queued'
-        ? 'result_unknown'
-        : (rec.status ?? 'result_unknown');
+  const rec: Partial<OutboxRecord> = raw;
+  const body = rec.frozenBody;
+  if (!rec.id || !body || typeof body.description !== 'string' || typeof body.category !== 'string' ||
+      !rec.frozenToken || !isValidReportToken(rec.frozenToken) ||
+      !rec.frozenKey || !isValidOperationKey(rec.frozenKey) ||
+      rec.queueConsent !== true || rec.credentialConsent !== true) {
+    throw new DeviceStorageError('Keep the original queue for manual recovery.', 'schema_unsupported');
+  }
+  const refused = rec.status === 'confirmed_refusal' && rec.lastErrorCode === 'intake_paused' &&
+    rec.requiresManualResume === true && rec.hasAttempted === false && rec.intakeMode === 'submit';
+  const unsent = rec.status === 'queued' && rec.hasAttempted === false && rec.intakeMode === 'submit' &&
+    rec.attemptNumber === 0 && rec.requiresManualResume === false;
+  const hasAttempted = !refused && !unsent;
+  const intakeMode = hasAttempted ? 'recover' : 'submit';
+  const status = rec.status === 'received' && rec.receipt ? 'received'
+    : refused ? 'confirmed_refusal' : unsent ? 'queued' : 'result_unknown';
 
   return {
-    id: rec.id ?? 'migrated-item',
+    id: rec.id,
     schemaVersion: DB_VERSION,
     status,
     intakeMode,
     hasAttempted,
-    requiresManualResume: Boolean(rec.requiresManualResume),
+    requiresManualResume: refused,
     attemptNumber: typeof rec.attemptNumber === 'number' ? rec.attemptNumber : hasAttempted ? 1 : 0,
     consecutiveFailures: typeof rec.consecutiveFailures === 'number' ? rec.consecutiveFailures : 0,
     nextRetryAt: rec.nextRetryAt ?? null,
     queueConsent: Boolean(rec.queueConsent),
     credentialConsent: Boolean(rec.credentialConsent),
     retainCredentialAfterSync: Boolean(rec.retainCredentialAfterSync),
-    frozenBody: rec.frozenBody!,
-    frozenToken: rec.frozenToken ?? '',
-    frozenKey: rec.frozenKey ?? '',
+    frozenBody: body,
+    frozenToken: rec.frozenToken,
+    frozenKey: rec.frozenKey,
     createdAt: rec.createdAt ?? new Date().toISOString(),
     updatedAt: rec.updatedAt ?? new Date().toISOString(),
     receipt: rec.receipt ?? null,
@@ -114,6 +108,7 @@ export async function openDeviceDb(dbName = DB_NAME): Promise<IDBDatabase> {
       return;
     }
 
+    let migrationFailed = false;
     request.onupgradeneeded = (event) => {
       const db = request.result;
       const tx = request.transaction;
@@ -135,8 +130,13 @@ export async function openDeviceDb(dbName = DB_NAME): Promise<IDBDatabase> {
         cursorReq.onsuccess = () => {
           const cursor = cursorReq.result;
           if (!cursor) return;
-          const migrated = migrateLegacyOutboxRecord(cursor.value as Record<string, unknown>);
-          cursor.update(migrated);
+          try {
+            cursor.update(migrateLegacyOutboxRecord(cursor.value));
+          } catch {
+            migrationFailed = true;
+            tx.abort();
+            return;
+          }
           cursor.continue();
         };
 
@@ -155,7 +155,9 @@ export async function openDeviceDb(dbName = DB_NAME): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
       const err = request.error;
-      if (err && err.name === 'VersionError') {
+      if (migrationFailed) {
+        reject(new DeviceStorageError('Upgrade stopped. Keep the original queue for manual recovery.', 'schema_unsupported'));
+      } else if (err && err.name === 'VersionError') {
         reject(
           new DeviceStorageError(
             'Stored database schema is newer than this app version.',
@@ -223,6 +225,14 @@ export class DeviceStorage {
     }
   }
 
+  private replacePhotos(store: IDBObjectStore, ownerId: string, blobs: EvidenceBlobRecord[]) {
+    const keys = store.index('ownerId').getAllKeys(ownerId);
+    keys.onsuccess = () => {
+      for (const key of keys.result) store.delete(key);
+      for (const blob of blobs) store.put(blob);
+    };
+  }
+
   async saveDraft(draft: DraftRecord, blobs: EvidenceBlobRecord[] = []): Promise<void> {
     const cleanDraft = plainClone({ ...draft, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
@@ -230,10 +240,7 @@ export class DeviceStorage {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_EVIDENCE_BLOBS], 'readwrite');
         tx.objectStore(STORE_DRAFTS).put(cleanDraft);
-        const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
-        for (const b of blobs) {
-          blobStore.put(b);
-        }
+        this.replacePhotos(tx.objectStore(STORE_EVIDENCE_BLOBS), draft.id, blobs);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
         tx.onabort = () => reject(wrapTxError(tx.error));
@@ -261,6 +268,7 @@ export class DeviceStorage {
         };
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
+        tx.onabort = () => reject(wrapTxError(tx.error));
       });
     } finally {
       db.close();
@@ -305,7 +313,7 @@ export class DeviceStorage {
    * Refuses to persist a reporter token without explicit `credentialConsent` (security.md).
    */
   async saveOutbox(record: OutboxRecord, blobs: EvidenceBlobRecord[] = []): Promise<void> {
-    if (record.frozenToken && !record.credentialConsent) {
+    if (!record.queueConsent || !record.credentialConsent) {
       throw new DeviceStorageError(
         'Explicit consent is required before saving a report credential on this device.',
         'storage_denied',
@@ -334,7 +342,7 @@ export class DeviceStorage {
    * Converts a draft into a queued outbox record in ONE atomic IndexedDB transaction,
    * removing the draft and re-assigning any evidence blobs to the outbox ID.
    */
-  async promoteDraftToOutbox(draftId: string, record: OutboxRecord): Promise<void> {
+  async promoteDraftToOutbox(draftId: string, record: OutboxRecord, blobs: EvidenceBlobRecord[] = []): Promise<void> {
     if (!record.queueConsent || !record.credentialConsent) {
       throw new DeviceStorageError(
         'Separate consent for queueing and credential storage is required.',
@@ -346,18 +354,16 @@ export class DeviceStorage {
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
-        tx.objectStore(STORE_DRAFTS).delete(draftId);
-        tx.objectStore(STORE_OUTBOX).put(cleanRecord);
-        const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
-        const idx = blobStore.index('ownerId');
-        const req = idx.openCursor(IDBKeyRange.only(draftId));
-        req.onsuccess = () => {
-          const cursor = req.result;
-          if (cursor) {
-            const val = cursor.value as EvidenceBlobRecord;
-            cursor.update({ ...val, ownerId: record.id });
-            cursor.continue();
+        const drafts = tx.objectStore(STORE_DRAFTS);
+        const original = drafts.getKey(draftId);
+        original.onsuccess = () => {
+          if (original.result === undefined) {
+            tx.abort();
+            return;
           }
+          drafts.delete(draftId);
+          tx.objectStore(STORE_OUTBOX).add(cleanRecord);
+          this.replacePhotos(tx.objectStore(STORE_EVIDENCE_BLOBS), draftId, blobs);
         };
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
@@ -374,21 +380,21 @@ export class DeviceStorage {
    * undo a possible server record).
    */
   async cancelQueuedToDraft(outboxId: string, restoredDraft: DraftRecord): Promise<void> {
-    const existing = await this.getOutboxItem(outboxId);
-    if (!existing) return;
-    if (existing.hasAttempted) {
-      throw new DeviceStorageError(
-        'Cannot cancel into a plain draft after a send attempt has started.',
-        'tx_failed',
-      );
-    }
     const cleanDraft = plainClone({ ...restoredDraft, schemaVersion: DB_VERSION });
     const db = await openDeviceDb(this.dbName);
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction([STORE_DRAFTS, STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
-        tx.objectStore(STORE_OUTBOX).delete(outboxId);
-        tx.objectStore(STORE_DRAFTS).put(cleanDraft);
+        const outbox = tx.objectStore(STORE_OUTBOX);
+        const current = outbox.get(outboxId);
+        current.onsuccess = () => {
+          if (!current.result || current.result.hasAttempted || current.result.status !== 'queued') {
+            tx.abort();
+            return;
+          }
+          outbox.delete(outboxId);
+          tx.objectStore(STORE_DRAFTS).put(cleanDraft);
+        };
         const blobStore = tx.objectStore(STORE_EVIDENCE_BLOBS);
         const idx = blobStore.index('ownerId');
         const req = idx.openCursor(IDBKeyRange.only(outboxId));
@@ -402,6 +408,7 @@ export class DeviceStorage {
         };
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
+        tx.onabort = () => reject(wrapTxError(tx.error));
       });
     } finally {
       db.close();
@@ -426,6 +433,62 @@ export class DeviceStorage {
         };
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
+        tx.onabort = () => reject(wrapTxError(tx.error));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async beginAttempt(next: OutboxRecord) {
+    const db = await openDeviceDb(this.dbName);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_OUTBOX, 'readwrite');
+        const store = tx.objectStore(STORE_OUTBOX);
+        const request = store.get(next.id);
+        request.onsuccess = () => {
+          const previous: OutboxRecord | undefined = request.result;
+          if (!previous?.queueConsent || !previous.credentialConsent || previous.receipt ||
+              previous.attemptNumber + 1 !== next.attemptNumber) {
+            tx.abort();
+            return;
+          }
+          store.put(plainClone(next));
+        };
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(wrapTxError(tx.error));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async reconcile(record: OutboxRecord): Promise<void> {
+    const db = await openDeviceDb(this.dbName);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction([STORE_OUTBOX, STORE_EVIDENCE_BLOBS], 'readwrite');
+        const outbox = tx.objectStore(STORE_OUTBOX);
+        const blobs = tx.objectStore(STORE_EVIDENCE_BLOBS);
+        const existing = outbox.get(record.id);
+        existing.onsuccess = () => {
+          if (!existing.result || existing.result.attemptNumber !== record.attemptNumber) return;
+          const pending = record.evidence.filter(photo => photo.transferState !== 'received');
+          if (record.receipt && !pending.length) {
+            outbox.delete(record.id);
+          } else {
+            outbox.put(plainClone(record));
+          }
+          const keys = blobs.index('ownerId').getAllKeys(record.id);
+          keys.onsuccess = () => {
+            for (const key of keys.result) {
+              if (!pending.some(photo => photo.clientEvidenceId === key)) blobs.delete(key);
+            }
+          };
+        };
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(wrapTxError(tx.error));
       });
     } finally {
       db.close();
@@ -446,20 +509,6 @@ export class DeviceStorage {
     }
   }
 
-  async deleteEvidenceBlob(clientEvidenceId: string): Promise<void> {
-    const db = await openDeviceDb(this.dbName);
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_EVIDENCE_BLOBS, 'readwrite');
-        tx.objectStore(STORE_EVIDENCE_BLOBS).delete(clientEvidenceId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(wrapTxError(tx.error));
-      });
-    } finally {
-      db.close();
-    }
-  }
-
   /**
    * Clears all locally saved drafts, outbox records, and evidence blobs.
    * Does not withdraw any report already received by Resolba.
@@ -474,6 +523,7 @@ export class DeviceStorage {
         tx.objectStore(STORE_EVIDENCE_BLOBS).clear();
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(wrapTxError(tx.error));
+        tx.onabort = () => reject(wrapTxError(tx.error));
       });
     } finally {
       db.close();
@@ -486,46 +536,5 @@ export class DeviceStorage {
   findAbandonedDrafts(drafts: DraftRecord[], nowMs = Date.now()): DraftRecord[] {
     const cutoff = nowMs - ABANDONED_DRAFT_DAYS * 24 * 60 * 60 * 1000;
     return drafts.filter((d) => Date.parse(d.updatedAt) < cutoff);
-  }
-}
-
-/**
- * Short device-local lease so two open tabs avoid sending the same operation concurrently
- * (offline-protocol.md#how-we-retry-remove-local-data-and-update-the-app).
- * Stores ONLY opaque lease IDs and expiry timestamps — never tokens or report text.
- */
-const LEASE_PREFIX = 'resolba_sync_lease_';
-
-export function acquireTabSyncLease(operationId: string, tabId: string, ttlMs = 15_000): boolean {
-  try {
-    if (typeof localStorage === 'undefined') return true;
-    const key = `${LEASE_PREFIX}${operationId}`;
-    const now = Date.now();
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const existing = JSON.parse(raw) as { tabId: string; expiresAt: number };
-      if (existing.expiresAt > now && existing.tabId !== tabId) {
-        return false;
-      }
-    }
-    localStorage.setItem(key, JSON.stringify({ tabId, expiresAt: now + ttlMs }));
-    return true;
-  } catch {
-    return true;
-  }
-}
-
-export function releaseTabSyncLease(operationId: string, tabId: string): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    const key = `${LEASE_PREFIX}${operationId}`;
-    const raw = localStorage.getItem(key);
-    if (!raw) return;
-    const existing = JSON.parse(raw) as { tabId: string; expiresAt: number };
-    if (existing.tabId === tabId) {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // ignore storage errors on cleanup
   }
 }

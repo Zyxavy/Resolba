@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  testMatch: process.env.RESOLBA_HTTP_TEST === '1' ? '**/http.spec.ts' : '**/*.spec.ts',
+  testIgnore: process.env.RESOLBA_HTTP_TEST === '1' ? [] : ['**/http.spec.ts'],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

@@ -1113,7 +1113,11 @@
       {/each}
 
       {#if review}
-        {#each review.assessments as assessment}
+        {#each review.pastObservations as item (item.follow_up_id)}
+          <p>Earlier observation for {item.observation.claim_ref}, {formatPhilippineTime(item.received_at, lang)}.
+            {item.observation.text}</p>
+        {/each}
+        {#each review.assessments as assessment (assessment.expected_version)}
           <p>Previous cycle {assessment.cycle_id}: {assessment.outcome}. {assessment.rationale}</p>
         {/each}
       {/if}

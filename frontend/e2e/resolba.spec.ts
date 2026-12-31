@@ -144,6 +144,7 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
     await page.getByLabel(/Save this draft on this device/i).check();
     await page.getByRole('button', { name: /Confirm save draft/i }).click();
 
+    await expect(page.locator('.count-pill')).toHaveText('1');
     // Full browser reload — draft MUST persist in real IndexedDB (C25)
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /Saved on this device/i }).click();
@@ -172,10 +173,7 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
     await page.getByRole('button', { name: /Send now/i }).click();
     await expect(page.getByTestId('receipt-id')).toBeVisible();
 
-    // Clear all local device data from Saved view
     await page.getByRole('link', { name: /Saved on this device/i }).click();
-    await page.getByRole('button', { name: /Clear all local data/i }).click();
-    await page.getByRole('button', { name: /Yes, clear all local data/i }).click();
     await expect(page.getByText(/No queued or pending submissions saved/i)).toBeVisible();
   });
 
@@ -193,8 +191,10 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
     });
     expect(swState).toBe('activated');
 
-    // Reload once so the activated SW controls the page and caches static Vite assets
-    await page.reload({ waitUntil: 'networkidle' });
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByLabel(/Where did you see it/i)).toBeVisible();
+    await context.setOffline(false);
 
     // Visit Public cases & Data to make sure dynamic views never enter Cache Storage
     await page.getByRole('link', { name: /Public cases/i }).click();

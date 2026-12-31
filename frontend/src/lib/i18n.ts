@@ -222,7 +222,7 @@ const EN: CopyBundle = {
     'Save this draft on this device (others with access to this phone could read saved text and photos, and the browser may evict storage).',
   consentQueueLabel: 'Authorize this device to queue and retry sending this report when online.',
   consentCredentialLabel:
-    'Store the private recovery credential on this device until this report is received.',
+    'Store the private recovery credential on this device until this report is received and any pending photos are resolved.',
   randomnessUnavailableWarning:
     'This browser cannot generate a cryptographically secure recovery code. Sending and queueing are disabled; your text remains editable so you can copy it or try a supported browser.',
 

@@ -19,6 +19,7 @@
     applySubmitOutcome,
     authorizeManualResume,
     markAttemptStarting,
+    throttled,
   } from './lib/intake-state';
   import { parsePartnerLink, type ParsedPartnerLink } from './lib/partner-link';
   import {
@@ -28,10 +29,8 @@
   } from './lib/api-client';
   import { SimulatedResolbaClient } from './lib/simulator';
   import {
-    acquireTabSyncLease,
     DeviceStorage,
     DeviceStorageError,
-    releaseTabSyncLease,
     setSimulateStorageDenied,
   } from './lib/storage';
   import type {
@@ -138,7 +137,9 @@
     };
   }
 
-  const tabId = `tab-${Math.random().toString(36).slice(2, 10)}`;
+  let sessionVersion = 0;
+  let cleanupWarning = $state('');
+  let now = $state(Date.now());
 
   let lang = $state<Language>('en');
   let route = $state<Route>('report');
@@ -231,18 +232,21 @@
         storage.listOutbox(),
       ]);
       drafts = loadedDrafts;
-      outbox = loadedOutbox;
+      outbox = loadedOutbox.map(item => item.status === 'sending'
+        ? { ...item, status: 'result_unknown', hasAttempted: true, intakeMode: 'recover' }
+        : item);
       abandonedDraftIds = storage.findAbandonedDrafts(loadedDrafts).map((d) => d.id);
       storageWarning = null;
     } catch (err) {
       if (err instanceof DeviceStorageError) {
-        storageWarning =
+        storageWarning = err.code === 'schema_unsupported' ? err.message :
           'Browser storage is unavailable on this device. You can keep editing in this tab and submit online without saving locally.';
       }
     }
   }
 
   onMount(() => {
+    const timer = setInterval(() => { now = Date.now(); }, 1000);
     updateDocumentTitle(route);
     refreshStorage();
 
@@ -290,6 +294,7 @@
     }
 
     return () => {
+      clearInterval(timer);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
@@ -314,6 +319,7 @@
       evidenceIds: photos.map((p) => p.meta.clientEvidenceId),
     };
     const blobs: EvidenceBlobRecord[] = photos.map((p) => ({
+      meta: $state.snapshot(p.meta),
       clientEvidenceId: p.meta.clientEvidenceId,
       ownerId: id,
       mime: p.meta.mime,
@@ -335,8 +341,47 @@
     }
   }
 
+  async function restoreDraft(draft: DraftRecord) {
+    const version = sessionVersion;
+    const restored: PreparedPhoto[] = [];
+    try {
+      for (const id of draft.evidenceIds) {
+        const stored = await storage.getEvidenceBlob(id);
+        if (!stored?.meta || stored.ownerId !== draft.id ||
+            stored.meta.transformation !== 'resize-1600-q75-exif-stripped-v1') continue;
+        restored.push({ meta: stored.meta, blob: stored.blob, previewUrl: URL.createObjectURL(stored.blob) });
+      }
+    } catch {
+      clearPhotoPreviewUrls(restored);
+      cleanupWarning = 'Could not open this draft. It remains on this device.';
+      return;
+    }
+    if (version !== sessionVersion) {
+      clearPhotoPreviewUrls(restored);
+      return;
+    }
+    clearPhotoPreviewUrls(photos);
+    photos = restored;
+    fields = $state.snapshot(draft.fields);
+    editingDraftId = draft.id;
+    if (restored.length !== draft.evidenceIds.length) {
+      storageWarning = 'Some saved photos could not be restored. Check the attachments before sending.';
+    }
+    await navigate('report');
+  }
+
+  async function reconcile(item: OutboxRecord) {
+    try {
+      await storage.reconcile(item);
+      await refreshStorage();
+    } catch {
+      cleanupWarning = 'Device storage could not be updated. Private data may remain. Check Saved on this device.';
+    }
+  }
+
   async function transferPhotosForItem(item: OutboxRecord, persisted: boolean) {
     if (!item.receipt || item.evidence.length === 0) return;
+    const version = sessionVersion;
     const receiptId = item.receipt.receipt_id;
     let currentItem = item;
 
@@ -349,7 +394,11 @@
         const stored = await storage.getEvidenceBlob(meta.clientEvidenceId);
         blob = stored?.blob;
       }
-      if (!blob) continue;
+      if (version !== sessionVersion) return;
+      if (!blob) {
+        cleanupWarning = 'A saved photo is missing. Your written receipt remains valid.';
+        continue;
+      }
 
       const updatedMeta = await transferSinglePhoto({
         client: apiClient,
@@ -371,70 +420,88 @@
       // Clean up local blob after confirmed photo quarantine transfer
       if (updatedMeta.transferState === 'received') {
         inMemoryBlobs.delete(meta.clientEvidenceId);
-        if (persisted) {
-          await storage.deleteEvidenceBlob(meta.clientEvidenceId).catch(() => {});
-        }
       }
-      if (persisted) {
-        await storage.saveOutbox(currentItem).catch(() => {});
-      }
+      if (persisted) await reconcile(currentItem);
     }
-    if (persisted) await refreshStorage();
   }
 
-  async function executeSend(record: OutboxRecord, persisted: boolean): Promise<OutboxRecord> {
-    if (!acquireTabSyncLease(record.id, tabId)) {
-      announce('Another tab is currently checking this report.');
-      return record;
+  async function executeSend(record: OutboxRecord, persisted: boolean, resume = false) {
+    if (!persisted) return sendAttempt(record, false, resume);
+    if (!navigator.locks) {
+      cleanupWarning = 'This browser cannot coordinate saved submissions. Keep this report saved and use a supported browser.';
+      return;
     }
+    cleanupWarning = '';
+    await navigator.locks.request('resolba-send-' + record.id, { ifAvailable: true }, async lock => {
+      if (!lock) {
+        cleanupWarning = 'Another tab is checking this report. Check Saved on this device after it finishes.';
+        return;
+      }
+      const current = await storage.getOutboxItem(record.id);
+      if (!current || current.status === 'received' || current.attemptNumber !== record.attemptNumber) {
+        await refreshStorage();
+        return;
+      }
+      await sendAttempt(current, true, resume);
+    });
+  }
 
-    try {
-      const nowIso = new Date().toISOString();
-      const { updated: preSend, modeToSend, attemptNumber } = markAttemptStarting(record, nowIso);
+  async function sendAttempt(record: OutboxRecord, persisted: boolean, resume: boolean) {
+    if (throttled(record, Date.now()) || !isOnline) return;
+    if (resume) {
+      if (record.status !== 'confirmed_refusal' || record.intakeMode !== 'submit') return;
+      record = authorizeManualResume(record, new Date().toISOString());
+    } else if (record.requiresManualResume || record.status === 'confirmed_refusal') return;
+    const version = sessionVersion;
+    const nowIso = new Date().toISOString();
+    const { updated: preSend, modeToSend, attemptNumber } = markAttemptStarting(record, nowIso);
 
-      // Persist uncertainty BEFORE wire transmission (offline-protocol.md)
-      if (persisted) {
+    // Persist uncertainty BEFORE wire transmission (offline-protocol.md)
+    if (persisted) {
+      try {
+        await storage.beginAttempt(preSend);
+      } catch {
+        cleanupWarning = 'Could not record the attempt. Sending stopped. Check Saved on this device.';
+        return;
+      }
+    }
+    if (version !== sessionVersion) return;
+    activeSubmission = preSend;
+    activeSubmissionInStorage = persisted;
+
+    await navigate('receipt');
+    const response = await apiClient.submitReport(preSend.frozenBody, {
+      token: preSend.frozenToken,
+      idempotencyKey: preSend.frozenKey,
+      mode: modeToSend,
+    });
+    simTick += 1;
+
+    const after = applySubmitOutcome(preSend, attemptNumber, modeToSend, response, Date.now());
+    if (version !== sessionVersion) return;
+    activeSubmission = after;
+    activeSubmissionInStorage = persisted;
+
+    if (persisted) await reconcile(after);
+    if (version !== sessionVersion) return;
+
+    if (after.status === 'received' && after.receipt) {
+      announce(copy.stateReceived);
+      await transferPhotosForItem(after, persisted);
+      if (after.sourceDraftId) {
         try {
-          await storage.saveOutbox(preSend);
+          await storage.deleteDraft(after.sourceDraftId);
+          await refreshStorage();
         } catch {
-          storageWarning = 'Could not record send attempt in browser storage; send stopped safely.';
-          return record;
+          cleanupWarning = 'Your saved draft may still be on this device. Check Saved on this device.';
         }
       }
-      activeSubmission = preSend;
-      activeSubmissionInStorage = persisted;
-
-      const response = await apiClient.submitReport(preSend.frozenBody, {
-        token: preSend.frozenToken,
-        idempotencyKey: preSend.frozenKey,
-        mode: modeToSend,
-      });
-      simTick += 1;
-
-      const after = applySubmitOutcome(preSend, attemptNumber, modeToSend, response, Date.now());
-      activeSubmission = after;
-      activeSubmissionInStorage = persisted;
-
-      if (persisted) {
-        // Delete local synchronized report payload if user did not ask to retain credential
-        await storage.saveOutbox(after).catch(() => {});
-        await refreshStorage();
-      }
-
-      if (after.status === 'received' && after.receipt) {
-        announce(copy.stateReceived);
-        await transferPhotosForItem(after, persisted);
-      } else if (after.status === 'confirmed_refusal') {
-        announce(copy.stateConfirmedRefusal);
-      } else if (after.status === 'result_unknown') {
-        announce(copy.stateResultUnknown);
-      } else {
-        announce(copy.stateNeedsAttention);
-      }
-
-      return after;
-    } finally {
-      releaseTabSyncLease(record.id, tabId);
+    } else if (after.status === 'confirmed_refusal') {
+      announce(copy.stateConfirmedRefusal);
+    } else if (after.status === 'result_unknown') {
+      announce(copy.stateResultUnknown);
+    } else {
+      announce(copy.stateNeedsAttention);
     }
   }
 
@@ -477,9 +544,8 @@
     clearPhotoPreviewUrls(photos);
     photos = [];
     fields = emptyFields();
+    record.sourceDraftId = editingDraftId ?? undefined;
     editingDraftId = null;
-
-    await navigate('receipt');
     await executeSend(record, false);
   }
 
@@ -518,6 +584,7 @@
     };
 
     const blobs: EvidenceBlobRecord[] = photos.map((p) => ({
+      meta: $state.snapshot(p.meta),
       clientEvidenceId: p.meta.clientEvidenceId,
       ownerId: id,
       mime: p.meta.mime,
@@ -530,7 +597,7 @@
     try {
       await storage.requestPersistentStorage();
       if (editingDraftId) {
-        await storage.promoteDraftToOutbox(editingDraftId, record);
+        await storage.promoteDraftToOutbox(editingDraftId, record, blobs);
       } else {
         await storage.saveOutbox(record, blobs);
       }
@@ -542,8 +609,9 @@
       announce(copy.stateQueued);
       await navigate('saved');
     } catch {
-      storageWarning =
-        'Device storage was denied or full. Keep this tab open and use "Send report" online instead.';
+      storageWarning = editingDraftId
+        ? 'Could not queue this draft. Check Saved on this device before trying again in another tab.'
+        : 'Device storage was denied or full. Keep this tab open and use "Send report" online instead.';
       announce(storageWarning);
     }
   }
@@ -551,18 +619,13 @@
   async function handleSendOutboxItem(id: string) {
     const item = await storage.getOutboxItem(id);
     if (!item) return;
-    await navigate('receipt');
     await executeSend(item, true);
   }
 
   async function handleResumeRefusedItem(id: string) {
     const item = await storage.getOutboxItem(id);
     if (!item) return;
-    const resumed = authorizeManualResume(item, new Date().toISOString());
-    await storage.saveOutbox(resumed);
-    await refreshStorage();
-    await navigate('receipt');
-    await executeSend(resumed, true);
+    await executeSend(item, true, true);
   }
 
   async function handleCancelQueuedItem(item: OutboxRecord) {
@@ -596,7 +659,8 @@
 
   async function handleRetrySinglePhoto(clientEvidenceId: string) {
     if (!activeSubmission || !activeSubmission.receipt) return;
-    const meta = activeSubmission.evidence.find((e) => e.clientEvidenceId === clientEvidenceId);
+    const current = activeSubmission;
+    const meta = current.evidence.find((e) => e.clientEvidenceId === clientEvidenceId);
     if (!meta) return;
 
     let blob = inMemoryBlobs.get(clientEvidenceId);
@@ -604,9 +668,8 @@
       const stored = await storage.getEvidenceBlob(clientEvidenceId);
       blob = stored?.blob;
     }
-    if (!blob) return;
+    if (!blob || activeSubmission?.id !== current.id) return;
 
-    const current = activeSubmission;
     const updated = await transferSinglePhoto({
       client: apiClient,
       receiptId: current.receipt!.receipt_id,
@@ -614,7 +677,7 @@
       meta,
       blob,
       onUpdate: (nextMeta) => {
-        if (!activeSubmission) return;
+        if (activeSubmission?.id !== current.id) return;
         activeSubmission = {
           ...activeSubmission,
           evidence: activeSubmission.evidence.map((e) =>
@@ -623,33 +686,28 @@
         };
       },
     });
+    if (activeSubmission?.id !== current.id) return;
     if (updated.transferState === 'received') {
       inMemoryBlobs.delete(clientEvidenceId);
-      if (activeSubmissionInStorage) {
-        await storage.deleteEvidenceBlob(clientEvidenceId).catch(() => {});
-      }
       announce(copy.photoReceivedForReview);
     }
-    if (activeSubmissionInStorage && activeSubmission) {
-      await storage.saveOutbox(activeSubmission).catch(() => {});
-      await refreshStorage();
-    }
+    if (activeSubmissionInStorage && activeSubmission) await reconcile(activeSubmission);
   }
 
-  function handleDismissPhoto(clientEvidenceId: string) {
+  async function handleDismissPhoto(clientEvidenceId: string) {
     if (!activeSubmission) return;
     inMemoryBlobs.delete(clientEvidenceId);
     activeSubmission = {
       ...activeSubmission,
       evidence: activeSubmission.evidence.filter((e) => e.clientEvidenceId !== clientEvidenceId),
     };
-    if (activeSubmissionInStorage) {
-      storage.deleteEvidenceBlob(clientEvidenceId).catch(() => {});
-      storage.saveOutbox(activeSubmission).catch(() => {});
-    }
+    if (activeSubmissionInStorage) await reconcile(activeSubmission);
   }
 
-  async function handleClearSession(alsoDeleteSaved: boolean) {
+  async function handleClearSession(alsoDeleteSaved: boolean, stayOnSaved = false) {
+    sessionVersion++;
+    cleanupWarning = '';
+    partnerLink = null;
     clearPhotoPreviewUrls(photos);
     photos = [];
     fields = emptyFields();
@@ -661,11 +719,19 @@
     trackToken = '';
 
     if (alsoDeleteSaved) {
-      await storage.clearAllLocalData().catch(() => {});
+      drafts = [];
+      outbox = [];
+      try {
+        await storage.clearAllLocalData();
+      } catch {
+        cleanupWarning = 'Could not delete saved data. Private reports may remain on this device. Try again.';
+        await refreshStorage();
+        return;
+      }
       await refreshStorage();
     }
-    announce('Private session cleared from this tab.');
-    await navigate('report');
+    announce(alsoDeleteSaved ? 'All local data cleared from this device.' : 'Private session cleared from this tab.');
+    if (!stayOnSaved) await navigate('report');
   }
 </script>
 
@@ -802,6 +868,7 @@
 </div>
 
 <main id="main-content" class="container">
+  {#if cleanupWarning}<p role="alert" class="notice notice-warn">{cleanupWarning}</p>{/if}
   {#if !isOnline}
     <div class="notice notice-warn" role="status">
       <strong>Offline mode:</strong> You can draft reports locally. Sending, project lookup, tracking, and public case history require a connection.
@@ -837,13 +904,16 @@
       {abandonedDraftIds}
       {storageWarning}
       {isOnline}
-      onEditDraft={(d) => {
-        fields = structuredClone($state.snapshot(d.fields));
-        editingDraftId = d.id;
-        navigate('report');
-      }}
+      {now}
+      onEditDraft={restoreDraft}
       onDeleteDraft={async (id) => {
         await storage.deleteDraft(id);
+        if (id === editingDraftId) {
+          editingDraftId = null;
+          fields = emptyFields();
+          clearPhotoPreviewUrls(photos);
+          photos = [];
+        }
         await refreshStorage();
         announce('Draft deleted from this device.');
       }}
@@ -863,17 +933,13 @@
         await refreshStorage();
         announce('Item deleted from this device.');
       }}
-      onClearAllLocal={async () => {
-        await storage.clearAllLocalData();
-        activeSubmission = null;
-        await refreshStorage();
-        announce('All local data cleared from this device.');
-      }}
+      onClearAllLocal={() => handleClearSession(true, true)}
     />
   {:else if route === 'receipt'}
     <ReceiptView
       {copy}
       {lang}
+      {now}
       activeItem={activeSubmission}
       {isOnline}
       onCheckReceipt={async () => {
@@ -882,12 +948,7 @@
       }}
       onResumeRefused={async () => {
         if (!activeSubmission) return;
-        const resumed = authorizeManualResume(activeSubmission, new Date().toISOString());
-        if (activeSubmissionInStorage) {
-          await storage.saveOutbox(resumed);
-          await refreshStorage();
-        }
-        await executeSend(resumed, activeSubmissionInStorage);
+        await executeSend(activeSubmission, activeSubmissionInStorage, true);
       }}
       onRetryPhoto={handleRetrySinglePhoto}
       onDismissPhoto={handleDismissPhoto}

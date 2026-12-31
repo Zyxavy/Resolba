@@ -77,6 +77,7 @@
 
   // Separate explicit consents (offline-protocol.md, data-governance.md)
   let showDraftConsent = $state(false);
+  let savingDraft = $state(false);
   let draftConsentChecked = $state(false);
   let showQueueConsent = $state(false);
   let queueConsentChecked = $state(false);
@@ -267,8 +268,14 @@
       consentError = 'Confirm device storage consent before saving a draft.';
       return;
     }
-    await onSaveDraft(true);
-    showDraftConsent = false;
+    if (savingDraft) return;
+    savingDraft = true;
+    try {
+      await onSaveDraft(true);
+      showDraftConsent = false;
+    } finally {
+      savingDraft = false;
+    }
   }
 
   async function handleSendNowClick() {
@@ -376,7 +383,7 @@
           {copy.errorSummaryHeading}
         </h2>
         <ul style="margin: 0.25rem 0 0; padding-left: 1.25rem;">
-          {#each errorList as [id, message]}
+          {#each errorList as [id, message] (id)}
             <li><a href={`#${id}`}>{message}</a></li>
           {/each}
         </ul>
@@ -458,7 +465,7 @@
                   })}
               >
                 <option value="">Choose dataset…</option>
-                {#each ALLOWED_DATASETS as ds}
+                {#each ALLOWED_DATASETS as ds (ds)}
                   <option value={ds}>{ds.toUpperCase()}</option>
                 {/each}
               </select>
@@ -520,7 +527,7 @@
         {#if suggestions.length > 0 && !suggestionsDismissed && isOnline}
           <div class="notice notice-info">
             <h2 style="margin-top: 0; font-size: 1.05rem;">{copy.suggestionsHeading}</h2>
-            {#each suggestions as item}
+            {#each suggestions as item (item.public_id)}
               <div class="card" style="margin-bottom: 0.5rem;">
                 <p><strong>{item.summary}</strong></p>
                 <p class="help-text">
@@ -749,8 +756,8 @@
             <p class="field-error" role="alert">{consentError}</p>
           {/if}
           <div class="actions">
-            <button type="button" class="btn btn-primary" onclick={handleSaveDraftConfirm}>
-              Confirm save draft
+            <button type="button" class="btn btn-primary" disabled={savingDraft} onclick={handleSaveDraftConfirm}>
+              {savingDraft ? 'Saving draft...' : 'Confirm save draft'}
             </button>
             <button
               type="button"

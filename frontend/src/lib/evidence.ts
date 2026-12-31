@@ -21,10 +21,6 @@ export interface PhotoValidationResult {
   message?: string;
 }
 
-/**
- * Inspects file magic bytes (not just MIME/extension) to enforce JPEG/PNG-only intake (T04).
- * Rejects SVG, HTML, scripts, archives, and disguised polyglots.
- */
 export function detectImageMagicMime(bytes: Uint8Array): 'image/jpeg' | 'image/png' | null {
   if (bytes.length < 8) return null;
   // JPEG: FF D8 FF
@@ -114,11 +110,6 @@ export interface PreparedPhoto {
   previewUrl: string | null;
 }
 
-/**
- * Validates a user-selected image file, generates a smaller EXIF-stripped preview copy
- * (max 1600px longest edge, JPEG quality 0.75) in browser environments, and computes
- * its SHA-256 digest and stable `client_evidence_id` (ux.md, verification.md).
- */
 export async function readBlobBytes(blob: Blob): Promise<Uint8Array<ArrayBuffer>> {
   if (typeof blob.arrayBuffer === 'function') {
     return new Uint8Array(await blob.arrayBuffer());
@@ -147,64 +138,34 @@ export async function preparePhotoForReport(file: File): Promise<{
     return { ok: false, error: initialCheck.message ?? 'Unsupported photo file.' };
   }
 
-  let outputBlob: Blob = new Blob([rawBytes], { type: initialCheck.detectedMime });
-  let outputMime: 'image/jpeg' | 'image/png' = initialCheck.detectedMime;
-  let width = 0;
-  let height = 0;
-  let transformation = 'client-validated-copy-v1';
-
-  // Resize & re-encode via Canvas in real browser environments (automatically strips EXIF metadata)
-  if (
-    typeof document !== 'undefined' &&
-    typeof createImageBitmap === 'function'
-  ) {
-    try {
-      const bitmap = await createImageBitmap(outputBlob);
-      width = bitmap.width;
-      height = bitmap.height;
-
-      if (width * height > MAX_PHOTO_MEGAPIXELS) {
-        bitmap.close();
-        return { ok: false, error: 'Photos must be 25 megapixels or smaller after decoding.' };
-      }
-
-      const longest = Math.max(width, height);
-      const scale = longest > DEFAULT_MAX_LONGEST_EDGE ? DEFAULT_MAX_LONGEST_EDGE / longest : 1;
-      const targetW = Math.max(1, Math.round(width * scale));
-      const targetH = Math.max(1, Math.round(height * scale));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
-        const encoded = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, 'image/jpeg', DEFAULT_JPEG_QUALITY),
-        );
-        if (encoded && encoded.size > 0 && encoded.size <= MAX_PHOTO_BYTES) {
-          outputBlob = encoded;
-          outputMime = 'image/jpeg';
-          width = targetW;
-          height = targetH;
-          transformation = `resize-${DEFAULT_MAX_LONGEST_EDGE}-q75-exif-stripped-v1`;
-        }
-      }
-      bitmap.close();
-    } catch {
-      // Fallback to validated raw copy if image decoding is unsupported in headless test DOM
-      const pngDims = readPngDimensions(rawBytes);
-      if (pngDims) {
-        width = pngDims.width;
-        height = pngDims.height;
-      }
+  const failed = { ok: false, error: 'Could not prepare a private copy. The original photo was not added.' };
+  let bitmap: ImageBitmap | undefined;
+  let outputBlob: Blob;
+  let width: number;
+  let height: number;
+  try {
+    bitmap = await createImageBitmap(file);
+    if (bitmap.width * bitmap.height > MAX_PHOTO_MEGAPIXELS) {
+      return { ok: false, error: 'Photos must be 25 megapixels or smaller after decoding.' };
     }
-  } else {
-    const pngDims = readPngDimensions(rawBytes);
-    if (pngDims) {
-      width = pngDims.width;
-      height = pngDims.height;
-    }
+    const scale = Math.min(1, DEFAULT_MAX_LONGEST_EDGE / Math.max(bitmap.width, bitmap.height));
+    width = Math.max(1, Math.round(bitmap.width * scale));
+    height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return failed;
+    context.drawImage(bitmap, 0, 0, width, height);
+    const encoded = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', DEFAULT_JPEG_QUALITY),
+    );
+    if (!encoded?.size || encoded.type !== 'image/jpeg') return failed;
+    outputBlob = encoded;
+  } catch {
+    return failed;
+  } finally {
+    bitmap?.close();
   }
 
   const finalBytes = await readBlobBytes(outputBlob);
@@ -224,12 +185,12 @@ export async function preparePhotoForReport(file: File): Promise<{
     fileName: file.name || 'photo.jpg',
     originalBytes: rawBytes.byteLength,
     bytes: finalBytes.byteLength,
-    mime: outputMime,
+    mime: 'image/jpeg',
     sha256: digest,
     width,
     height,
     representation: 'client_processed',
-    transformation,
+    transformation: 'resize-1600-q75-exif-stripped-v1',
     transferState: 'pending',
     consecutiveFailures: 0,
     progressPercent: 0,
@@ -266,6 +227,11 @@ export async function transferSinglePhoto(params: {
     current = { ...current, ...patch };
     onUpdate(current);
   };
+
+  if (current.transformation === 'client-validated-copy-v1') {
+    emit({ transferState: 'failed', lastError: 'Unprocessed photo. Remove it and choose a new copy.' });
+    return current;
+  }
 
   const failTransient = (message: string): LocalEvidenceMeta => {
     const failures = current.consecutiveFailures + 1;

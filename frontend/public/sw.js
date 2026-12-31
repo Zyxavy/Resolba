@@ -1,92 +1,28 @@
-/**
- * Resolba versioned app-shell service worker (ADR 012, offline-protocol.md, data-governance.md).
- *
- * Security & privacy invariants:
- * - Cache ONLY the versioned static shell and static assets (same-origin GET).
- * - NEVER cache /api/, private responses, public cases, exports, media, or staff routes
- *   so withdrawals and revocations take effect immediately.
- * - NEVER force clients.claim()/skipWaiting() during an active upload or transfer;
- *   updates activate cleanly when the user reloads or closes old tabs.
- */
-
-const SHELL_CACHE = 'resolba-shell-v1';
-const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
-
-const NEVER_CACHE_PREFIXES = ['/api/', '/staff', '/cases', '/data', '/track', '/receipt', '/media'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS)),
-  );
+// The production build prepends the cache name and hashed entry assets.
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(shell.cache).then(cache =>
+    cache.addAll(shell.paths.map(path => new Request(path, { cache: 'reload' })))));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith('resolba-shell-') && key !== SHELL_CACHE)
-            .map((key) => caches.delete(key)),
-        ),
-      ),
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('resolba-shell-') && key !== shell.cache)
+      .map(key => caches.delete(key)),
+  )));
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'CLEAR_SHELL_CACHE') {
-    event.waitUntil(caches.delete(SHELL_CACHE));
-  }
-});
-
-function isStaticAsset(url) {
-  return (
-    url.pathname === '/' ||
-    url.pathname === '/index.html' ||
-    url.pathname === '/manifest.webmanifest' ||
-    url.pathname === '/icon.svg' ||
-    url.pathname.startsWith('/assets/')
-  );
-}
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-
+self.addEventListener('fetch', event => {
+  const request = event.request;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Never intercept or cache API calls, private views, public cases, media, or staff routes.
-  if (NEVER_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
-    return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate' && ['/', '/index.html'].includes(url.pathname)) {
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(shell.cache);
+      return (await cache.match('/index.html')) ?? Response.error();
+    }));
+  } else if (!url.search && shell.paths.includes(url.pathname)) {
+    // Use the same path-only request as install. Module requests can vary by Origin.
+    event.respondWith(caches.open(shell.cache).then(async cache =>
+      (await cache.match(url.pathname)) ?? fetch(request)));
   }
-
-  // Navigation requests fall back to cached app shell when offline without caching private URLs.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('/index.html')),
-    );
-    return;
-  }
-
-  if (!isStaticAsset(url)) return;
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
-        }
-        const cacheControl = response.headers.get('Cache-Control') || '';
-        if (cacheControl.toLowerCase().includes('no-store')) {
-          return response;
-        }
-        const clone = response.clone();
-        caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
-        return response;
-      });
-    }),
-  );
 });

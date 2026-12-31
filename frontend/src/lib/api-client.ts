@@ -82,8 +82,9 @@ export interface ResolbaApiClient {
 
 function parseRetryAfter(headerVal: string | null): number | undefined {
   if (!headerVal) return undefined;
-  const parsed = Number.parseInt(headerVal.trim(), 10);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+  if (!/^\d+$/.test(headerVal.trim())) return undefined;
+  const parsed = Number(headerVal);
+  return Number.isSafeInteger(parsed) && parsed <= 2_147_483_647 ? parsed : undefined;
 }
 
 function isSafeErrorBody(val: unknown): val is ApiErrorBody {

@@ -114,6 +114,7 @@ interface InternalCaseRecord {
   instructions: string;
   history: OfficeEvent[];
   observations?: StaffFollowUp[];
+  pastObservations?: StaffFollowUp[];
   assessments?: AssessmentInput[];
   dueAt?: string;
   publishedProjection?: PublicCase;
@@ -901,12 +902,12 @@ export class SimulatedStaffBackend {
         }
       }
       rec.staffCase.disposition = input.disposition;
-      rec.observations = [];
       rec.staffCase.cycle_id = generateUuidV4();
       // Only a `fixed` claim opens independent verification (C11)
       rec.staffCase.verification_state =
         input.disposition === 'fixed' ? 'pending' : 'not_applicable';
     } else if (from === 'agency_closed' && to === 'in_progress') {
+      (rec.pastObservations ??= []).push(...(rec.observations ?? []));
       rec.observations = [];
       delete rec.staffCase.cycle_id;
       rec.staffCase.disposition = null;
@@ -948,6 +949,7 @@ export class SimulatedStaffBackend {
     if (!rec || rec.staffCase.item.organization_id === session!.orgId) return null;
     return structuredClone({
       observations: rec.observations ?? [],
+      pastObservations: rec.pastObservations ?? [],
       assessments: rec.assessments ?? [],
     });
   }
@@ -1006,6 +1008,7 @@ export class SimulatedStaffBackend {
       rec.staffCase.disposition = null;
       rec.staffCase.verification_state = 'not_applicable';
       delete rec.staffCase.cycle_id;
+      (rec.pastObservations ??= []).push(...(rec.observations ?? []));
       rec.observations = [];
       rec.history.push({
         event_id: eventId,
@@ -1020,6 +1023,8 @@ export class SimulatedStaffBackend {
       this.hooks.onWithdraw?.(rec.staffCase.public_id);
     } else {
       rec.staffCase.verification_state = input.outcome;
+      const reviewed = rec.observations?.filter(o => ids.includes(o.follow_up_id)) ?? [];
+      (rec.pastObservations ??= []).push(...reviewed);
       rec.observations = rec.observations?.filter(o => !ids.includes(o.follow_up_id));
     }
 

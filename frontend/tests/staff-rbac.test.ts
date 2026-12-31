@@ -170,6 +170,40 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     expect(disputed.data!.processing_state).toBe('in_progress');
   });
 
+  it('C10/C39: keeps selected IDs private and withdraws the old repair after a dispute', async () => {
+    const publicClient = new SimulatedResolbaClient();
+    const backend = new SimulatedStaffBackend({
+      onWithdraw: id => publicClient.withdrawPublishedCase(id),
+    });
+    const officer = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[1].userId)!;
+    const verifier = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[3].userId)!;
+    expect(backend.reviewContext(officer, CASE_DRAIN_ID)).toBeNull();
+    const [first, second] = backend.reviewContext(verifier, CASE_DRAIN_ID)!.observations;
+    expect(first.observation.text).toBe(second.observation.text);
+    const cycle = (await backend.getStaffCase(verifier, CASE_DRAIN_ID)).data!.cycle_id!;
+    const assess = (ids: string[]) => backend.assessResolution(
+      verifier, CASE_DRAIN_ID, generateOperationKey(), {
+        cycle_id: cycle, expected_version: 4, follow_up_ids: ids, outcome: 'disputed',
+        evidence_ids: [], rationale: 'The fictional repair remains incomplete.',
+      });
+    expect((await assess([first.follow_up_id, first.follow_up_id])).status).toBe(422);
+    expect((await assess([REPORT_RAILING_2])).status).toBe(422);
+    expect((await publicClient.getPublicCase('drainage-two')).ok).toBe(true);
+    expect((await assess([second.follow_up_id])).ok).toBe(true);
+    expect((await assess([first.follow_up_id])).status).toBe(409);
+    expect(backend.reviewContext(verifier, CASE_DRAIN_ID)?.assessments).toMatchObject([
+      {cycle_id: cycle, follow_up_ids: [second.follow_up_id], outcome: 'disputed'},
+    ]);
+    const history = backend.reviewContext(verifier, CASE_DRAIN_ID)!;
+    expect(history.observations).toEqual([]);
+    expect(history.pastObservations).toContainEqual(first);
+    expect((await publicClient.getPublicCase('drainage-two')).status).toBe(404);
+    expect((await publicClient.getCaseExport('csv')).data).not.toContain('drainage-two');
+    const agency = (await backend.getAgencyCase(officer, CASE_DRAIN_ID)).data!;
+    expect(agency.verification_state).toBe('not_applicable');
+    expect(JSON.stringify(agency)).not.toContain(second.follow_up_id);
+  });
+
   it('rejects admin self-grants, requires second reviewer for publisher, and revokes sessions immediately (C23)', async () => {
     const backend = new SimulatedStaffBackend();
     const admin1 = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[5].userId)!;

@@ -27,8 +27,8 @@
     onAnnounce,
   }: Props = $props();
 
-  let receiptIdInput = $state('');
-  let tokenInput = $state('');
+  let receiptIdInput = $derived(initialReceiptId);
+  let tokenInput = $derived(initialToken);
   let loading = $state(false);
   let errorMsg = $state<string | null>(null);
   let status = $state<PrivateStatus | null>(null);
@@ -42,15 +42,6 @@
   let followUpMsg = $state<string | null>(null);
   let followUpErr = $state<string | null>(null);
   let askDeleteSaved = $state(false);
-
-  $effect(() => {
-    if (initialReceiptId && !receiptIdInput) {
-      receiptIdInput = initialReceiptId;
-    }
-    if (initialToken && !tokenInput) {
-      tokenInput = initialToken;
-    }
-  });
 
   const canConfirmOrDispute = $derived(
     Boolean(

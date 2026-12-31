@@ -58,3 +58,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run 360px mobile E2E, offline/SW cache, and WCAG 2.2 AA axe checks
         run: npm run test:e2e
+      - name: Exercise interrupted submissions against local HTTP fixtures
+        env:
+          RESOLBA_HTTP_TEST: '1'
+        run: npm run test:e2e

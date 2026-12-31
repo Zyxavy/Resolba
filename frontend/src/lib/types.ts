@@ -282,6 +282,7 @@ export interface DraftRecord {
 }
 
 export interface OutboxRecord {
+  sourceDraftId?: string;
   id: string;
   schemaVersion: number;
   status: Exclude<DeviceItemStatus, 'editing' | 'draft'>;
@@ -309,6 +310,7 @@ export interface OutboxRecord {
 }
 
 export interface EvidenceBlobRecord {
+  meta?: LocalEvidenceMeta;
   clientEvidenceId: string;
   ownerId: string;
   mime: 'image/jpeg' | 'image/png';

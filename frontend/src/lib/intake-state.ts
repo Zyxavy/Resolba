@@ -3,7 +3,25 @@
  * docs/technical/offline-protocol.md#decide-what-to-send-next.
  */
 
+import { isValidReceiptId } from './crypto';
 import type { ApiResponse, OutboxRecord, Receipt } from './types';
+
+export function validReceipt(value: unknown): value is Receipt {
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 3) return false;
+  const r = value as Partial<Receipt>;
+  if (typeof r.receipt_id !== 'string' || !isValidReceiptId(r.receipt_id) ||
+      typeof r.triage_state !== 'string' ||
+      !['received', 'under_review', 'linked', 'needs_information', 'rejected', 'referred'].includes(r.triage_state) ||
+      typeof r.received_at !== 'string') return false;
+  const date = r.received_at;
+  return /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i.test(date)
+    && Number.isFinite(Date.parse(date))
+    && new Date(date.slice(0, 10)).toISOString().startsWith(date.slice(0, 10));
+}
+
+export function throttled(item: OutboxRecord, now: number): boolean {
+  return item.lastErrorCode === 'intake_throttled' && !!item.nextRetryAt && Date.parse(item.nextRetryAt) > now;
+}
 
 export const MAX_CONSECUTIVE_AUTO_RETRIES = 5;
 export const MIN_BACKOFF_SECONDS = 2;
@@ -104,7 +122,7 @@ export function applySubmitOutcome(
   }
 
   // Valid HTTPS/API receipt confirmation (201 created or 200 recovered)
-  if (response.ok && (response.status === 201 || response.status === 200) && response.data) {
+  if (response.ok && (response.status === 200 || (sentMode === 'submit' && response.status === 201)) && validReceipt(response.data)) {
     return {
       ...record,
       status: 'received',
@@ -139,7 +157,7 @@ export function applySubmitOutcome(
   }
 
   // 2. Throttled (429 + intake_throttled): refused before writing; preserve PRIOR mode!
-  if (response.status === 429 && code === 'intake_throttled') {
+  if (response.status === 429 && code === 'intake_throttled' && response.retryAfterSeconds !== undefined) {
     const delaySec = computeNextRetryDelaySeconds(
       failures,
       response.retryAfterSeconds,
@@ -157,7 +175,7 @@ export function applySubmitOutcome(
       hasAttempted: sentMode === 'recover',
       requiresManualResume: false,
       consecutiveFailures: failures,
-      nextRetryAt: shouldPauseAuto ? null : new Date(nowMs + delaySec * 1000).toISOString(),
+      nextRetryAt: new Date(nowMs + delaySec * 1000).toISOString(),
       lastErrorCode: 'intake_throttled',
       lastMessage: response.error?.message ?? null,
       updatedAt: nowIso,
@@ -213,7 +231,7 @@ export function applySubmitOutcome(
   }
 
   // 6. Client validation errors (400 / 422) on an unambiguous first submit mean no record was created
-  if ((response.status === 400 || response.status === 422) && sentMode === 'submit') {
+  if ((response.status === 400 || response.status === 422) && code === 'validation_error' && sentMode === 'submit') {
     return {
       ...record,
       status: 'needs_attention',

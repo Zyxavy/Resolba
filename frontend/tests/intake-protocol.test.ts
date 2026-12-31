@@ -5,6 +5,7 @@ import {
   authorizeManualResume,
   computeNextRetryDelaySeconds,
   markAttemptStarting,
+  validReceipt,
 } from '../src/lib/intake-state';
 import { SimulatedResolbaClient } from '../src/lib/simulator';
 import type { OutboxRecord, ReportInput } from '../src/lib/types';
@@ -380,4 +381,33 @@ describe('Phase 6.5 Finding 1 & 3 client state machine invariants', () => {
       'edition-A',
     );
   });
+});
+
+it('C26: only accepts complete and valid receipts', () => {
+  const receipt = {receipt_id: 'AbCdEfGhIjKlMnOpQr_0-9', triage_state: 'received', received_at: '2026-12-31T16:00:00Z'};
+  expect(validReceipt(receipt)).toBe(true);
+  for (const value of [null, {}, {ok:true}, {...receipt,receipt_id:'bad'}, {...receipt,triage_state:'unknown'},
+    {...receipt,received_at:'2026-02-30T08:00:00Z'}, {...receipt,received_at:'2026-02-16'}]) {
+    expect(validReceipt(value)).toBe(false);
+  }
+});
+
+it('C10: preserves a dated observation against an earlier authorized claim', async () => {
+  const sim = new SimulatedResolbaClient();
+  const token = generateReportToken();
+  const created = await sim.submitReport(JSON.parse(FIXTURE_A), {
+    token, mode: 'submit', idempotencyKey: generateOperationKey(),
+  });
+  const id = created.data!.receipt_id;
+  sim.advanceReportForTest(id, { processingState:'agency_closed', disposition:'fixed', claimRef:'claim-A' });
+  const first = (await sim.getPrivateReportStatus(id, token)).data!;
+  expect(first.claim_recorded_at).toBeTruthy();
+  expect(first.timeline).toEqual([]);
+  sim.advanceReportForTest(id, {claimRef:'claim-B'});
+  const respond = (claim_ref: string) => sim.addFollowUp(id,token,generateOperationKey(), {
+    kind:'dispute',text:'Still damaged.',claim_ref,
+  });
+  expect((await respond('claim-A')).ok).toBe(true);
+  expect((await respond('unrelated')).status).toBe(404);
+  expect((await sim.getPrivateReportStatus(id,token)).data?.claim_ref).toBe('claim-B');
 });

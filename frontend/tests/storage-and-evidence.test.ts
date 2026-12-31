@@ -104,6 +104,9 @@ describe('IndexedDB device storage, consent & migration (C25, C26, C27)', () => 
     // Promote draft atomically with explicit consent
     const validOutbox: OutboxRecord = { ...badOutbox, credentialConsent: true };
     await storage.promoteDraftToOutbox('draft-1', validOutbox);
+    await expect(storage.promoteDraftToOutbox('draft-1', {
+      ...validOutbox, id: 'second-tab', frozenToken: generateReportToken(),
+    })).rejects.toThrow(DeviceStorageError);
     expect(await storage.listDrafts()).toHaveLength(0);
     expect(await storage.listOutbox()).toHaveLength(1);
 
@@ -165,12 +168,11 @@ describe('IndexedDB device storage, consent & migration (C25, C26, C27)', () => 
     expect(outbox[0].intakeMode).toBe('recover');
     expect(outbox[0].status).toBe('result_unknown');
 
-    const unitMigrated = migrateLegacyOutboxRecord({
+    expect(() => migrateLegacyOutboxRecord({
       id: 'x',
       status: 'queued',
       frozenBody: { category: 'defect', description: 'abcde', site_context: 'x' },
-    });
-    expect(unitMigrated.intakeMode).toBe('recover');
+    })).toThrow(DeviceStorageError);
   });
 
   it('surfaces DeviceStorageError gracefully when browser storage is denied (C26)', async () => {
@@ -217,11 +219,19 @@ describe('Evidence validation & independent upload reconciliation (C05, C29, T04
       width: 100,
       height: 100,
       representation: 'client_processed',
-      transformation: 'client-validated-copy-v1',
+      transformation: 'fictional-processed-png',
       transferState: 'pending',
       consecutiveFailures: 0,
       progressPercent: 0,
     };
+
+    const legacy = await transferSinglePhoto({
+      client: sim, receiptId, token, blob,
+      meta: { ...meta, transformation: 'client-validated-copy-v1' },
+      onUpdate: () => {},
+    });
+    expect(legacy.transferState).toBe('failed');
+    expect((await sim.getUpload(receiptId, clientEvidenceId, token)).status).toBe(404);
 
     // First attempt expires (410)
     sim.faults.failNextUpload = 'expire';

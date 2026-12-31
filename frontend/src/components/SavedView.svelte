@@ -3,7 +3,10 @@
   import { formatPhilippineTime } from '../lib/time';
   import type { DraftRecord, Language, OutboxRecord } from '../lib/types';
 
+  import { throttled } from '../lib/intake-state';
+
   interface Props {
+    now: number;
     copy: CopyBundle;
     lang: Language;
     drafts: DraftRecord[];
@@ -22,6 +25,7 @@
   }
 
   let {
+    now,
     copy,
     lang,
     drafts,
@@ -39,6 +43,7 @@
     onClearAllLocal,
   }: Props = $props();
 
+  let actionError = $state('');
   let confirmClearAll = $state(false);
   let busyId = $state<string | null>(null);
 
@@ -80,7 +85,10 @@
   async function runAction(id: string, fn: () => Promise<void>) {
     busyId = id;
     try {
+      actionError = '';
       await fn();
+    } catch {
+      actionError = 'Could not update the saved report. Reload to check its current state.';
     } finally {
       busyId = null;
     }
@@ -88,6 +96,7 @@
 </script>
 
 <section aria-labelledby="saved-h1">
+  {#if actionError}<p role="alert">{actionError}</p>{/if}
   <h1 id="saved-h1" tabindex="-1">{copy.navSaved}</h1>
 
   {#if storageWarning}
@@ -178,16 +187,16 @@
         {/if}
 
         <div class="actions">
-          {#if item.status === 'queued'}
+          {#if item.status === 'queued' || (item.status === 'needs_attention' && item.intakeMode === 'submit' && item.lastErrorCode === 'intake_throttled')}
             <button
               type="button"
               class="btn btn-primary"
-              disabled={!isOnline || busyId === item.id}
+              disabled={!isOnline || busyId === item.id || throttled(item, now)}
               onclick={() => runAction(item.id, () => onSendOutboxItem(item.id))}
             >
               {copy.sendNow}
             </button>
-            {#if !item.hasAttempted}
+            {#if item.status === 'queued' && !item.hasAttempted}
               <button
                 type="button"
                 class="btn btn-secondary"
@@ -201,7 +210,7 @@
             <button
               type="button"
               class="btn btn-primary"
-              disabled={!isOnline || busyId === item.id}
+              disabled={!isOnline || busyId === item.id || throttled(item, now)}
               onclick={() => runAction(item.id, () => onResumeRefusedItem(item.id))}
             >
               {copy.resumeSending}
@@ -210,7 +219,7 @@
             <button
               type="button"
               class="btn btn-primary"
-              disabled={!isOnline || busyId === item.id}
+              disabled={!isOnline || busyId === item.id || throttled(item, now)}
               onclick={() => runAction(item.id, () => onSendOutboxItem(item.id))}
             >
               {copy.checkForReceipt}
@@ -219,7 +228,7 @@
             <button
               type="button"
               class="btn btn-primary"
-              disabled={!isOnline || busyId === item.id}
+              disabled={!isOnline || busyId === item.id || throttled(item, now)}
               onclick={() => runAction(item.id, () => onSendOutboxItem(item.id))}
             >
               {copy.checkForReceipt}

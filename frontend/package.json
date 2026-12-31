@@ -6,7 +6,7 @@
   "description": "Resolba Svelte 5 accessible offline-capable reporting prototype (B04/B25/B26)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-worker.mjs",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",

@@ -4,7 +4,10 @@
   import { formatPhilippineTime } from '../lib/time';
   import type { Language, LocalEvidenceMeta, OutboxRecord } from '../lib/types';
 
+  import { throttled } from '../lib/intake-state';
+
   interface Props {
+    now: number;
     copy: CopyBundle;
     lang: Language;
     activeItem: OutboxRecord | null;
@@ -19,6 +22,7 @@
   }
 
   let {
+    now,
     copy,
     lang,
     activeItem,
@@ -254,6 +258,13 @@
         Keep this tab open until Resolba confirms your receipt.
       </p>
     </div>
+  {:else if activeItem.lastErrorCode === 'intake_throttled' && activeItem.nextRetryAt}
+    <p role="status">Try again after {formatPhilippineTime(activeItem.nextRetryAt, lang)}.</p>
+    <button type="button" class="btn btn-primary" disabled={!isOnline || busy || throttled(activeItem, now)}
+      onclick={() => handleAction(onCheckReceipt)}>
+      {activeItem.intakeMode === 'recover' ? copy.checkForReceipt : copy.sendNow}
+    </button>
+    <button type="button" class="btn btn-danger" onclick={() => (askDeleteSaved = true)}>{copy.clearSession}</button>
   {:else if activeItem.status === 'result_unknown'}
     <div class="notice notice-warn" role="alert">
       <p><strong>{copy.stateResultUnknown}</strong></p>
