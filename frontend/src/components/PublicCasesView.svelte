@@ -240,9 +240,9 @@
           <span class="badge badge-info">{officeStateLabel(detail)}</span>
           {#if verificationLabel(detail)}
             <span
-              class={detail.verification_state === 'confirmed'
-                ? 'badge badge-ok'
-                : 'badge badge-warn'}
+              class={
+                detail.verification_state === 'confirmed' ? 'badge badge-ok' : 'badge badge-warn'
+              }
             >
               {verificationLabel(detail)}
             </span>

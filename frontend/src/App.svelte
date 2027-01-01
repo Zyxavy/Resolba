@@ -840,9 +840,9 @@
           <a
             href="#/cases"
             class="nav-link"
-            aria-current={route === 'cases' || route === 'case_detail' || route === 'data'
-              ? 'page'
-              : undefined}
+            aria-current={
+              route === 'cases' || route === 'case_detail' || route === 'data' ? 'page' : undefined
+            }
             onclick={(e) => {
               e.preventDefault();
               navigate('cases');
@@ -877,8 +877,8 @@
   {#if cleanupWarning}<p role="alert" class="notice notice-warn">{cleanupWarning}</p>{/if}
   {#if !isOnline}
     <div class="notice notice-warn" role="status">
-      <strong>Offline mode:</strong> You can draft reports locally. Sending, project lookup, tracking,
-      and public case history require a connection.
+      <strong>Offline mode:</strong> You can draft reports locally. Sending, project lookup,
+      tracking, and public case history require a connection.
     </div>
   {/if}
 

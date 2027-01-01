@@ -408,7 +408,8 @@
             aria-describedby={fieldErrors['field-site'] ? 'site-help err-site' : 'site-help'}
             aria-invalid={Boolean(fieldErrors['field-site'])}
             value={fields.siteContext}
-            oninput={(e) => patchFields({ siteContext: e.currentTarget.value })}></textarea>
+            oninput={(e) => patchFields({ siteContext: e.currentTarget.value })}
+          ></textarea>
           {#if fieldErrors['field-site']}
             <p id="err-site" class="field-error">{fieldErrors['field-site']}</p>
           {/if}
@@ -421,9 +422,9 @@
             id="field-contract"
             type="text"
             maxlength="120"
-            aria-describedby={fieldErrors['field-contract']
-              ? 'contract-help err-contract'
-              : 'contract-help'}
+            aria-describedby={
+              fieldErrors['field-contract'] ? 'contract-help err-contract' : 'contract-help'
+            }
             aria-invalid={Boolean(fieldErrors['field-contract'])}
             value={fields.claimedContractRef}
             oninput={(e) => patchFields({ claimedContractRef: e.currentTarget.value })}
@@ -468,7 +469,8 @@
                     dataset: e.currentTarget.value as Dataset | '',
                     resolvedReference: null,
                     sourceVersion: '',
-                  })}
+                  })
+                }
               >
                 <option value="">Choose dataset…</option>
                 {#each ALLOWED_DATASETS as ds (ds)}
@@ -490,7 +492,8 @@
                     projectKey: e.currentTarget.value,
                     resolvedReference: null,
                     sourceVersion: '',
-                  })}
+                  })
+                }
               />
             </div>
 
@@ -642,12 +645,13 @@
           <textarea
             id="field-description"
             rows="5"
-            aria-describedby={fieldErrors['field-description']
-              ? 'desc-help err-description'
-              : 'desc-help'}
+            aria-describedby={
+              fieldErrors['field-description'] ? 'desc-help err-description' : 'desc-help'
+            }
             aria-invalid={Boolean(fieldErrors['field-description'])}
             value={fields.description}
-            oninput={(e) => patchFields({ description: e.currentTarget.value })}></textarea>
+            oninput={(e) => patchFields({ description: e.currentTarget.value })}
+          ></textarea>
           {#if showDescCounter}
             <p class="help-text" aria-live="polite">{descLength} / 4,000 characters</p>
           {/if}
@@ -665,9 +669,9 @@
               <input
                 id="field-observed-date"
                 type="date"
-                aria-describedby={fieldErrors['field-observed-date']
-                  ? 'when-help err-when'
-                  : 'when-help'}
+                aria-describedby={
+                  fieldErrors['field-observed-date'] ? 'when-help err-when' : 'when-help'
+                }
                 aria-invalid={Boolean(fieldErrors['field-observed-date'])}
                 value={fields.observedDate}
                 oninput={(e) => patchFields({ observedDate: e.currentTarget.value })}
@@ -678,9 +682,9 @@
               <input
                 id="field-observed-time"
                 type="time"
-                aria-describedby={fieldErrors['field-observed-date']
-                  ? 'when-help err-when'
-                  : 'when-help'}
+                aria-describedby={
+                  fieldErrors['field-observed-date'] ? 'when-help err-when' : 'when-help'
+                }
                 aria-invalid={Boolean(fieldErrors['field-observed-date'])}
                 value={fields.observedTime}
                 oninput={(e) => patchFields({ observedTime: e.currentTarget.value })}

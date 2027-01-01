@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpResolbaClient, resolveConfiguredApiBaseUrl } from '../src/lib/api-client';
 import { generateOperationKey, generateReportToken, generateUuidV4 } from '../src/lib/crypto';
