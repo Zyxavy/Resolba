@@ -80,7 +80,8 @@ export async function verifyCaseExport(params: {
   if (computedSha256 !== expectedSha) {
     return {
       valid: false,
-      reason: 'Export checksum did not match the manifest. Discard this file and reload the manifest.',
+      reason:
+        'Export checksum did not match the manifest. Discard this file and reload the manifest.',
       computedSha256,
       rowCount: 0,
     };

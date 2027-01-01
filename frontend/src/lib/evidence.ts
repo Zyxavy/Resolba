@@ -138,7 +138,10 @@ export async function preparePhotoForReport(file: File): Promise<{
     return { ok: false, error: initialCheck.message ?? 'Unsupported photo file.' };
   }
 
-  const failed = { ok: false, error: 'Could not prepare a private copy. The original photo was not added.' };
+  const failed = {
+    ok: false,
+    error: 'Could not prepare a private copy. The original photo was not added.',
+  };
   let bitmap: ImageBitmap | undefined;
   let outputBlob: Blob;
   let width: number;
@@ -230,7 +233,10 @@ export async function transferSinglePhoto(params: {
   };
 
   if (current.transformation === 'client-validated-copy-v1') {
-    emit({ transferState: 'failed', lastError: 'Unprocessed photo. Remove it and choose a new copy.' });
+    emit({
+      transferState: 'failed',
+      lastError: 'Unprocessed photo. Remove it and choose a new copy.',
+    });
     return current;
   }
 
@@ -246,11 +252,16 @@ export async function transferSinglePhoto(params: {
   };
 
   function matchesPhoto(status: UploadStatus): boolean {
-    if (status.client_evidence_id !== current.clientEvidenceId ||
-        typeof status.expires_at !== 'string' || !Number.isFinite(Date.parse(status.expires_at)) ||
-        !Number.isInteger(status.received_bytes) || status.received_bytes < 0 ||
-        status.received_bytes > current.bytes ||
-        (status.received_sha256 !== undefined && status.received_sha256 !== current.sha256)) return false;
+    if (
+      status.client_evidence_id !== current.clientEvidenceId ||
+      typeof status.expires_at !== 'string' ||
+      !Number.isFinite(Date.parse(status.expires_at)) ||
+      !Number.isInteger(status.received_bytes) ||
+      status.received_bytes < 0 ||
+      status.received_bytes > current.bytes ||
+      (status.received_sha256 !== undefined && status.received_sha256 !== current.sha256)
+    )
+      return false;
     if (['transferred', 'quarantined', 'validated'].includes(status.state)) {
       return status.received_bytes === current.bytes;
     }
@@ -259,24 +270,40 @@ export async function transferSinglePhoto(params: {
 
   function finish(status: UploadStatus): LocalEvidenceMeta {
     if (status.state === 'rejected') {
-      emit({ transferState: 'failed', serverState: 'rejected',
-        lastError: status.error_code ?? 'Photo was rejected during quarantine checks.' });
+      emit({
+        transferState: 'failed',
+        serverState: 'rejected',
+        lastError: status.error_code ?? 'Photo was rejected during quarantine checks.',
+      });
     } else if (status.state === 'quarantined' || status.state === 'validated') {
-      emit({ transferState: 'received', serverState: status.state, evidenceId: status.evidence_id,
-        progressPercent: 100, consecutiveFailures: 0, lastError: undefined });
+      emit({
+        transferState: 'received',
+        serverState: status.state,
+        evidenceId: status.evidence_id,
+        progressPercent: 100,
+        consecutiveFailures: 0,
+        lastError: undefined,
+      });
     } else {
       return failTransient('The server has not confirmed this photo. Retry to check its status.');
     }
     return current;
   }
 
-  const unconfirmed = () => failTransient('Could not verify the upload response for this photo. Retry to check its status.');
+  const unconfirmed = () =>
+    failTransient(
+      'Could not verify the upload response for this photo. Retry to check its status.',
+    );
   try {
     let needReserve = true;
     let needTransfer = true;
 
     // Reconcile existing session before retrying an interrupted transfer (ux.md, C29)
-    if (current.transferState === 'failed' || current.transferState === 'reconciling' || current.transferState === 'paused') {
+    if (
+      current.transferState === 'failed' ||
+      current.transferState === 'reconciling' ||
+      current.transferState === 'paused'
+    ) {
       emit({ transferState: 'reconciling', lastError: undefined });
       const statusRes = await client.getUpload(receiptId, current.clientEvidenceId, token);
       if (!isCurrent()) return current;
@@ -294,19 +321,14 @@ export async function transferSinglePhoto(params: {
 
     if (needReserve) {
       emit({ transferState: 'reserving', progressPercent: 10, lastError: undefined });
-      const res = await client.reserveUpload(
-        receiptId,
-        token,
-        generateOperationKey(),
-        {
-          client_evidence_id: current.clientEvidenceId,
-          representation: current.representation,
-          bytes: current.bytes,
-          mime: current.mime,
-          sha256: current.sha256,
-          transformation: current.transformation,
-        },
-      );
+      const res = await client.reserveUpload(receiptId, token, generateOperationKey(), {
+        client_evidence_id: current.clientEvidenceId,
+        representation: current.representation,
+        bytes: current.bytes,
+        mime: current.mime,
+        sha256: current.sha256,
+        transformation: current.transformation,
+      });
 
       if (!isCurrent()) return current;
       if (!res.ok || !res.data) {
@@ -321,7 +343,8 @@ export async function transferSinglePhoto(params: {
       }
       if (res.status !== 200 || !matchesPhoto(res.data)) return unconfirmed();
       emit({ serverState: res.data.state, progressPercent: 25 });
-      if (res.data.state !== 'reserved' && res.data.state !== 'transferred') return finish(res.data);
+      if (res.data.state !== 'reserved' && res.data.state !== 'transferred')
+        return finish(res.data);
       needTransfer = res.data.state === 'reserved';
     }
 
@@ -344,7 +367,11 @@ export async function transferSinglePhoto(params: {
           // Expired upload session -> renew under the SAME client_evidence_id on retry
           return failTransient('Upload session expired. Retry to renew with the same photo.');
         }
-        if (transferRes.status === 413 || transferRes.status === 415 || transferRes.status === 422) {
+        if (
+          transferRes.status === 413 ||
+          transferRes.status === 415 ||
+          transferRes.status === 422
+        ) {
           emit({
             transferState: 'failed',
             lastError: transferRes.error?.message ?? 'Photo failed validation checks.',

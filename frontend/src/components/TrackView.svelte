@@ -46,9 +46,11 @@
   const canConfirmOrDispute = $derived(
     Boolean(
       status &&
-        status.processing_state === 'agency_closed' &&
-        status.disposition === 'fixed' &&
-        status.claim_ref && status.claim_recorded_at && claim,
+      status.processing_state === 'agency_closed' &&
+      status.disposition === 'fixed' &&
+      status.claim_ref &&
+      status.claim_recorded_at &&
+      claim,
     ),
   );
 
@@ -83,8 +85,12 @@
     }
     status = res.data;
     if (!followUpText.trim() || !claim) {
-      claim = status.claim_ref && status.claim_recorded_at && Number.isFinite(Date.parse(status.claim_recorded_at))
-        ? { ref: status.claim_ref, date: status.claim_recorded_at } : undefined;
+      claim =
+        status.claim_ref &&
+        status.claim_recorded_at &&
+        Number.isFinite(Date.parse(status.claim_recorded_at))
+          ? { ref: status.claim_ref, date: status.claim_recorded_at }
+          : undefined;
     }
     onAnnounce('Private report status loaded.');
   }
@@ -134,8 +140,10 @@
     const refreshed = await client.getPrivateReportStatus(status.receipt_id, tokenInput.trim());
     if (refreshed.ok && refreshed.data) {
       status = refreshed.data;
-      claim = status.claim_ref && status.claim_recorded_at
-        ? { ref: status.claim_ref, date: status.claim_recorded_at } : undefined;
+      claim =
+        status.claim_ref && status.claim_recorded_at
+          ? { ref: status.claim_ref, date: status.claim_recorded_at }
+          : undefined;
     }
   }
 
@@ -157,7 +165,8 @@
   <h1 id="track-h1" tabindex="-1">{copy.trackHeading}</h1>
 
   <p class="help-text">
-    Enter your 22-character receipt reference and private recovery code. The recovery code is sent only in the private request header and never added to the page address.
+    Enter your 22-character receipt reference and private recovery code. The recovery code is sent
+    only in the private request header and never added to the page address.
   </p>
 
   <form class="card" novalidate onsubmit={handleTrackSubmit}>
@@ -209,7 +218,8 @@
 
       {#if status.safe_message}
         <div class="notice notice-info">
-          <strong>Reviewer note:</strong> {status.safe_message}
+          <strong>Reviewer note:</strong>
+          {status.safe_message}
         </div>
       {/if}
 
@@ -276,12 +286,17 @@
     <form class="card" novalidate onsubmit={handleFollowUpSubmit}>
       <h2>{copy.followUpHeading}</h2>
       <p class="help-text">
-        Follow-ups enter private review and preserve your original submission. Only an independent assessment can confirm a repair.
+        Follow-ups enter private review and preserve your original submission. Only an independent
+        assessment can confirm a repair.
       </p>
 
       {#if canConfirmOrDispute && claim}
         <div class="notice notice-info">
-          Responding to repair claim <span class="mono">{claim.ref}</span> recorded {formatPhilippineTime(claim.date, lang)}. If a newer repair claim is issued, your observation stays tied to this claim for clarification.
+          Responding to repair claim <span class="mono">{claim.ref}</span> recorded {formatPhilippineTime(
+            claim.date,
+            lang,
+          )}. If a newer repair claim is issued, your observation stays tied to this claim for
+          clarification.
         </div>
       {/if}
 
@@ -363,7 +378,8 @@
     <div class="card">
       <h3>{copy.clearSession}</h3>
       <p class="help-text">
-        Clears the reference, recovery code, and private timeline from this tab. Choose whether to also delete locally saved drafts and queues.
+        Clears the reference, recovery code, and private timeline from this tab. Choose whether to
+        also delete locally saved drafts and queues.
       </p>
       <div class="actions">
         <button

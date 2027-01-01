@@ -339,7 +339,8 @@
 
     {#if !secureRandomAvailable}
       <div class="notice notice-danger" role="alert">
-        <strong>Secure randomness unavailable:</strong> {copy.randomnessUnavailableWarning}
+        <strong>Secure randomness unavailable:</strong>
+        {copy.randomnessUnavailableWarning}
       </div>
     {/if}
 
@@ -353,7 +354,10 @@
       <div class="notice notice-info">
         <strong>Opened from a project link</strong>
         {#if partnerLink.unsupportedDataset}
-          <p>{copy.errUnsupportedDataset} (Received: <span class="mono">{partnerLink.unsupportedDataset}</span>)</p>
+          <p>
+            {copy.errUnsupportedDataset} (Received:
+            <span class="mono">{partnerLink.unsupportedDataset}</span>)
+          </p>
         {:else if partnerLink.dataset && partnerLink.projectKey}
           <p>
             Dataset: <span class="mono">{partnerLink.dataset}</span> · Key:{' '}
@@ -362,7 +366,8 @@
         {/if}
         {#if partnerLink.ignoredUntrustedParams.length > 0}
           <p class="help-text">
-            Unverified link parameters ({partnerLink.ignoredUntrustedParams.join(', ')}) were ignored; Resolba verifies project records on the server.
+            Unverified link parameters ({partnerLink.ignoredUntrustedParams.join(', ')}) were
+            ignored; Resolba verifies project records on the server.
           </p>
         {/if}
         {#if partnerLink.approvedReturnUrl}
@@ -403,8 +408,7 @@
             aria-describedby={fieldErrors['field-site'] ? 'site-help err-site' : 'site-help'}
             aria-invalid={Boolean(fieldErrors['field-site'])}
             value={fields.siteContext}
-            oninput={(e) => patchFields({ siteContext: e.currentTarget.value })}
-          ></textarea>
+            oninput={(e) => patchFields({ siteContext: e.currentTarget.value })}></textarea>
           {#if fieldErrors['field-site']}
             <p id="err-site" class="field-error">{fieldErrors['field-site']}</p>
           {/if}
@@ -417,7 +421,9 @@
             id="field-contract"
             type="text"
             maxlength="120"
-            aria-describedby={fieldErrors['field-contract'] ? 'contract-help err-contract' : 'contract-help'}
+            aria-describedby={fieldErrors['field-contract']
+              ? 'contract-help err-contract'
+              : 'contract-help'}
             aria-invalid={Boolean(fieldErrors['field-contract'])}
             value={fields.claimedContractRef}
             oninput={(e) => patchFields({ claimedContractRef: e.currentTarget.value })}
@@ -506,7 +512,9 @@
             {#if fields.resolvedReference}
               <div class="notice notice-ok" style="margin-top: 0.75rem;">
                 <p>
-                  <strong>{fields.resolvedReference.title ?? fields.resolvedReference.source_key}</strong>
+                  <strong>
+                    {fields.resolvedReference.title ?? fields.resolvedReference.source_key}
+                  </strong>
                 </p>
                 <p>
                   Stage: <span class="badge badge-info">{fields.resolvedReference.stage}</span>
@@ -541,7 +549,9 @@
                     aria-pressed={fields.suggestedPublicId === item.public_id}
                     onclick={() => {
                       patchFields({ suggestedPublicId: item.public_id });
-                      onAnnounce(`Suggested public case ${item.public_id} attached to your report.`);
+                      onAnnounce(
+                        `Suggested public case ${item.public_id} attached to your report.`,
+                      );
                     }}
                   >
                     {copy.suggestObservedToo}
@@ -632,11 +642,12 @@
           <textarea
             id="field-description"
             rows="5"
-            aria-describedby={fieldErrors['field-description'] ? 'desc-help err-description' : 'desc-help'}
+            aria-describedby={fieldErrors['field-description']
+              ? 'desc-help err-description'
+              : 'desc-help'}
             aria-invalid={Boolean(fieldErrors['field-description'])}
             value={fields.description}
-            oninput={(e) => patchFields({ description: e.currentTarget.value })}
-          ></textarea>
+            oninput={(e) => patchFields({ description: e.currentTarget.value })}></textarea>
           {#if showDescCounter}
             <p class="help-text" aria-live="polite">{descLength} / 4,000 characters</p>
           {/if}
@@ -654,7 +665,9 @@
               <input
                 id="field-observed-date"
                 type="date"
-                aria-describedby={fieldErrors['field-observed-date'] ? 'when-help err-when' : 'when-help'}
+                aria-describedby={fieldErrors['field-observed-date']
+                  ? 'when-help err-when'
+                  : 'when-help'}
                 aria-invalid={Boolean(fieldErrors['field-observed-date'])}
                 value={fields.observedDate}
                 oninput={(e) => patchFields({ observedDate: e.currentTarget.value })}
@@ -665,7 +678,9 @@
               <input
                 id="field-observed-time"
                 type="time"
-                aria-describedby={fieldErrors['field-observed-date'] ? 'when-help err-when' : 'when-help'}
+                aria-describedby={fieldErrors['field-observed-date']
+                  ? 'when-help err-when'
+                  : 'when-help'}
                 aria-invalid={Boolean(fieldErrors['field-observed-date'])}
                 value={fields.observedTime}
                 oninput={(e) => patchFields({ observedTime: e.currentTarget.value })}
@@ -742,21 +757,23 @@
         <div class="card" style="margin-top: 1rem;">
           <h3>Save draft on this device?</h3>
           <p class="help-text">
-            Saving stays off by default for shared phones. Stored drafts remain on this device until you send or clear them.
+            Saving stays off by default for shared phones. Stored drafts remain on this device until
+            you send or clear them.
           </p>
           <div class="checkbox-row">
-            <input
-              id="consent-draft"
-              type="checkbox"
-              bind:checked={draftConsentChecked}
-            />
+            <input id="consent-draft" type="checkbox" bind:checked={draftConsentChecked} />
             <label for="consent-draft">{copy.consentDraftLabel}</label>
           </div>
           {#if consentError}
             <p class="field-error" role="alert">{consentError}</p>
           {/if}
           <div class="actions">
-            <button type="button" class="btn btn-primary" disabled={savingDraft} onclick={handleSaveDraftConfirm}>
+            <button
+              type="button"
+              class="btn btn-primary"
+              disabled={savingDraft}
+              onclick={handleSaveDraftConfirm}
+            >
               {savingDraft ? 'Saving draft...' : 'Confirm save draft'}
             </button>
             <button
@@ -829,7 +846,8 @@
     </div>
 
     <div class="notice notice-warn" role="alert">
-      <strong>Shared phone warning:</strong> {copy.sharedPhoneWarning}
+      <strong>Shared phone warning:</strong>
+      {copy.sharedPhoneWarning}
     </div>
 
     {#if !secureRandomAvailable}
@@ -867,18 +885,15 @@
       <div class="card" style="margin-top: 1rem;">
         <h3>Authorize offline queue on this device</h3>
         <p class="help-text">
-          Queueing stores your frozen report and private recovery credential in IndexedDB so you can retry or recover a receipt after restarting the browser.
+          Queueing stores your frozen report and private recovery credential in IndexedDB so you can
+          retry or recover a receipt after restarting the browser.
         </p>
         <div class="checkbox-row">
           <input id="consent-queue" type="checkbox" bind:checked={queueConsentChecked} />
           <label for="consent-queue">{copy.consentQueueLabel}</label>
         </div>
         <div class="checkbox-row">
-          <input
-            id="consent-credential"
-            type="checkbox"
-            bind:checked={credentialConsentChecked}
-          />
+          <input id="consent-credential" type="checkbox" bind:checked={credentialConsentChecked} />
           <label for="consent-credential">{copy.consentCredentialLabel}</label>
         </div>
         {#if consentError}

@@ -146,8 +146,14 @@ function sha256Fallback(data: Uint8Array): string {
       w[i] = view.getUint32(offset + i * 4, false);
     }
     for (let i = 16; i < 64; i += 1) {
-      const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
-      const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+      const s0 =
+        ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^
+        ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^
+        (w[i - 15] >>> 3);
+      const s1 =
+        ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^
+        ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^
+        (w[i - 2] >>> 10);
       w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
     }
 
@@ -188,9 +194,7 @@ function sha256Fallback(data: Uint8Array): string {
     h7 = (h7 + h) >>> 0;
   }
 
-  return [h0, h1, h2, h3, h4, h5, h6, h7]
-    .map((n) => n.toString(16).padStart(8, '0'))
-    .join('');
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((n) => n.toString(16).padStart(8, '0')).join('');
 }
 
 export async function sha256Hex(input: string | Uint8Array | ArrayBuffer): Promise<string> {
@@ -243,7 +247,8 @@ export function isValidOperationKey(value: string): boolean {
  * matching OpenAPI 0.6.0 ReceiptId (`^[A-Za-z0-9_-]{22}$`).
  */
 export function generateReceiptId(): string {
-  const provider = customCryptoProvider ?? (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
+  const provider =
+    customCryptoProvider ?? (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
   const buf = new Uint8Array(17);
   if (provider && typeof provider.getRandomValues === 'function') {
     provider.getRandomValues(buf);

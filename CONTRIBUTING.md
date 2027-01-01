@@ -10,6 +10,32 @@ Use fictional records and placeholders in tracked examples such as `.env.example
 
 Run the [checkout checks](docs/technical/handover.md#check-the-checkout) for changes to the design or specifications. The [B03 checks](docs/technical/testing.md#checks-for-b03) distinguish current automation from the remaining work.
 
+## Pick work on GitHub
+
+Search [open issues](https://github.com/Zyxavy/Resolba/issues) for the backlog ID before opening another. Keep the owner, priority and full acceptance criteria in the [backlog](docs/technical/backlog.md). Use GitHub to record progress, evidence and blockers. Each fellow takes one major issue at a time.
+
+- `ready` means the described local work can start. Move it to `in progress` when you begin.
+- Use `blocked` when a prerequisite prevents the next step. Link the blocking issue and name the owner and evidence needed to resume. When a dependency closes, verify the result and update the label manually.
+- Use `deferred` for optional work awaiting a scope decision. Keep its dependencies visible. Priorities `P0`, `P1` and `P2` describe scope, independent of readiness.
+
+For the [first exercise](docs/technical/phase-6-9.md#phase-7-work-order), @Zyxavy owns the isolated service and storage. @STR4T-coder can test input and retry handling against fictional responses in parallel. Agree on any contract changes together before editing shared examples. Integrate after the receipt and recovery checks pass. Record the revision and results from each fellow's rehearsal.
+
+## Run the checks
+
+Use Python 3.12, uv 0.13.6, Node 22.24 and [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). From the repository root run the following commands and the [checkout checks](docs/technical/handover.md#check-the-checkout).
+
+```sh
+uvx ruff@0.14.10 check .
+uvx ruff@0.14.10 format --check .
+gitleaks git --redact --log-opts=HEAD .
+gitleaks git --pre-commit --staged --redact .
+git diff --cached --check
+```
+
+Apply Python formatting with `uvx ruff@0.14.10 format .`. Keep fixture bytes intact. For the [frontend suite](frontend/README.md#commands), start with a clean checkout and no API overrides. Use `npm ci` to install locked versions. Run `npm audit --audit-level=high` before the remaining checks. Use `npm run format` to fix formatting. Review the resulting diff before staging.
+
+If a secret scan fails, inspect the finding privately. Remove the value and arrange revocation if it was real. Record the reviewer and resolution without the value. A later deletion still leaves the original commit in history.
+
 ## Reviewing Phase 7 changes
 
 1. Use a short branch such as `feat/b06-receipt` for one [implementation stage](docs/technical/phase-6-9.md#phase-7-work-order). Identify the backlog item and test IDs in the pull request. Explain the user-visible failure and how to reproduce it with fictional data.

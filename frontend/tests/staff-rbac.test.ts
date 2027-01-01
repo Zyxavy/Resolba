@@ -31,20 +31,30 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     // South DEO is denied cross-office read and write
     const southRead = await backend.getAgencyCase(southOfficer, CASE_RAILING_ID);
     expect(southRead.status).toBe(403);
-    const southWrite = await backend.transitionCase(southOfficer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      next_state: 'acknowledged',
-      reason: 'Unauthorized cross-office attempt',
-    });
+    const southWrite = await backend.transitionCase(
+      southOfficer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        next_state: 'acknowledged',
+        reason: 'Unauthorized cross-office attempt',
+      },
+    );
     expect(southWrite.status).toBe(403);
 
     // Reviewer reassigns case from North DEO to South DEO -> North immediately loses access!
-    const reassigned = await backend.assignOffice(reviewer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      organization_id: FICTIONAL_ORGS.deoSouth.id,
-      routing_policy_id: '00000000-0000-4000-8000-000000009001',
-      reason: 'Correct district jurisdiction',
-    });
+    const reassigned = await backend.assignOffice(
+      reviewer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        organization_id: FICTIONAL_ORGS.deoSouth.id,
+        routing_policy_id: '00000000-0000-4000-8000-000000009001',
+        reason: 'Correct district jurisdiction',
+      },
+    );
     expect(reassigned.ok).toBe(true);
     expect(reassigned.data!.processing_state).toBe('ready_to_route');
 
@@ -58,20 +68,30 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     const backend = new SimulatedStaffBackend();
     const northOfficer = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[1].userId)!;
 
-    const first = await backend.transitionCase(northOfficer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      next_state: 'acknowledged',
-      reason: 'Acknowledged by Office A',
-    });
+    const first = await backend.transitionCase(
+      northOfficer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        next_state: 'acknowledged',
+        reason: 'Acknowledged by Office A',
+      },
+    );
     expect(first.ok).toBe(true);
     expect(first.data!.version).toBe(3);
 
     // Stale editor still submitting expected_version: 2 gets 409
-    const stale = await backend.transitionCase(northOfficer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      next_state: 'acknowledged',
-      reason: 'Second editor stale save',
-    });
+    const stale = await backend.transitionCase(
+      northOfficer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        next_state: 'acknowledged',
+        reason: 'Second editor stale save',
+      },
+    );
     expect(stale.status).toBe(409);
     expect(stale.error?.code).toBe('stale_version');
   });
@@ -80,11 +100,16 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     const backend = new SimulatedStaffBackend();
     const reviewer = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[0].userId)!;
 
-    const missingMsg = await backend.reviewReport(reviewer, REPORT_RAILING_2, generateOperationKey(), {
-      expected_version: 1,
-      action: 'request_information',
-      reason: 'Need clearer landmark',
-    });
+    const missingMsg = await backend.reviewReport(
+      reviewer,
+      REPORT_RAILING_2,
+      generateOperationKey(),
+      {
+        expected_version: 1,
+        action: 'request_information',
+        reason: 'Need clearer landmark',
+      },
+    );
     expect(missingMsg.status).toBe(422);
 
     // Link report 2 into railing case (v2 -> v3), then split it cleanly
@@ -119,23 +144,33 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
       next_state: 'acknowledged',
       reason: 'Received',
     });
-    const badDup = await backend.transitionCase(northOfficer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 3,
-      next_state: 'agency_closed',
-      reason: 'Duplicate entry',
-      disposition: 'duplicate',
-      evidence_unavailable_reason: 'Duplicate record',
-    });
+    const badDup = await backend.transitionCase(
+      northOfficer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 3,
+        next_state: 'agency_closed',
+        reason: 'Duplicate entry',
+        disposition: 'duplicate',
+        evidence_unavailable_reason: 'Duplicate record',
+      },
+    );
     expect(badDup.status).toBe(422);
 
-    const goodDup = await backend.transitionCase(northOfficer, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 3,
-      next_state: 'agency_closed',
-      reason: 'Duplicate of drainage case',
-      disposition: 'duplicate',
-      evidence_unavailable_reason: 'See retained case',
-      retained_case: { case_id: CASE_DRAIN_ID, version: 4 },
-    });
+    const goodDup = await backend.transitionCase(
+      northOfficer,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 3,
+        next_state: 'agency_closed',
+        reason: 'Duplicate of drainage case',
+        disposition: 'duplicate',
+        evidence_unavailable_reason: 'See retained case',
+        retained_case: { case_id: CASE_DRAIN_ID, version: 4 },
+      },
+    );
     expect(goodDup.ok).toBe(true);
     const closedDup = await backend.getAgencyCase(northOfficer, CASE_RAILING_ID);
     expect(closedDup.data!.verification_state).toBe('not_applicable');
@@ -158,14 +193,19 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     expect(selfVerify.status).toBe(403);
 
     // Independent verifier accepts dispute -> atomically reopens case to in_progress
-    const disputed = await backend.assessResolution(verifier, CASE_DRAIN_ID, generateOperationKey(), {
-      cycle_id: '00000000-0000-4000-8000-000000006001',
-      expected_version: 4,
-      follow_up_ids: [],
-      outcome: 'disputed',
-      rationale: 'Outfall grate remains obstructed after heavy rain.',
-      evidence_ids: [],
-    });
+    const disputed = await backend.assessResolution(
+      verifier,
+      CASE_DRAIN_ID,
+      generateOperationKey(),
+      {
+        cycle_id: '00000000-0000-4000-8000-000000006001',
+        expected_version: 4,
+        follow_up_ids: [],
+        outcome: 'disputed',
+        rationale: 'Outfall grate remains obstructed after heavy rain.',
+        evidence_ids: [],
+      },
+    );
     expect(disputed.ok).toBe(true);
     expect(disputed.data!.processing_state).toBe('in_progress');
   });
@@ -173,7 +213,7 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
   it('C10/C39: keeps selected IDs private and withdraws the old repair after a dispute', async () => {
     const publicClient = new SimulatedResolbaClient();
     const backend = new SimulatedStaffBackend({
-      onWithdraw: id => publicClient.withdrawPublishedCase(id),
+      onWithdraw: (id) => publicClient.withdrawPublishedCase(id),
     });
     const officer = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[1].userId)!;
     const verifier = backend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[3].userId)!;
@@ -181,10 +221,14 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     const [first, second] = backend.reviewContext(verifier, CASE_DRAIN_ID)!.observations;
     expect(first.observation.text).toBe(second.observation.text);
     const cycle = (await backend.getStaffCase(verifier, CASE_DRAIN_ID)).data!.cycle_id!;
-    const assess = (ids: string[]) => backend.assessResolution(
-      verifier, CASE_DRAIN_ID, generateOperationKey(), {
-        cycle_id: cycle, expected_version: 4, follow_up_ids: ids, outcome: 'disputed',
-        evidence_ids: [], rationale: 'The fictional repair remains incomplete.',
+    const assess = (ids: string[]) =>
+      backend.assessResolution(verifier, CASE_DRAIN_ID, generateOperationKey(), {
+        cycle_id: cycle,
+        expected_version: 4,
+        follow_up_ids: ids,
+        outcome: 'disputed',
+        evidence_ids: [],
+        rationale: 'The fictional repair remains incomplete.',
       });
     expect((await assess([first.follow_up_id, first.follow_up_id])).status).toBe(422);
     expect((await assess([REPORT_RAILING_2])).status).toBe(422);
@@ -192,7 +236,7 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     expect((await assess([second.follow_up_id])).ok).toBe(true);
     expect((await assess([first.follow_up_id])).status).toBe(409);
     expect(backend.reviewContext(verifier, CASE_DRAIN_ID)?.assessments).toMatchObject([
-      {cycle_id: cycle, follow_up_ids: [second.follow_up_id], outcome: 'disputed'},
+      { cycle_id: cycle, follow_up_ids: [second.follow_up_id], outcome: 'disputed' },
     ]);
     const history = backend.reviewContext(verifier, CASE_DRAIN_ID)!;
     expect(history.observations).toEqual([]);
@@ -276,49 +320,64 @@ describe('Staff RBAC, cross-office isolation & concurrency (B09, B11, C06–C11,
     const publisher = staffBackend.signInAsFictionalPersona(FICTIONAL_STAFF_ACCOUNTS[4].userId)!;
 
     // Empty summary rejected
-    const emptyRes = await staffBackend.publishCase(publisher, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      expected_publication_version: 0,
-      projection: {
-        public_id: 'footbridge-railing-01',
-        summary: '   ',
-        processing_state: 'routed',
-        disposition: null,
-        verification_state: 'not_applicable',
-        overdue: null,
-        publication_version: 1,
-        events: [],
+    const emptyRes = await staffBackend.publishCase(
+      publisher,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        expected_publication_version: 0,
+        projection: {
+          public_id: 'footbridge-railing-01',
+          summary: '   ',
+          processing_state: 'routed',
+          disposition: null,
+          verification_state: 'not_applicable',
+          overdue: null,
+          publication_version: 1,
+          events: [],
+        },
+        media_approvals: [],
       },
-      media_approvals: [],
-    });
+    );
     expect(emptyRes.status).toBe(422);
 
     // Valid publication becomes visible in public cases
-    const pubRes = await staffBackend.publishCase(publisher, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 2,
-      expected_publication_version: 0,
-      projection: {
-        public_id: 'footbridge-railing-01',
-        summary: 'East railing inspection routed to district office (reviewed summary)',
-        processing_state: 'routed',
-        disposition: null,
-        verification_state: 'not_applicable',
-        overdue: null,
-        publication_version: 1,
-        events: [],
+    const pubRes = await staffBackend.publishCase(
+      publisher,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 2,
+        expected_publication_version: 0,
+        projection: {
+          public_id: 'footbridge-railing-01',
+          summary: 'East railing inspection routed to district office (reviewed summary)',
+          processing_state: 'routed',
+          disposition: null,
+          verification_state: 'not_applicable',
+          overdue: null,
+          publication_version: 1,
+          events: [],
+        },
+        media_approvals: [],
       },
-      media_approvals: [],
-    });
+    );
     expect(pubRes.ok).toBe(true);
     expect((await publicSim.getPublicCase('footbridge-railing-01')).ok).toBe(true);
 
     // Withdrawal immediately hides it from public detail and list
-    const wdRes = await staffBackend.withdrawCase(publisher, CASE_RAILING_ID, generateOperationKey(), {
-      expected_version: 3,
-      publication_version: 1,
-      reason_code: 'privacy_review',
-      correction_instructions: 'Remove withdrawn edition v1.',
-    });
+    const wdRes = await staffBackend.withdrawCase(
+      publisher,
+      CASE_RAILING_ID,
+      generateOperationKey(),
+      {
+        expected_version: 3,
+        publication_version: 1,
+        reason_code: 'privacy_review',
+        correction_instructions: 'Remove withdrawn edition v1.',
+      },
+    );
     expect(wdRes.ok).toBe(true);
     expect((await publicSim.getPublicCase('footbridge-railing-01')).status).toBe(404);
   });
@@ -338,7 +397,9 @@ describe('Lazy-loaded StaffWorkspace UI walkthrough (B11, C09, C13, C23)', () =>
     // Sign in as Officer A (North DEO) -> sees Assigned cases, never Reports
     await fireEvent.click(screen.getByRole('button', { name: /Officer A \(North DEO/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Assigned cases for Example North District Office/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Assigned cases for Example North District Office/i),
+      ).toBeInTheDocument();
     });
     expect(screen.queryByRole('button', { name: /^Reports$/i })).not.toBeInTheDocument();
 
@@ -348,7 +409,9 @@ describe('Lazy-loaded StaffWorkspace UI walkthrough (B11, C09, C13, C23)', () =>
     // Simulate revoked session -> clears private views and returns to sign-in
     await fireEvent.click(screen.getByRole('button', { name: /Simulate revoked session/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Your staff session has expired or been revoked/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Your staff session has expired or been revoked/i),
+      ).toBeInTheDocument();
       expect(screen.getByText(/Sign in with a fictional test role/i)).toBeInTheDocument();
     });
   });

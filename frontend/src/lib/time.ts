@@ -6,12 +6,32 @@
 
 const PHT_OFFSET_MS = 8 * 60 * 60 * 1000;
 const MONTH_NAMES_EN = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 const MONTH_NAMES_FIL = [
-  'Ene', 'Peb', 'Mar', 'Abr', 'May', 'Hun',
-  'Hul', 'Ago', 'Set', 'Okt', 'Nob', 'Dis',
+  'Ene',
+  'Peb',
+  'Mar',
+  'Abr',
+  'May',
+  'Hun',
+  'Hul',
+  'Ago',
+  'Set',
+  'Okt',
+  'Nob',
+  'Dis',
 ];
 
 /**
@@ -34,7 +54,10 @@ export function formatPhilippineTime(iso: string, lang: 'en' | 'fil' = 'en'): st
  * Builds an ISO-8601 timestamp with explicit Philippine offset (+08:00) from date and time fields.
  * Returns null if both are empty, or throws if only one is supplied.
  */
-export function buildObservedAtIso(dateStr: string, timeStr: string): {
+export function buildObservedAtIso(
+  dateStr: string,
+  timeStr: string,
+): {
   value?: string;
   error?: boolean;
 } {

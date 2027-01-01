@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const directory = new URL(process.env.RESOLBA_HTTP_TEST === '1' ? '../dist/http-test/' : '../dist/', import.meta.url);
+const directory = new URL(
+  process.env.RESOLBA_HTTP_TEST === '1' ? '../dist/http-test/' : '../dist/',
+  import.meta.url,
+);
 const read = (path) => readFile(new URL(path, directory));
 const html = (await read('index.html')).toString();
 const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);

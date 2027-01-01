@@ -70,8 +70,10 @@ def main():
     for key in threats:
         if not traces[key]:
             raise ValueError(f"No scenario covers {key}")
-    print(f"Planned coverage: {len(requirements)} requirements, {len(threats)} threats, "
-          f"{len(tests)} scenarios and {len(procedures)} separate procedures.")
+    print(
+        f"Planned coverage: {len(requirements)} requirements, {len(threats)} threats, "
+        f"{len(tests)} scenarios and {len(procedures)} separate procedures."
+    )
 
 
 if __name__ == "__main__":

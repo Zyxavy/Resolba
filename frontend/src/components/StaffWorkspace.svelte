@@ -68,7 +68,9 @@
 
   let review = $state<ReturnType<SimulatedStaffBackend['reviewContext']>>(null);
   let observationIds = $state<string[]>([]);
-  let verifyOutcome = $state<'confirmed' | 'disputed' | 'inconclusive' | 'not_available'>('confirmed');
+  let verifyOutcome = $state<'confirmed' | 'disputed' | 'inconclusive' | 'not_available'>(
+    'confirmed',
+  );
   let verifyRationale = $state('');
 
   // Publisher preview starts with EMPTY summary (staff-screens.md#publish-or-withdraw)
@@ -107,7 +109,8 @@
     if (status === 401) {
       session = null;
       clearPrivateViews();
-      errorNotice = message ?? 'Your staff session expired or was revoked. Private views were cleared.';
+      errorNotice =
+        message ?? 'Your staff session expired or was revoked. Private views were cleared.';
       onAnnounce('Staff session ended and private data cleared.');
       return true;
     }
@@ -583,10 +586,7 @@
     }
   }
 
-  async function handleMembershipDecision(
-    rec: MembershipRecord,
-    action: 'approve' | 'revoke',
-  ) {
+  async function handleMembershipDecision(rec: MembershipRecord, action: 'approve' | 'revoke') {
     if (!session || busy || !isOnline) return;
     busy = true;
     errorNotice = null;
@@ -619,7 +619,7 @@
 
   function orgLabel(orgId?: string): string {
     const match = Object.values(FICTIONAL_ORGS).find((o) => o.id === orgId);
-    return match ? match.name : orgId ?? 'Unassigned';
+    return match ? match.name : (orgId ?? 'Unassigned');
   }
 </script>
 
@@ -629,7 +629,8 @@
   {#if !session}
     <div class="notice notice-info">
       <p>
-        <strong>Online-only staff workspace (fictional test accounts):</strong> Staff credentials stay strictly in memory and are never written to IndexedDB, localStorage, URLs, or service worker caches.
+        <strong>Online-only staff workspace (fictional test accounts):</strong> Staff credentials stay
+        strictly in memory and are never written to IndexedDB, localStorage, URLs, or service worker caches.
       </p>
       <p class="help-text" style="margin-bottom: 0;">
         Choose a fictional role below to verify access boundaries (C06–C13, C23, C39).
@@ -726,7 +727,8 @@
 
     {#if !isOnline}
       <div class="notice notice-danger" role="alert">
-        Lost connection: staff writes are paused and never queued offline. Check the session and versions again before resuming.
+        Lost connection: staff writes are paused and never queued offline. Check the session and
+        versions again before resuming.
       </div>
     {/if}
 
@@ -759,7 +761,8 @@
     {#if activeTab === 'reports'}
       <h2>Reports queue ({reports.length})</h2>
       <p class="help-text">
-        Queue rows omit descriptions, file previews, and contact info. A flag asks for review and never decides truth.
+        Queue rows omit descriptions, file previews, and contact info. A flag asks for review and
+        never decides truth.
       </p>
       {#if reports.length === 0}
         <p>No reports in this queue.</p>
@@ -798,8 +801,10 @@
             <dt>Submitted project reference</dt>
             <dd class="mono">
               {#if selectedReport.submitted_reference}
-                {selectedReport.submitted_reference.dataset}/{selectedReport.submitted_reference.project}
-                (edition: {selectedReport.submitted_reference.source_version ?? 'unknown'}) — Project match pending
+                {selectedReport.submitted_reference.dataset}/{selectedReport.submitted_reference
+                  .project}
+                (edition: {selectedReport.submitted_reference.source_version ?? 'unknown'}) —
+                Project match pending
               {:else}
                 Project match pending (unmatched site-only report)
               {/if}
@@ -810,9 +815,15 @@
             <h4>Suggested case matches (review required)</h4>
             {#each selectedReport.suggestions as sug (sug.case_id)}
               <div class="notice notice-info">
-                <p><strong>Case {sug.case_id.slice(0, 8)} (v{sug.version}):</strong> {sug.reason}</p>
+                <p>
+                  <strong>Case {sug.case_id.slice(0, 8)} (v{sug.version}):</strong>
+                  {sug.reason}
+                </p>
                 {#if sug.conflicting_details}
-                  <p style="margin-bottom: 0;"><strong>Conflict:</strong> {sug.conflicting_details}</p>
+                  <p style="margin-bottom: 0;">
+                    <strong>Conflict:</strong>
+                    {sug.conflicting_details}
+                  </p>
                 {/if}
               </div>
             {/each}
@@ -876,15 +887,20 @@
         <div class="card">
           <h3>Case {selectedStaffCase.public_id} (v{selectedStaffCase.item.version})</h3>
           <p>
-            <strong>Site:</strong> {selectedStaffCase.approved_site}<br />
-            <strong>Office:</strong> {orgLabel(selectedStaffCase.item.organization_id)}<br />
-            <strong>Linked reports:</strong> {selectedStaffCase.report_ids.length}
+            <strong>Site:</strong>
+            {selectedStaffCase.approved_site}<br />
+            <strong>Office:</strong>
+            {orgLabel(selectedStaffCase.item.organization_id)}<br />
+            <strong>Linked reports:</strong>
+            {selectedStaffCase.report_ids.length}
           </p>
 
           <form onsubmit={handleAssignOffice} style="margin-top: 1rem;">
             <h4>Assign / reassign office</h4>
             <p class="help-text">
-              Reassignment immediately revokes write access for {orgLabel(selectedStaffCase.item.organization_id)} and moves the case to ready_to_route.
+              Reassignment immediately revokes write access for {orgLabel(
+                selectedStaffCase.item.organization_id,
+              )} and moves the case to ready_to_route.
             </p>
             <div class="field">
               <label for="assign-org">Responsible district office</label>
@@ -920,7 +936,8 @@
                 </div>
               {/each}
               <p class="help-text">
-                Remaining in current case after split: {selectedStaffCase.report_ids.length - splitSelectedIds.length}
+                Remaining in current case after split: {selectedStaffCase.report_ids.length -
+                  splitSelectedIds.length}
               </p>
               <div class="field">
                 <label for="split-reason">Split reason (required)</label>
@@ -1114,8 +1131,13 @@
 
       {#if review}
         {#each review.pastObservations as item (item.follow_up_id)}
-          <p>Earlier observation for {item.observation.claim_ref}, {formatPhilippineTime(item.received_at, lang)}.
-            {item.observation.text}</p>
+          <p>
+            Earlier observation for {item.observation.claim_ref}, {formatPhilippineTime(
+              item.received_at,
+              lang,
+            )}.
+            {item.observation.text}
+          </p>
         {/each}
         {#each review.assessments as assessment (assessment.expected_version)}
           <p>Previous cycle {assessment.cycle_id}: {assessment.outcome}. {assessment.rationale}</p>
@@ -1130,9 +1152,12 @@
               {item.observation.text}
             </label>
           {/each}
-          <h3>Assess {selectedStaffCase.public_id} (cycle: {selectedStaffCase.cycle_id?.slice(0, 8)})</h3>
+          <h3>
+            Assess {selectedStaffCase.public_id} (cycle: {selectedStaffCase.cycle_id?.slice(0, 8)})
+          </h3>
           <p class="help-text">
-            Responsible office: {orgLabel(selectedStaffCase.item.organization_id)}. Never require a hazardous site visit.
+            Responsible office: {orgLabel(selectedStaffCase.item.organization_id)}. Never require a
+            hazardous site visit.
           </p>
           <div class="field">
             <label for="ver-outcome">Independent assessment</label>
@@ -1145,7 +1170,8 @@
           </div>
           {#if verifyOutcome === 'disputed'}
             <p class="notice notice-warn">
-              An accepted dispute reopens this case to in_progress and starts a new resolution cycle while preserving prior history.
+              An accepted dispute reopens this case to in_progress and starts a new resolution cycle
+              while preserving prior history.
             </p>
           {/if}
           <div class="field">
@@ -1178,7 +1204,8 @@
             (case v{selectedStaffCase.item.version}, publication v{selectedStaffCase.publication_version})
           </h3>
           <p class="help-text">
-            Starts with an empty summary so raw report text and private notes never leak into public projections (C13).
+            Starts with an empty summary so raw report text and private notes never leak into public
+            projections (C13).
           </p>
 
           <form onsubmit={handlePublish}>
@@ -1188,8 +1215,7 @@
                 id="pub-summary"
                 rows="3"
                 placeholder="Write a neutral summary free of personal names, contacts, or raw report text"
-                bind:value={pubSummary}
-              ></textarea>
+                bind:value={pubSummary}></textarea>
             </div>
             <div class="actions">
               <button type="submit" class="btn btn-primary" disabled={!isOnline || busy}>
@@ -1211,7 +1237,8 @@
             <form onsubmit={handleWithdraw} style="margin-top: 1.25rem;">
               <h4>Withdraw publication v{selectedStaffCase.publication_version}</h4>
               <p class="notice notice-warn">
-                Existing downloaded copies can survive withdrawal. After withdrawing, verify the public page, media, and both export formats.
+                Existing downloaded copies can survive withdrawal. After withdrawing, verify the
+                public page, media, and both export formats.
               </p>
               <div class="field">
                 <label for="wd-reason">Reason code</label>
@@ -1231,7 +1258,8 @@
     {:else if activeTab === 'access'}
       <h2>Access memberships ({memberships.length})</h2>
       <p class="help-text">
-        Administrator access grants no report access. Self-grants are rejected and publisher access requires approval by a different authorized reviewer (C23).
+        Administrator access grants no report access. Self-grants are rejected and publisher access
+        requires approval by a different authorized reviewer (C23).
       </p>
 
       {#each memberships as mem (mem.membership_id)}

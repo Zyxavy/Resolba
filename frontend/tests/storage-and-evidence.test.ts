@@ -5,11 +5,7 @@ import {
   generateUuidV4,
   sha256Hex,
 } from '../src/lib/crypto';
-import {
-  detectImageMagicMime,
-  transferSinglePhoto,
-  validatePhotoBytes,
-} from '../src/lib/evidence';
+import { detectImageMagicMime, transferSinglePhoto, validatePhotoBytes } from '../src/lib/evidence';
 import { verifyCaseExport } from '../src/lib/exports';
 import { SimulatedResolbaClient } from '../src/lib/simulator';
 import {
@@ -89,7 +85,11 @@ describe('IndexedDB device storage, consent & migration (C25, C26, C27)', () => 
       queueConsent: true,
       credentialConsent: false,
       retainCredentialAfterSync: false,
-      frozenBody: { category: 'defect', description: 'Loose railing', site_context: 'East footbridge' },
+      frozenBody: {
+        category: 'defect',
+        description: 'Loose railing',
+        site_context: 'East footbridge',
+      },
       frozenToken: generateReportToken(),
       frozenKey: generateOperationKey(),
       createdAt: '2026-12-20T00:00:00Z',
@@ -104,9 +104,13 @@ describe('IndexedDB device storage, consent & migration (C25, C26, C27)', () => 
     // Promote draft atomically with explicit consent
     const validOutbox: OutboxRecord = { ...badOutbox, credentialConsent: true };
     await storage.promoteDraftToOutbox('draft-1', validOutbox);
-    await expect(storage.promoteDraftToOutbox('draft-1', {
-      ...validOutbox, id: 'second-tab', frozenToken: generateReportToken(),
-    })).rejects.toThrow(DeviceStorageError);
+    await expect(
+      storage.promoteDraftToOutbox('draft-1', {
+        ...validOutbox,
+        id: 'second-tab',
+        frozenToken: generateReportToken(),
+      }),
+    ).rejects.toThrow(DeviceStorageError);
     expect(await storage.listDrafts()).toHaveLength(0);
     expect(await storage.listOutbox()).toHaveLength(1);
 
@@ -168,11 +172,13 @@ describe('IndexedDB device storage, consent & migration (C25, C26, C27)', () => 
     expect(outbox[0].intakeMode).toBe('recover');
     expect(outbox[0].status).toBe('result_unknown');
 
-    expect(() => migrateLegacyOutboxRecord({
-      id: 'x',
-      status: 'queued',
-      frozenBody: { category: 'defect', description: 'abcde', site_context: 'x' },
-    })).toThrow(DeviceStorageError);
+    expect(() =>
+      migrateLegacyOutboxRecord({
+        id: 'x',
+        status: 'queued',
+        frozenBody: { category: 'defect', description: 'abcde', site_context: 'x' },
+      }),
+    ).toThrow(DeviceStorageError);
   });
 
   it('surfaces DeviceStorageError gracefully when browser storage is denied (C26)', async () => {
@@ -226,7 +232,10 @@ describe('Evidence validation & independent upload reconciliation (C05, C29, T04
     };
 
     const legacy = await transferSinglePhoto({
-      client: sim, receiptId, token, blob,
+      client: sim,
+      receiptId,
+      token,
+      blob,
       meta: { ...meta, transformation: 'client-validated-copy-v1' },
       onUpdate: () => {},
     });

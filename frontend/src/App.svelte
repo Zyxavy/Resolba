@@ -28,11 +28,7 @@
     type ResolbaApiClient,
   } from './lib/api-client';
   import { SimulatedResolbaClient } from './lib/simulator';
-  import {
-    DeviceStorage,
-    DeviceStorageError,
-    setSimulateStorageDenied,
-  } from './lib/storage';
+  import { DeviceStorage, DeviceStorageError, setSimulateStorageDenied } from './lib/storage';
   import type {
     DraftFormFields,
     DraftRecord,
@@ -155,6 +151,7 @@
   // Active in-memory receipt/submission (works on shared phones without IndexedDB)
   let activeSubmission = $state<OutboxRecord | null>(null);
   let activeSubmissionInStorage = $state(false);
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Only upload handlers read this cache.
   let inMemoryBlobs = new Map<string, Blob>();
 
   // Track view handoff (strictly in-memory — never in URL or history.state)
@@ -232,21 +229,27 @@
         storage.listOutbox(),
       ]);
       drafts = loadedDrafts;
-      outbox = loadedOutbox.map(item => item.status === 'sending'
-        ? { ...item, status: 'result_unknown', hasAttempted: true, intakeMode: 'recover' }
-        : item);
+      outbox = loadedOutbox.map((item) =>
+        item.status === 'sending'
+          ? { ...item, status: 'result_unknown', hasAttempted: true, intakeMode: 'recover' }
+          : item,
+      );
       abandonedDraftIds = storage.findAbandonedDrafts(loadedDrafts).map((d) => d.id);
       storageWarning = null;
     } catch (err) {
       if (err instanceof DeviceStorageError) {
-        storageWarning = err.code === 'schema_unsupported' ? err.message :
-          'Browser storage is unavailable on this device. You can keep editing in this tab and submit online without saving locally.';
+        storageWarning =
+          err.code === 'schema_unsupported'
+            ? err.message
+            : 'Browser storage is unavailable on this device. You can keep editing in this tab and submit online without saving locally.';
       }
     }
   }
 
   onMount(() => {
-    const timer = setInterval(() => { now = Date.now(); }, 1000);
+    const timer = setInterval(() => {
+      now = Date.now();
+    }, 1000);
     updateDocumentTitle(route);
     refreshStorage();
 
@@ -347,9 +350,17 @@
     try {
       for (const id of draft.evidenceIds) {
         const stored = await storage.getEvidenceBlob(id);
-        if (!stored?.meta || stored.ownerId !== draft.id ||
-            stored.meta.transformation !== 'resize-1600-q75-exif-stripped-v1') continue;
-        restored.push({ meta: stored.meta, blob: stored.blob, previewUrl: URL.createObjectURL(stored.blob) });
+        if (
+          !stored?.meta ||
+          stored.ownerId !== draft.id ||
+          stored.meta.transformation !== 'resize-1600-q75-exif-stripped-v1'
+        )
+          continue;
+        restored.push({
+          meta: stored.meta,
+          blob: stored.blob,
+          previewUrl: URL.createObjectURL(stored.blob),
+        });
       }
     } catch {
       clearPhotoPreviewUrls(restored);
@@ -365,7 +376,8 @@
     fields = $state.snapshot(draft.fields);
     editingDraftId = draft.id;
     if (restored.length !== draft.evidenceIds.length) {
-      storageWarning = 'Some saved photos could not be restored. Check the attachments before sending.';
+      storageWarning =
+        'Some saved photos could not be restored. Check the attachments before sending.';
     }
     await navigate('report');
   }
@@ -375,30 +387,40 @@
       await storage.reconcile(item);
       await refreshStorage();
     } catch {
-      cleanupWarning = 'Device storage could not be updated. Private data may remain. Check Saved on this device.';
+      cleanupWarning =
+        'Device storage could not be updated. Private data may remain. Check Saved on this device.';
     }
   }
-
 
   async function executeSend(record: OutboxRecord, persisted: boolean, resume = false) {
     if (!persisted) return sendAttempt(record, false, resume);
     if (!navigator.locks) {
-      cleanupWarning = 'This browser cannot coordinate saved submissions. Keep this report saved and use a supported browser.';
+      cleanupWarning =
+        'This browser cannot coordinate saved submissions. Keep this report saved and use a supported browser.';
       return;
     }
     cleanupWarning = '';
-    await navigator.locks.request('resolba-send-' + record.id, { ifAvailable: true }, async lock => {
-      if (!lock) {
-        cleanupWarning = 'Another tab is checking this report. Check Saved on this device after it finishes.';
-        return;
-      }
-      const current = await storage.getOutboxItem(record.id);
-      if (!current || current.status === 'received' || current.attemptNumber !== record.attemptNumber) {
-        await refreshStorage();
-        return;
-      }
-      await sendAttempt(current, true, resume);
-    });
+    await navigator.locks.request(
+      'resolba-send-' + record.id,
+      { ifAvailable: true },
+      async (lock) => {
+        if (!lock) {
+          cleanupWarning =
+            'Another tab is checking this report. Check Saved on this device after it finishes.';
+          return;
+        }
+        const current = await storage.getOutboxItem(record.id);
+        if (
+          !current ||
+          current.status === 'received' ||
+          current.attemptNumber !== record.attemptNumber
+        ) {
+          await refreshStorage();
+          return;
+        }
+        await sendAttempt(current, true, resume);
+      },
+    );
   }
 
   async function sendAttempt(record: OutboxRecord, persisted: boolean, resume: boolean) {
@@ -416,7 +438,8 @@
       try {
         await storage.beginAttempt(preSend);
       } catch {
-        cleanupWarning = 'Could not record the attempt. Sending stopped. Check Saved on this device.';
+        cleanupWarning =
+          'Could not record the attempt. Sending stopped. Check Saved on this device.';
         return;
       }
     }
@@ -451,7 +474,8 @@
           await storage.deleteDraft(after.sourceDraftId);
           await refreshStorage();
         } catch {
-          cleanupWarning = 'Your saved draft may still be on this device. Check Saved on this device.';
+          cleanupWarning =
+            'Your saved draft may still be on this device. Check Saved on this device.';
         }
       }
     } else if (after.status === 'confirmed_refusal') {
@@ -619,8 +643,10 @@
     if (!activeSubmission || !activeSubmission.receipt) return;
     const current = activeSubmission;
     const version = sessionVersion;
-    const findPhoto = () => activeSubmission?.evidence.find(e => e.clientEvidenceId === clientEvidenceId);
-    const isCurrent = () => version === sessionVersion && current.id === activeSubmission?.id && !!findPhoto();
+    const findPhoto = () =>
+      activeSubmission?.evidence.find((e) => e.clientEvidenceId === clientEvidenceId);
+    const isCurrent = () =>
+      version === sessionVersion && current.id === activeSubmission?.id && !!findPhoto();
     if (!findPhoto()) return;
 
     let blob = inMemoryBlobs.get(clientEvidenceId);
@@ -630,8 +656,12 @@
     }
     if (!isCurrent()) return;
     const meta = findPhoto();
-    if (!meta || (meta.transferState !== 'pending' &&
-        !(retry && (meta.transferState === 'failed' || meta.transferState === 'paused')))) return;
+    if (
+      !meta ||
+      (meta.transferState !== 'pending' &&
+        !(retry && (meta.transferState === 'failed' || meta.transferState === 'paused')))
+    )
+      return;
     if (!blob) {
       cleanupWarning = 'A saved photo is missing. Your written receipt remains valid.';
       return;
@@ -692,13 +722,18 @@
       try {
         await storage.clearAllLocalData();
       } catch {
-        cleanupWarning = 'Could not delete saved data. Private reports may remain on this device. Try again.';
+        cleanupWarning =
+          'Could not delete saved data. Private reports may remain on this device. Try again.';
         await refreshStorage();
         return;
       }
       await refreshStorage();
     }
-    announce(alsoDeleteSaved ? 'All local data cleared from this device.' : 'Private session cleared from this tab.');
+    announce(
+      alsoDeleteSaved
+        ? 'All local data cleared from this device.'
+        : 'Private session cleared from this tab.',
+    );
     if (!stayOnSaved) await navigate('report');
   }
 </script>
@@ -709,7 +744,8 @@
   {#if apiClient.isSimulated}
     {copy.prototypeBanner}
   {:else}
-    Local B07 integration mode ({configuredApiBaseUrl ?? 'custom client'}) — fictional local backend only; live agency delivery remains disabled.
+    Local B07 integration mode ({configuredApiBaseUrl ?? 'custom client'}) — fictional local backend
+    only; live agency delivery remains disabled.
   {/if}
 </div>
 
@@ -804,7 +840,9 @@
           <a
             href="#/cases"
             class="nav-link"
-            aria-current={route === 'cases' || route === 'case_detail' || route === 'data' ? 'page' : undefined}
+            aria-current={route === 'cases' || route === 'case_detail' || route === 'data'
+              ? 'page'
+              : undefined}
             onclick={(e) => {
               e.preventDefault();
               navigate('cases');
@@ -839,7 +877,8 @@
   {#if cleanupWarning}<p role="alert" class="notice notice-warn">{cleanupWarning}</p>{/if}
   {#if !isOnline}
     <div class="notice notice-warn" role="status">
-      <strong>Offline mode:</strong> You can draft reports locally. Sending, project lookup, tracking, and public case history require a connection.
+      <strong>Offline mode:</strong> You can draft reports locally. Sending, project lookup, tracking,
+      and public case history require a connection.
     </div>
   {/if}
 

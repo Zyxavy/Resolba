@@ -39,20 +39,45 @@ export class DeviceStorageError extends Error {
 export function migrateLegacyOutboxRecord(raw: Record<string, unknown>): OutboxRecord {
   const rec: Partial<OutboxRecord> = raw;
   const body = rec.frozenBody;
-  if (!rec.id || !body || typeof body.description !== 'string' || typeof body.category !== 'string' ||
-      !rec.frozenToken || !isValidReportToken(rec.frozenToken) ||
-      !rec.frozenKey || !isValidOperationKey(rec.frozenKey) ||
-      rec.queueConsent !== true || rec.credentialConsent !== true) {
-    throw new DeviceStorageError('Keep the original queue for manual recovery.', 'schema_unsupported');
+  if (
+    !rec.id ||
+    !body ||
+    typeof body.description !== 'string' ||
+    typeof body.category !== 'string' ||
+    !rec.frozenToken ||
+    !isValidReportToken(rec.frozenToken) ||
+    !rec.frozenKey ||
+    !isValidOperationKey(rec.frozenKey) ||
+    rec.queueConsent !== true ||
+    rec.credentialConsent !== true
+  ) {
+    throw new DeviceStorageError(
+      'Keep the original queue for manual recovery.',
+      'schema_unsupported',
+    );
   }
-  const refused = rec.status === 'confirmed_refusal' && rec.lastErrorCode === 'intake_paused' &&
-    rec.requiresManualResume === true && rec.hasAttempted === false && rec.intakeMode === 'submit';
-  const unsent = rec.status === 'queued' && rec.hasAttempted === false && rec.intakeMode === 'submit' &&
-    rec.attemptNumber === 0 && rec.requiresManualResume === false;
+  const refused =
+    rec.status === 'confirmed_refusal' &&
+    rec.lastErrorCode === 'intake_paused' &&
+    rec.requiresManualResume === true &&
+    rec.hasAttempted === false &&
+    rec.intakeMode === 'submit';
+  const unsent =
+    rec.status === 'queued' &&
+    rec.hasAttempted === false &&
+    rec.intakeMode === 'submit' &&
+    rec.attemptNumber === 0 &&
+    rec.requiresManualResume === false;
   const hasAttempted = !refused && !unsent;
   const intakeMode = hasAttempted ? 'recover' : 'submit';
-  const status = rec.status === 'received' && rec.receipt ? 'received'
-    : refused ? 'confirmed_refusal' : unsent ? 'queued' : 'result_unknown';
+  const status =
+    rec.status === 'received' && rec.receipt
+      ? 'received'
+      : refused
+        ? 'confirmed_refusal'
+        : unsent
+          ? 'queued'
+          : 'result_unknown';
 
   return {
     id: rec.id,
@@ -156,7 +181,12 @@ export async function openDeviceDb(dbName = DB_NAME): Promise<IDBDatabase> {
     request.onerror = () => {
       const err = request.error;
       if (migrationFailed) {
-        reject(new DeviceStorageError('Upgrade stopped. Keep the original queue for manual recovery.', 'schema_unsupported'));
+        reject(
+          new DeviceStorageError(
+            'Upgrade stopped. Keep the original queue for manual recovery.',
+            'schema_unsupported',
+          ),
+        );
       } else if (err && err.name === 'VersionError') {
         reject(
           new DeviceStorageError(
@@ -342,7 +372,11 @@ export class DeviceStorage {
    * Converts a draft into a queued outbox record in ONE atomic IndexedDB transaction,
    * removing the draft and re-assigning any evidence blobs to the outbox ID.
    */
-  async promoteDraftToOutbox(draftId: string, record: OutboxRecord, blobs: EvidenceBlobRecord[] = []): Promise<void> {
+  async promoteDraftToOutbox(
+    draftId: string,
+    record: OutboxRecord,
+    blobs: EvidenceBlobRecord[] = [],
+  ): Promise<void> {
     if (!record.queueConsent || !record.credentialConsent) {
       throw new DeviceStorageError(
         'Separate consent for queueing and credential storage is required.',
@@ -388,7 +422,11 @@ export class DeviceStorage {
         const outbox = tx.objectStore(STORE_OUTBOX);
         const current = outbox.get(outboxId);
         current.onsuccess = () => {
-          if (!current.result || current.result.hasAttempted || current.result.status !== 'queued') {
+          if (
+            !current.result ||
+            current.result.hasAttempted ||
+            current.result.status !== 'queued'
+          ) {
             tx.abort();
             return;
           }
@@ -449,8 +487,12 @@ export class DeviceStorage {
         const request = store.get(next.id);
         request.onsuccess = () => {
           const previous: OutboxRecord | undefined = request.result;
-          if (!previous?.queueConsent || !previous.credentialConsent || previous.receipt ||
-              previous.attemptNumber + 1 !== next.attemptNumber) {
+          if (
+            !previous?.queueConsent ||
+            !previous.credentialConsent ||
+            previous.receipt ||
+            previous.attemptNumber + 1 !== next.attemptNumber
+          ) {
             tx.abort();
             return;
           }
@@ -474,11 +516,12 @@ export class DeviceStorage {
         const existing = outbox.get(record.id);
         existing.onsuccess = () => {
           if (!existing.result || existing.result.attemptNumber !== record.attemptNumber) return;
-          const evidence = record.evidence.map(photo =>
+          const evidence = record.evidence.map((photo) =>
             ['reserving', 'reconciling', 'uploading', 'completing'].includes(photo.transferState)
               ? { ...photo, transferState: 'failed' as const }
-              : photo);
-          const pending = evidence.filter(photo => photo.transferState !== 'received');
+              : photo,
+          );
+          const pending = evidence.filter((photo) => photo.transferState !== 'received');
           if (record.receipt && !pending.length) {
             outbox.delete(record.id);
           } else {
@@ -487,7 +530,7 @@ export class DeviceStorage {
           const keys = blobs.index('ownerId').getAllKeys(record.id);
           keys.onsuccess = () => {
             for (const key of keys.result) {
-              if (!pending.some(photo => photo.clientEvidenceId === key)) blobs.delete(key);
+              if (!pending.some((photo) => photo.clientEvidenceId === key)) blobs.delete(key);
             }
           };
         };

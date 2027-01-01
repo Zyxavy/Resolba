@@ -29,9 +29,7 @@ describe('Svelte 5 prototype walkthrough — January demo, accessibility & priva
 
     // Go to Review step and verify shared-phone warning appears before send
     await fireEvent.click(screen.getByRole('button', { name: /Review report/i }));
-    expect(
-      screen.getByText(/Keep this tab open until you get a receipt/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Keep this tab open until you get a receipt/i)).toBeInTheDocument();
 
     // Send report — simulator commits (1 report) then drops reply!
     await fireEvent.click(screen.getByRole('button', { name: /^Send report$/i }));
@@ -128,9 +126,7 @@ describe('Svelte 5 prototype walkthrough — January demo, accessibility & priva
     render(App, { props: { simulator: sim, storage, initialSearch: '' } });
 
     await fireEvent.click(screen.getByRole('button', { name: /Review report/i }));
-    expect(
-      screen.getByText(/Please fix the following before continuing/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Please fix the following before continuing/i)).toBeInTheDocument();
 
     // Open Public cases and verify separate agency-fixed and independent-pending badges
     await fireEvent.click(screen.getByRole('link', { name: /Public cases/i }));

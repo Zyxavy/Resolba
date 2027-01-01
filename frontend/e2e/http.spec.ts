@@ -74,17 +74,21 @@ async function startPhotos(page: Page, count = 1) {
   const calls: string[] = [];
   let status: UploadStatus;
   let release!: () => void;
-  const reservation = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api/v1/reports', route => route.fulfill({ status: 201, json: receipt }));
-  await page.route(/\/api\/v1\/reports\/[^/]+\/evidence(?:\/.*)?$/, async route => {
+  const reservation = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/v1/reports', (route) => route.fulfill({ status: 201, json: receipt }));
+  await page.route(/\/api\/v1\/reports\/[^/]+\/evidence(?:\/.*)?$/, async (route) => {
     const req = route.request();
     const action = req.url().endsWith('/complete') ? 'complete' : req.method();
     calls.push(action);
     if (action === 'POST') {
       const input = req.postDataJSON();
       status = {
-        client_evidence_id: input.client_evidence_id, state: 'reserved',
-        expires_at: '2027-01-01T00:00:00Z', received_bytes: 0,
+        client_evidence_id: input.client_evidence_id,
+        state: 'reserved',
+        expires_at: '2027-01-01T00:00:00Z',
+        received_bytes: 0,
       };
       await reservation;
     } else if (action === 'PUT') {
@@ -100,7 +104,7 @@ async function startPhotos(page: Page, count = 1) {
     const selection = new DataTransfer();
     for (let i = 0; i < n; i++) {
       canvas.width = 16 + i;
-      const image = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+      const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
       if (!image) throw new Error('Could not create test image');
       selection.items.add(new File([image], 'fictional-' + i + '.png', { type: 'image/png' }));
     }
@@ -113,33 +117,46 @@ async function startPhotos(page: Page, count = 1) {
   await expect.poll(() => calls.slice()).toEqual(['POST']);
   const finish = async () => {
     release();
-    await expect.poll(() => page.evaluate(async () =>
-      (await navigator.locks.query()).held?.some(lock => lock.name?.startsWith('resolba-send-')),
-    )).toBe(false);
+    await expect
+      .poll(() =>
+        page.evaluate(async () =>
+          (await navigator.locks.query()).held?.some((lock) =>
+            lock.name?.startsWith('resolba-send-'),
+          ),
+        ),
+      )
+      .toBe(false);
   };
   return { calls, finish };
 }
 
 async function savedCounts(page: Page) {
   return page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>(resolve => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open('resolba-device-db');
       request.onsuccess = () => resolve(request.result);
     });
     const stores = ['outbox', 'evidence_blobs'];
     const tx = db.transaction(stores);
-    const counts = await Promise.all(stores.map(name => new Promise<number>(resolve => {
-      const request = tx.objectStore(name).count();
-      request.onsuccess = () => resolve(request.result);
-    })));
+    const counts = await Promise.all(
+      stores.map(
+        (name) =>
+          new Promise<number>((resolve) => {
+            const request = tx.objectStore(name).count();
+            request.onsuccess = () => resolve(request.result);
+          }),
+      ),
+    );
     db.close();
     return counts;
   });
 }
 
-test('C29: an empty completion response keeps the photo until a verified retry', async ({ page }) => {
+test('C29: an empty completion response keeps the photo until a verified retry', async ({
+  page,
+}) => {
   const { finish, calls } = await startPhotos(page);
-  await page.route('**/evidence/*/complete', route => route.fulfill({ json: {} }), { times: 1 });
+  await page.route('**/evidence/*/complete', (route) => route.fulfill({ json: {} }), { times: 1 });
   await finish();
   await expect(page.getByText('Upload failed')).toBeVisible();
   expect(await savedCounts(page)).toEqual([1, 1]);
@@ -159,7 +176,9 @@ test('C29: dismissing a second photo during upload removes it permanently', asyn
   expect(await savedCounts(page)).toEqual([0, 0]);
 });
 
-test('C29: clearing the session during reservation prevents photo transmission', async ({ page }) => {
+test('C29: clearing the session during reservation prevents photo transmission', async ({
+  page,
+}) => {
   const { finish, calls } = await startPhotos(page);
   await button(page, /Clear this session/i).click();
   await button(page, /Clear tab and delete local device data/i).click();

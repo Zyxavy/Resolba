@@ -89,7 +89,8 @@
     <div class="notice notice-warn">
       <p>{copy.operationGoneMsg}</p>
       <p class="help-text" style="margin-bottom: 0;">
-        Reloading a private screen without its in-memory context never reconstructs private content from the page address.
+        Reloading a private screen without its in-memory context never reconstructs private content
+        from the page address.
       </p>
     </div>
   {:else if activeItem.status === 'received' && activeItem.receipt}
@@ -124,7 +125,8 @@
         </span>
       </p>
       <p class="help-text">
-        Initial intake state: <span class="badge">{activeItem.receipt.triage_state}</span> (agency acknowledgment is separate).
+        Initial intake state: <span class="badge">{activeItem.receipt.triage_state}</span> (agency acknowledgment
+        is separate).
       </p>
     </div>
 
@@ -164,7 +166,8 @@
       <div class="card">
         <h2>Photos (transferred separately from text receipt)</h2>
         <p class="help-text">
-          Your written report receipt above remains valid even if any photo upload fails. Photos stay private pending review.
+          Your written report receipt above remains valid even if any photo upload fails. Photos
+          stay private pending review.
         </p>
         <ul class="photo-list">
           {#each activeItem.evidence as photo (photo.clientEvidenceId)}
@@ -219,11 +222,7 @@
       >
         {copy.trackThisReport}
       </button>
-      <button
-        type="button"
-        class="btn btn-danger"
-        onclick={() => (askDeleteSaved = true)}
-      >
+      <button type="button" class="btn btn-danger" onclick={() => (askDeleteSaved = true)}>
         {copy.clearSession}
       </button>
     </div>
@@ -234,7 +233,8 @@
         <p>{activeItem.lastMessage}</p>
       {/if}
       <p class="help-text" style="margin-bottom: 0;">
-        New intake was paused before Resolba created a report. Choose "{copy.resumeSending}" once intake reopens.
+        New intake was paused before Resolba created a report. Choose "{copy.resumeSending}" once
+        intake reopens.
       </p>
     </div>
 
@@ -260,11 +260,17 @@
     </div>
   {:else if activeItem.lastErrorCode === 'intake_throttled' && activeItem.nextRetryAt}
     <p role="status">Try again after {formatPhilippineTime(activeItem.nextRetryAt, lang)}.</p>
-    <button type="button" class="btn btn-primary" disabled={!isOnline || busy || throttled(activeItem, now)}
-      onclick={() => handleAction(onCheckReceipt)}>
+    <button
+      type="button"
+      class="btn btn-primary"
+      disabled={!isOnline || busy || throttled(activeItem, now)}
+      onclick={() => handleAction(onCheckReceipt)}
+    >
       {activeItem.intakeMode === 'recover' ? copy.checkForReceipt : copy.sendNow}
     </button>
-    <button type="button" class="btn btn-danger" onclick={() => (askDeleteSaved = true)}>{copy.clearSession}</button>
+    <button type="button" class="btn btn-danger" onclick={() => (askDeleteSaved = true)}>
+      {copy.clearSession}
+    </button>
   {:else if activeItem.status === 'result_unknown'}
     <div class="notice notice-warn" role="alert">
       <p><strong>{copy.stateResultUnknown}</strong></p>
@@ -272,7 +278,8 @@
         <p>{copy.recoveryUnresolvedMsg}</p>
       {:else}
         <p>
-          Your submission may have reached Resolba before the reply was lost. Keep this tab open and choose "{copy.checkForReceipt}" to recover the original receipt without filing twice.
+          Your submission may have reached Resolba before the reply was lost. Keep this tab open and
+          choose "{copy.checkForReceipt}" to recover the original receipt without filing twice.
         </p>
       {/if}
       <p class="help-text" style="margin-bottom: 0;">
@@ -301,7 +308,10 @@
       {:else if activeItem.lastMessage}
         <p>{activeItem.lastMessage}</p>
       {:else}
-        <p>This submission could not complete automatically. Check the status before starting a new report.</p>
+        <p>
+          This submission could not complete automatically. Check the status before starting a new
+          report.
+        </p>
       {/if}
     </div>
 
@@ -326,7 +336,8 @@
     <div class="card" style="margin-top: 1rem;">
       <h3>{copy.clearSession}</h3>
       <p class="help-text">
-        Clearing this session removes the in-memory report, recovery code, and previews from this tab. Choose whether to also delete saved items on this device.
+        Clearing this session removes the in-memory report, recovery code, and previews from this
+        tab. Choose whether to also delete saved items on this device.
       </p>
       <div class="actions">
         <button

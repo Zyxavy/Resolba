@@ -47,9 +47,7 @@
   let confirmClearAll = $state(false);
   let busyId = $state<string | null>(null);
 
-  const pendingOutboxCount = $derived(
-    outbox.filter((item) => item.status !== 'received').length,
-  );
+  const pendingOutboxCount = $derived(outbox.filter((item) => item.status !== 'received').length);
 
   function statusLabel(item: OutboxRecord): string {
     switch (item.status) {
@@ -105,12 +103,14 @@
 
   {#if abandonedDraftIds.length > 0}
     <div class="notice notice-warn" role="status">
-      You have {abandonedDraftIds.length} unsent draft(s) older than 7 days. Review or delete them if they are no longer needed.
+      You have {abandonedDraftIds.length} unsent draft(s) older than 7 days. Review or delete them if
+      they are no longer needed.
     </div>
   {/if}
 
   <p class="help-text">
-    Drafts stay on this device and are never sent automatically when you reconnect. Queued items show how many are waiting to send ({pendingOutboxCount} waiting).
+    Drafts stay on this device and are never sent automatically when you reconnect. Queued items
+    show how many are waiting to send ({pendingOutboxCount} waiting).
   </p>
 
   <h2>Drafts ({drafts.length})</h2>
@@ -167,7 +167,7 @@
             {item.frozenBody.site_context ??
               (item.frozenBody.source_reference
                 ? `${item.frozenBody.source_reference.dataset}/${item.frozenBody.source_reference.project}`
-                : item.frozenBody.claimed_contract_ref ?? 'Report')}
+                : (item.frozenBody.claimed_contract_ref ?? 'Report'))}
           </strong>
         </p>
         <p>{item.frozenBody.description}</p>
@@ -262,7 +262,11 @@
         </button>
       {:else}
         <div class="notice notice-danger" role="alert">
-          <p><strong>Confirm permanent removal of all drafts, queued items, and local photo copies?</strong></p>
+          <p>
+            <strong>
+              Confirm permanent removal of all drafts, queued items, and local photo copies?
+            </strong>
+          </p>
           <div class="actions">
             <button
               type="button"
