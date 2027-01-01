@@ -91,9 +91,7 @@ function isSafeErrorBody(val: unknown): val is ApiErrorBody {
   if (!val || typeof val !== 'object') return false;
   const o = val as Record<string, unknown>;
   return (
-    typeof o.code === 'string' &&
-    typeof o.message === 'string' &&
-    typeof o.request_id === 'string'
+    typeof o.code === 'string' && typeof o.message === 'string' && typeof o.request_id === 'string'
   );
 }
 
@@ -206,7 +204,8 @@ export class HttpResolbaClient implements ResolbaApiClient {
   }
 
   submitReport(body: ReportInput, headers: SubmitReportHeaders): Promise<ApiResponse<Receipt>> {
-    if (!isValidOperationKey(headers.idempotencyKey)) return Promise.resolve({ ok: false, status: 400 });
+    if (!isValidOperationKey(headers.idempotencyKey))
+      return Promise.resolve({ ok: false, status: 400 });
     return this.requestJson<Receipt>('/reports', {
       method: 'POST',
       headers: {
@@ -219,7 +218,10 @@ export class HttpResolbaClient implements ResolbaApiClient {
     });
   }
 
-  async getPrivateReportStatus(receiptId: string, token: string): Promise<ApiResponse<PrivateStatus>> {
+  async getPrivateReportStatus(
+    receiptId: string,
+    token: string,
+  ): Promise<ApiResponse<PrivateStatus>> {
     if (!isValidReceiptId(receiptId)) {
       return {
         ok: false,
@@ -310,7 +312,11 @@ export class HttpResolbaClient implements ResolbaApiClient {
     bytes: Uint8Array,
     mime: 'image/jpeg' | 'image/png',
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey) || !isValidPathId(clientEvidenceId)) {
+    if (
+      !isValidReceiptId(receiptId) ||
+      !isValidOperationKey(idempotencyKey) ||
+      !isValidPathId(clientEvidenceId)
+    ) {
       return { ok: false, status: 400 };
     }
     const copy = new Uint8Array(bytes.byteLength);
@@ -336,7 +342,11 @@ export class HttpResolbaClient implements ResolbaApiClient {
     idempotencyKey: string,
     input: UploadCompletion,
   ): Promise<ApiResponse<UploadStatus>> {
-    if (!isValidReceiptId(receiptId) || !isValidOperationKey(idempotencyKey) || !isValidPathId(clientEvidenceId)) {
+    if (
+      !isValidReceiptId(receiptId) ||
+      !isValidOperationKey(idempotencyKey) ||
+      !isValidPathId(clientEvidenceId)
+    ) {
       return { ok: false, status: 400 };
     }
     return this.requestJson<UploadStatus>(

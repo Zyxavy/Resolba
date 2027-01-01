@@ -160,7 +160,8 @@
   <section aria-labelledby="cases-h1">
     <h1 id="cases-h1" tabindex="-1">{copy.publicCasesHeading}</h1>
     <p class="help-text">
-      Approved public summaries are fetched live so withdrawals take effect immediately. Agency decisions and independent checks are shown separately.
+      Approved public summaries are fetched live so withdrawals take effect immediately. Agency
+      decisions and independent checks are shown separately.
     </p>
 
     <div class="actions" style="margin-bottom: 1rem;">
@@ -203,9 +204,7 @@
             <span class="badge badge-info">{officeStateLabel(c)}</span>
             {#if verificationLabel(c)}
               <span
-                class={c.verification_state === 'confirmed'
-                  ? 'badge badge-ok'
-                  : 'badge badge-warn'}
+                class={c.verification_state === 'confirmed' ? 'badge badge-ok' : 'badge badge-warn'}
               >
                 {verificationLabel(c)}
               </span>

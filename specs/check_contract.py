@@ -1,4 +1,5 @@
 """Offline structural checks for fictional API examples. Run with uv run."""
+
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["openapi-spec-validator>=0.7,<0.9", "jsonschema[format]>=4.23,<5", "pyyaml>=6,<7"]
@@ -36,14 +37,19 @@ for path, item in spec["paths"].items():
             for code, response in op["responses"].items():
                 if "$ref" in response:
                     response = spec["components"]["responses"][response["$ref"].split("/")[-1]]
-                assert response["headers"]["Cache-Control"] == {"$ref": "#/components/headers/NoStore"}, (name, code)
+                assert response["headers"]["Cache-Control"] == {"$ref": "#/components/headers/NoStore"}, (
+                    name,
+                    code,
+                )
         if verb in ("post", "put") and auth != "PartnerTLS":
             key = "ReportOperation" if prefix == "reports" else "Idempotency"
             if path == "/reports":
                 key = "IntakeIdempotency"
             assert {"$ref": f"#/components/parameters/{key}"} in op["parameters"], name
             header = spec["components"]["parameters"][key]
-            assert header["required"] and header["in"] == "header" and header["name"] == "Idempotency-Key", name
+            assert header["required"] and header["in"] == "header" and header["name"] == "Idempotency-Key", (
+                name
+            )
             assert header["schema"]["$ref"] == "#/components/schemas/OperationKey", name
 
 
@@ -91,7 +97,12 @@ assert mode["in"] == "header" and mode["required"] and set(mode["schema"]["enum"
 delay = intake["responses"]["429"]["headers"].get("Retry-After")
 assert delay and delay["required"] and delay["schema"] == {"type": "integer", "minimum": 0}, "429 Retry-After"
 for name, responses in {
-    "submitReport": {"201": "Receipt", "200": "Receipt", "429": "IntakeThrottled", "503": "IntakeUnavailable"},
+    "submitReport": {
+        "201": "Receipt",
+        "200": "Receipt",
+        "429": "IntakeThrottled",
+        "503": "IntakeUnavailable",
+    },
     "getPrivateReportStatus": {"200": "PrivateStatus"},
     "getStaffReport": {"200": "StaffReport"},
     "addFollowUp": {"200": "FollowUpResult"},
@@ -103,8 +114,11 @@ for name, responses in {
         body = operations[name]["responses"][code]["content"]["application/json"]
         assert body["schema"]["$ref"] == f"#/components/schemas/{schema}", (name, code)
 for name, schema in {
-    "addFollowUp": "FollowUpInput", "recordCaseUpdate": "CaseUpdateInput",
-    "approveDelivery": "Referral", "publishCase": "Publication", "assessResolution": "AssessmentInput",
+    "addFollowUp": "FollowUpInput",
+    "recordCaseUpdate": "CaseUpdateInput",
+    "approveDelivery": "Referral",
+    "publishCase": "Publication",
+    "assessResolution": "AssessmentInput",
 }.items():
     request = operations[name]["requestBody"]
     body = request["content"]["application/json"]
@@ -137,9 +151,16 @@ for name in ("getPublicMedia", "receivePartnerEvent", "importObservation"):
     assert param["schema"]["$ref"] == "#/components/schemas/PathId", name
 
 # C10 and C39. The date identifies the displayed claim even with an empty timeline.
-claim = dict(examples["PrivateStatus"], triage_state="linked", timeline=[],
-             processing_state="agency_closed", disposition="fixed", verification_state="pending",
-             claim_ref=examples["FollowUpInput"]["claim_ref"], claim_recorded_at="2026-12-21T08:00:00Z")
+claim = dict(
+    examples["PrivateStatus"],
+    triage_state="linked",
+    timeline=[],
+    processing_state="agency_closed",
+    disposition="fixed",
+    verification_state="pending",
+    claim_ref=examples["FollowUpInput"]["claim_ref"],
+    claim_recorded_at="2026-12-21T08:00:00Z",
+)
 check("PrivateStatus", claim)
 for field in ("claim_ref", "claim_recorded_at"):
     check("PrivateStatus", {k: v for k, v in claim.items() if k != field}, False)
@@ -167,8 +188,11 @@ check("Referral", {k: v for k, v in examples["Referral"].items() if k != "assign
 # C13 and C40. The service must still check ownership and match each approved revision.
 publication = examples["Publication"]
 media = {"media_id": "railing-preview", "version": 2}
-approval = {"media_id": media["media_id"], "derivative_version": 2,
-            "evidence_id": examples["AssessmentInput"]["evidence_ids"][0]}
+approval = {
+    "media_id": media["media_id"],
+    "derivative_version": 2,
+    "evidence_id": examples["AssessmentInput"]["evidence_ids"][0],
+}
 illustrated = dict(publication, projection=dict(publication["projection"], media=[media]))
 check("Publication", dict(illustrated, media_approvals=[approval]))
 check("Publication", illustrated, False)
@@ -189,9 +213,13 @@ for schema, sample, field in (
     ("LiaisonContext", examples["LiaisonContext"], "replies"),
 ):
     event = sample[field][0]
-    for patch in ({"type": "response_relayed"}, {"type": "unknown_event"},
-                  {"recipient_link_id": examples["CaseUpdateInput"]["recipient_link_id"]},
-                  {"proof_ref": "private"}, {"claim_ref": "demo-claim-A"}):
+    for patch in (
+        {"type": "response_relayed"},
+        {"type": "unknown_event"},
+        {"recipient_link_id": examples["CaseUpdateInput"]["recipient_link_id"]},
+        {"proof_ref": "private"},
+        {"claim_ref": "demo-claim-A"},
+    ):
         check(schema, sample | {field: [event | patch]}, False)
 
 check("FollowUp", dict(kind="confirmation", text="I saw the repaired railing."))
@@ -208,8 +236,13 @@ for action in ("reject", "refer", "request_information"):
 duplicate = dict(examples["TransitionInput"], disposition="duplicate")
 check("TransitionInput", duplicate, False)
 check("TransitionInput", dict(duplicate, retained_case=examples["ReviewInput"]["target"]))
-partner = dict(examples["PartnerEvent"], status="agency_closed", disposition="duplicate",
-               reason="Same railing", evidence_unavailable_reason="No image")
+partner = dict(
+    examples["PartnerEvent"],
+    status="agency_closed",
+    disposition="duplicate",
+    reason="Same railing",
+    evidence_unavailable_reason="No image",
+)
 check("PartnerEvent", partner, False)
 check("PartnerEvent", dict(partner, retained_case_ref="desk-02"))
 check("PartnerEvent", dict(partner, retained_case_ref=" "), False)
@@ -221,21 +254,34 @@ check("CaseUpdate", note)
 
 # Remove a conditional or mandatory field, then check invalid values separately.
 for schema, field in {
-    "PrivateStatus": "timeline", "UploadInput": "transformation",
-    "ReviewInput": "target", "Proof": "receipt_ref", "PartnerEvent": "revision",
-    "EvidenceDecision": "derivative_version", "MembershipInput": "expires_at",
-    "TransitionInput": "evidence_unavailable_reason", "Publication": "media_approvals",
-    "Withdrawal": "publication_version", "Grouping": "report_ids", "AssessmentInput": "cycle_id",
-    "AgencyCase": "approved_site", "CaseUpdate": "related_event_id",
+    "PrivateStatus": "timeline",
+    "UploadInput": "transformation",
+    "ReviewInput": "target",
+    "Proof": "receipt_ref",
+    "PartnerEvent": "revision",
+    "EvidenceDecision": "derivative_version",
+    "MembershipInput": "expires_at",
+    "TransitionInput": "evidence_unavailable_reason",
+    "Publication": "media_approvals",
+    "Withdrawal": "publication_version",
+    "Grouping": "report_ids",
+    "AssessmentInput": "cycle_id",
+    "AgencyCase": "approved_site",
+    "CaseUpdate": "related_event_id",
 }.items():
     check(schema, {k: v for k, v in examples[schema].items() if k != field}, False)
 
 for schema, patch in [
-    ("Receipt", {"token": "forbidden"}), ("FollowUp", {"disposition": "fixed"}),
-    ("UploadInput", {"bytes": 10000001}), ("UploadCompletion", {"sha256": "short"}),
-    ("Grouping", {"action": "merge"}), ("PartnerReferral", {"receipt_id": "private"}),
-    ("PartnerEvent", {"status": "agency_closed"}), ("TransitionInput", {"disposition": None}),
-    ("TransitionInput", {"next_state": "in_progress"}), ("MembershipDecision", {"expected_version": 0}),
+    ("Receipt", {"token": "forbidden"}),
+    ("FollowUp", {"disposition": "fixed"}),
+    ("UploadInput", {"bytes": 10000001}),
+    ("UploadCompletion", {"sha256": "short"}),
+    ("Grouping", {"action": "merge"}),
+    ("PartnerReferral", {"receipt_id": "private"}),
+    ("PartnerEvent", {"status": "agency_closed"}),
+    ("TransitionInput", {"disposition": None}),
+    ("TransitionInput", {"next_state": "in_progress"}),
+    ("MembershipDecision", {"expected_version": 0}),
 ]:
     check(schema, examples[schema] | patch, False)
 
@@ -256,8 +302,12 @@ check_decisions(case)
 check("CaseExport", export | {"debug": "private"}, False)
 check("PublicCase", case | {"source_reference": case["source_reference"] | {"project_id": "private"}}, False)
 check("PublicCase", case | {"events": [{"report_id": "private", **case["events"][0]}]}, False)
-check("PublicCase", case | {"processing_state": "agency_closed", "disposition": "duplicate",
-                            "verification_state": "confirmed"}, False)
+check(
+    "PublicCase",
+    case
+    | {"processing_state": "agency_closed", "disposition": "duplicate", "verification_state": "confirmed"},
+    False,
+)
 
 columns = "schema_version generated_at public_id publication_version summary source_system dataset source_key source_version stage responsible_organization processing_state disposition verification_state overdue".split()
 with (EXAMPLES / "cases.csv").open(encoding="utf8", newline="") as stream:
@@ -272,4 +322,6 @@ with (EXAMPLES / "cases.csv").open(encoding="utf8", newline="") as stream:
                 value = str(value).lower()
             expected[key] = "" if value is None else str(value)
         assert row == expected
-print(f"Passed {len(operations)} operation checks, {len(examples)} schema examples, negative cases and exports.")
+print(
+    f"Passed {len(operations)} operation checks, {len(examples)} schema examples, negative cases and exports."
+)

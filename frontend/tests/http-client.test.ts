@@ -99,7 +99,10 @@ describe('HttpResolbaClient OpenAPI 0.6.0 wire-contract checks (B07, C03, C04, C
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({ receipt_id: receiptId, triage_state: 'received', timeline: [] }),
-        { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } },
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        },
       ),
     );
     globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -141,7 +144,9 @@ describe('HttpResolbaClient OpenAPI 0.6.0 wire-contract checks (B07, C03, C04, C
   });
 
   it('returns networkError: true on dropped connections so intake stays uncertain (recover mode)', async () => {
-    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof fetch;
     const client = new HttpResolbaClient('http://127.0.0.1:8000/api/v1');
 
     const res = await client.submitReport(

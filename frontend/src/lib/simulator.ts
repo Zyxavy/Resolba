@@ -318,7 +318,8 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
         op.claims.set(update.claimRef, new Date(this.nowProvider()).toISOString());
       }
     }
-    if (op.processingState !== 'agency_closed' || op.disposition !== 'fixed') op.claimRef = undefined;
+    if (op.processingState !== 'agency_closed' || op.disposition !== 'fixed')
+      op.claimRef = undefined;
     if (update.eventSummary) {
       op.timeline.push({
         type: update.processingState === 'agency_closed' ? 'agency_closed' : 'review',
@@ -367,7 +368,8 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
         status: 503,
         error: {
           code: 'lookup_unavailable',
-          message: 'Project lookup is temporarily unavailable. Your reference is preserved for review.',
+          message:
+            'Project lookup is temporarily unavailable. Your reference is preserved for review.',
           request_id: this.nextRequestId(),
         },
       };
@@ -727,17 +729,19 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     }
 
     const hasSite =
-      typeof o.site_context === 'string' && /\S/.test(o.site_context) && o.site_context.length <= 500;
+      typeof o.site_context === 'string' &&
+      /\S/.test(o.site_context) &&
+      o.site_context.length <= 500;
     const hasContract =
       typeof o.claimed_contract_ref === 'string' &&
       /\S/.test(o.claimed_contract_ref) &&
       o.claimed_contract_ref.length <= 100;
     const hasSourceRef = Boolean(
       o.source_reference &&
-        typeof o.source_reference === 'object' &&
-        typeof (o.source_reference as Record<string, unknown>).dataset === 'string' &&
-        typeof (o.source_reference as Record<string, unknown>).project === 'string' &&
-        /\S/.test(String((o.source_reference as Record<string, unknown>).project)),
+      typeof o.source_reference === 'object' &&
+      typeof (o.source_reference as Record<string, unknown>).dataset === 'string' &&
+      typeof (o.source_reference as Record<string, unknown>).project === 'string' &&
+      /\S/.test(String((o.source_reference as Record<string, unknown>).project)),
     );
 
     if (!hasSite && !hasContract && !hasSourceRef) {
@@ -746,7 +750,10 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     return null;
   }
 
-  async getPrivateReportStatus(receiptId: string, token: string): Promise<ApiResponse<PrivateStatus>> {
+  async getPrivateReportStatus(
+    receiptId: string,
+    token: string,
+  ): Promise<ApiResponse<PrivateStatus>> {
     await this.maybeDelay();
     if (this.faults.offline) return { ok: false, status: 0, networkError: true };
 
@@ -763,9 +770,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     }
 
     const op = this.operationsByReceiptId.get(receiptId);
-    const tokenDigest = isValidReportToken(token)
-      ? await keyedTokenDigest(token, this.pepper)
-      : '';
+    const tokenDigest = isValidReportToken(token) ? await keyedTokenDigest(token, this.pepper) : '';
 
     // Wrong token, revoked token, or unknown receipt all return generic 404 (C04, ux.md)
     if (!op || op.revoked || op.tokenDigest !== tokenDigest) {
@@ -789,7 +794,9 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
       ...(op.processingState ? { processing_state: op.processingState } : {}),
       ...(op.verificationState ? { verification_state: op.verificationState } : {}),
       ...(op.disposition !== undefined ? { disposition: op.disposition } : {}),
-      ...(op.claimRef ? { claim_ref: op.claimRef, claim_recorded_at: op.claims.get(op.claimRef) } : {}),
+      ...(op.claimRef
+        ? { claim_ref: op.claimRef, claim_recorded_at: op.claims.get(op.claimRef) }
+        : {}),
     };
 
     return { ok: true, status: 200, data: status };
@@ -816,9 +823,7 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
     }
 
     const op = this.operationsByReceiptId.get(receiptId);
-    const tokenDigest = isValidReportToken(token)
-      ? await keyedTokenDigest(token, this.pepper)
-      : '';
+    const tokenDigest = isValidReportToken(token) ? await keyedTokenDigest(token, this.pepper) : '';
     if (!op || op.revoked || op.tokenDigest !== tokenDigest) {
       return {
         ok: false,
@@ -917,7 +922,11 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
       return {
         ok: false,
         status: 404,
-        error: { code: 'not_found', message: 'Report not found.', request_id: this.nextRequestId() },
+        error: {
+          code: 'not_found',
+          message: 'Report not found.',
+          request_id: this.nextRequestId(),
+        },
       };
     }
 
@@ -1117,7 +1126,11 @@ export class SimulatedResolbaClient implements ResolbaApiClient {
       return {
         ok: false,
         status: 410,
-        error: { code: 'upload_expired', message: 'Upload session expired.', request_id: this.nextRequestId() },
+        error: {
+          code: 'upload_expired',
+          message: 'Upload session expired.',
+          request_id: this.nextRequestId(),
+        },
       };
     }
 

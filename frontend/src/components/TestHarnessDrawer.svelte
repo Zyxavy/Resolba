@@ -68,11 +68,13 @@
 
 <details class="harness-drawer">
   <summary>
-    B25 / January Demo Simulator Controls (Fictional local responses · Reports: {reportCount} · Outbound agency messages: {outboundCount})
+    B25 / January Demo Simulator Controls (Fictional local responses · Reports: {reportCount} · Outbound
+    agency messages: {outboundCount})
   </summary>
 
   <p class="help-text" style="margin-top: 0.5rem;">
-    Use these controls to reproduce the January demonstration and C01–C41 client scenarios locally without a backend or live partner endpoint.
+    Use these controls to reproduce the January demonstration and C01–C41 client scenarios locally
+    without a backend or live partner endpoint.
   </p>
 
   <div class="harness-grid">
@@ -129,7 +131,9 @@
         checked={simulator.faults.throttleNextIntake}
         onchange={(e) => toggleBool('throttleNextIntake', e.currentTarget.checked)}
       />
-      <label for="sim-throttle">Throttle next intake — 429 intake_throttled (Retry-After: 5s)</label>
+      <label for="sim-throttle">
+        Throttle next intake — 429 intake_throttled (Retry-After: 5s)
+      </label>
     </div>
 
     <div class="checkbox-row">
@@ -182,10 +186,7 @@
         value={simulator.faults.failNextUpload}
         onchange={(e) => {
           simulator.faults.failNextUpload = e.currentTarget.value as
-            | 'none'
-            | 'interrupt'
-            | 'expire'
-            | 'reject_corrupt';
+            'none' | 'interrupt' | 'expire' | 'reject_corrupt';
           onSyncFaults();
         }}
       >

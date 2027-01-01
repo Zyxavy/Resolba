@@ -281,7 +281,13 @@ describe('Phase 6.5 Finding 1 & 3 client state machine invariants', () => {
       idempotencyKey: start1.updated.frozenKey,
       mode: start1.modeToSend,
     });
-    rec = applySubmitOutcome(start1.updated, start1.attemptNumber, start1.modeToSend, res1, Date.now());
+    rec = applySubmitOutcome(
+      start1.updated,
+      start1.attemptNumber,
+      start1.modeToSend,
+      res1,
+      Date.now(),
+    );
     expect(rec.status).toBe('confirmed_refusal');
     expect(rec.intakeMode).toBe('submit');
     expect(rec.requiresManualResume).toBe(true);
@@ -298,7 +304,13 @@ describe('Phase 6.5 Finding 1 & 3 client state machine invariants', () => {
       idempotencyKey: start2.updated.frozenKey,
       mode: start2.modeToSend,
     });
-    rec = applySubmitOutcome(start2.updated, start2.attemptNumber, start2.modeToSend, res2, Date.now());
+    rec = applySubmitOutcome(
+      start2.updated,
+      start2.attemptNumber,
+      start2.modeToSend,
+      res2,
+      Date.now(),
+    );
     expect(rec.status).toBe('received');
     expect(sim.getReportCount()).toBe(1);
   });
@@ -377,17 +389,28 @@ describe('Phase 6.5 Finding 1 & 3 client state machine invariants', () => {
     };
     const res = await sim.submitReport(body, { token, idempotencyKey: key, mode: 'submit' });
     expect(res.status).toBe(201);
-    expect(sim.getStoredReportInputForTest(res.data!.receipt_id)?.source_reference?.source_version).toBe(
-      'edition-A',
-    );
+    expect(
+      sim.getStoredReportInputForTest(res.data!.receipt_id)?.source_reference?.source_version,
+    ).toBe('edition-A');
   });
 });
 
 it('C26: only accepts complete and valid receipts', () => {
-  const receipt = {receipt_id: 'AbCdEfGhIjKlMnOpQr_0-9', triage_state: 'received', received_at: '2026-12-31T16:00:00Z'};
+  const receipt = {
+    receipt_id: 'AbCdEfGhIjKlMnOpQr_0-9',
+    triage_state: 'received',
+    received_at: '2026-12-31T16:00:00Z',
+  };
   expect(validReceipt(receipt)).toBe(true);
-  for (const value of [null, {}, {ok:true}, {...receipt,receipt_id:'bad'}, {...receipt,triage_state:'unknown'},
-    {...receipt,received_at:'2026-02-30T08:00:00Z'}, {...receipt,received_at:'2026-02-16'}]) {
+  for (const value of [
+    null,
+    {},
+    { ok: true },
+    { ...receipt, receipt_id: 'bad' },
+    { ...receipt, triage_state: 'unknown' },
+    { ...receipt, received_at: '2026-02-30T08:00:00Z' },
+    { ...receipt, received_at: '2026-02-16' },
+  ]) {
     expect(validReceipt(value)).toBe(false);
   }
 });
@@ -396,18 +419,27 @@ it('C10: preserves a dated observation against an earlier authorized claim', asy
   const sim = new SimulatedResolbaClient();
   const token = generateReportToken();
   const created = await sim.submitReport(JSON.parse(FIXTURE_A), {
-    token, mode: 'submit', idempotencyKey: generateOperationKey(),
+    token,
+    mode: 'submit',
+    idempotencyKey: generateOperationKey(),
   });
   const id = created.data!.receipt_id;
-  sim.advanceReportForTest(id, { processingState:'agency_closed', disposition:'fixed', claimRef:'claim-A' });
+  sim.advanceReportForTest(id, {
+    processingState: 'agency_closed',
+    disposition: 'fixed',
+    claimRef: 'claim-A',
+  });
   const first = (await sim.getPrivateReportStatus(id, token)).data!;
   expect(first.claim_recorded_at).toBeTruthy();
   expect(first.timeline).toEqual([]);
-  sim.advanceReportForTest(id, {claimRef:'claim-B'});
-  const respond = (claim_ref: string) => sim.addFollowUp(id,token,generateOperationKey(), {
-    kind:'dispute',text:'Still damaged.',claim_ref,
-  });
+  sim.advanceReportForTest(id, { claimRef: 'claim-B' });
+  const respond = (claim_ref: string) =>
+    sim.addFollowUp(id, token, generateOperationKey(), {
+      kind: 'dispute',
+      text: 'Still damaged.',
+      claim_ref,
+    });
   expect((await respond('claim-A')).ok).toBe(true);
   expect((await respond('unrelated')).status).toBe(404);
-  expect((await sim.getPrivateReportStatus(id,token)).data?.claim_ref).toBe('claim-B');
+  expect((await sim.getPrivateReportStatus(id, token)).data?.claim_ref).toBe('claim-B');
 });

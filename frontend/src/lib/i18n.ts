@@ -184,7 +184,8 @@ const EN: CopyBundle = {
   categoryDefect: 'Construction defect',
   categoryLocationMismatch: 'The project location looks wrong',
   descriptionLabel: 'What did you notice? (required)',
-  descriptionHelp: 'Write 5 to 4,000 characters. Omit personal names, phone numbers, or private addresses.',
+  descriptionHelp:
+    'Write 5 to 4,000 characters. Omit personal names, phone numbers, or private addresses.',
   whenLabel: 'When did you see it? (optional)',
   whenDateLabel: 'Observation date',
   whenTimeLabel: 'Observation time (Philippine time)',
@@ -204,7 +205,8 @@ const EN: CopyBundle = {
   errDescriptionLong: (excess: number) =>
     `Your description is ${excess} character${excess === 1 ? '' : 's'} over the 4,000-character limit.`,
   errObservedIncomplete: 'Enter the date and time you observed it, or leave both blank.',
-  errUnsupportedDataset: 'That dataset is not supported. Describe the site or choose a supported dataset.',
+  errUnsupportedDataset:
+    'That dataset is not supported. Describe the site or choose a supported dataset.',
 
   suggestionsHeading: 'Approved public cases matching this project',
   suggestObservedToo: 'I observed this too',
@@ -332,7 +334,8 @@ const FIL: CopyBundle = {
   stateDraft: 'Naka-save sa device na ito',
   stateQueued: 'Naghihintay na maipadala',
   stateSending: 'Ipinapadala ang ulat',
-  stateConfirmedRefusal: 'Hindi na-save ng Resolba ang pagpapadalang ito. Narito pa rin ang iyong teksto.',
+  stateConfirmedRefusal:
+    'Hindi na-save ng Resolba ang pagpapadalang ito. Narito pa rin ang iyong teksto.',
   stateResultUnknown: 'Hindi namin makumpirma ang resibo.',
   stateNeedsAttention: 'Kailangan ng pansin',
   stateReceived: 'Natanggap na ng Resolba',
@@ -344,7 +347,8 @@ const FIL: CopyBundle = {
   clearAllLocal: 'Burahin lahat ng lokal na datos',
 
   receiptHeading: 'Resibo ng ulat',
-  receiptSavedPendingOffice: 'Na-save ng Resolba ang iyong ulat. Hindi pa ito kinukumpirma ng tanggapan.',
+  receiptSavedPendingOffice:
+    'Na-save ng Resolba ang iyong ulat. Hindi pa ito kinukumpirma ng tanggapan.',
   saveRecoveryCode: 'I-save ang recovery code',
   trackThisReport: 'Subaybayan ang ulat na ito',
 

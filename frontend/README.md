@@ -10,6 +10,8 @@ Run from `frontend/`:
 
 ```powershell
 npm.cmd ci
+npm.cmd run lint
+npm.cmd run format:check
 npm.cmd run check
 npm.cmd test
 npm.cmd run build
@@ -20,6 +22,8 @@ $env:RESOLBA_HTTP_TEST = '1'
 try { npm.cmd run test:e2e } finally { Remove-Item Env:RESOLBA_HTTP_TEST }
 npm.cmd run dev
 ```
+
+Use `npm.cmd run format` to apply Prettier's changes locally.
 
 The first browser run uses the simulator. The second builds a local HTTP client and intercepts its report requests in Playwright. It checks recovery across tabs, invalid replies and the retry deadline. Both runs use fictional reports.
 

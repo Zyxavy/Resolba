@@ -38,12 +38,12 @@ test('draft image survives edit', async ({ page: p }) => {
   await form(p);
   await p.locator('input[type=file]').evaluate(async (input: HTMLInputElement) => {
     const canvas = document.createElement('canvas');
-    const image = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+    const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     if (!image) throw new Error('Could not create the test image');
     const selection = new DataTransfer();
-    selection.items.add(new File([image], 'fictional.png', {type: 'image/png'}));
+    selection.items.add(new File([image], 'fictional.png', { type: 'image/png' }));
     input.files = selection.files;
-    input.dispatchEvent(new Event('change', {bubbles: true}));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await expect(p.getByText('fictional.png')).toBeVisible({ timeout: 3000 });
   await save(p);
@@ -65,9 +65,40 @@ for (const failDecode of [false, true]) {
         );
         // Synthetic EXIF ImageDescription containing only the word FICTIONAL.
         const exif = [
-          69, 120, 105, 102, 0, 0, 73, 73, 42, 0, 8, 0, 0, 0, 1, 0,
-          14, 1, 2, 0, 10, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0,
-          ...new TextEncoder().encode('FICTIONAL'), 0,
+          69,
+          120,
+          105,
+          102,
+          0,
+          0,
+          73,
+          73,
+          42,
+          0,
+          8,
+          0,
+          0,
+          0,
+          1,
+          0,
+          14,
+          1,
+          2,
+          0,
+          10,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          ...new TextEncoder().encode('FICTIONAL'),
+          0,
         ];
         const original = new Uint8Array([
           255,
@@ -86,9 +117,9 @@ for (const failDecode of [false, true]) {
             throw new Error('Simulated decoder unavailable');
           };
         const selection = new DataTransfer();
-        selection.items.add(new File([original], 'fictional.jpg', {type: 'image/jpeg'}));
+        selection.items.add(new File([original], 'fictional.jpg', { type: 'image/jpeg' }));
         input.files = selection.files;
-        input.dispatchEvent(new Event('change', {bubbles: true}));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
       }, failDecode);
       const preview = page.locator('.photo-thumb');
       if (failDecode) {

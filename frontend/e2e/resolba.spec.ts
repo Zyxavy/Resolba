@@ -233,9 +233,7 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
     await page.getByRole('link', { name: /Staff sign-in/i }).click();
     await page.getByRole('button', { name: /Officer A \(North DEO/i }).click();
 
-    await expect(
-      page.getByText(/Assigned cases for Example North District Office/i),
-    ).toBeVisible();
+    await expect(page.getByText(/Assigned cases for Example North District Office/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /^Reports$/i })).toHaveCount(0);
 
     // Zero staff credentials in localStorage
@@ -243,7 +241,10 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
     expect(lsCount).toBe(0);
 
     // Open assigned referral, trigger concurrent edit -> 409 stale version banner
-    await page.getByRole('button', { name: /Open approved referral/i }).first().click();
+    await page
+      .getByRole('button', { name: /Open approved referral/i })
+      .first()
+      .click();
     await page.getByRole('button', { name: /Simulate concurrent edit/i }).click();
     await page.getByLabel(/Reason for state change/i).fill('Acknowledging referral');
     await page.getByRole('button', { name: /Acknowledge case/i }).click();
@@ -253,9 +254,7 @@ test.describe('Resolba 360px mobile E2E, WCAG 2.2 AA, offline IndexedDB & SW cac
 
     // Simulate revoked session -> clears private views and returns to sign-in
     await page.getByRole('button', { name: /Simulate revoked session/i }).click();
-    await expect(
-      page.getByText(/Your staff session has expired or been revoked/i),
-    ).toBeVisible();
+    await expect(page.getByText(/Your staff session has expired or been revoked/i)).toBeVisible();
     await expect(page.getByText(/Sign in with a fictional test role/i)).toBeVisible();
   });
 });

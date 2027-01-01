@@ -64,13 +64,7 @@ export interface StaffReport {
 }
 
 export type ReviewAction =
-  | 'request_information'
-  | 'restrict'
-  | 'reject'
-  | 'refer'
-  | 'create_case'
-  | 'link'
-  | 'unlink';
+  'request_information' | 'restrict' | 'reject' | 'refer' | 'create_case' | 'link' | 'unlink';
 
 export interface CaseVersion {
   case_id: string;
@@ -141,7 +135,8 @@ export interface AssignmentInput {
 
 export interface OfficeEvent {
   event_id: string;
-  type: 'agency_reply' | 'progress_update' | 'routed' | 'acknowledged' | 'agency_closed' | 'reopened';
+  type:
+    'agency_reply' | 'progress_update' | 'routed' | 'acknowledged' | 'agency_closed' | 'reopened';
   summary: string;
   occurred_at: string;
   recorded_at: string;
@@ -149,12 +144,7 @@ export interface OfficeEvent {
 }
 
 export type AgencyAllowedAction =
-  | 'acknowledge'
-  | 'start_work'
-  | 'agency_reply'
-  | 'progress_update'
-  | 'close'
-  | 'reopen';
+  'acknowledge' | 'start_work' | 'agency_reply' | 'progress_update' | 'close' | 'reopen';
 
 export interface AgencyCase {
   item: CaseItem & { organization_id: string };
