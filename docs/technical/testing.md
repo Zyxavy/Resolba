@@ -196,7 +196,11 @@ Run the [offline contract checks](api.md#try-the-contract) when modifying schema
 
 The [GitHub workflow](../../.github/workflows/frontend-ci.yml) runs both [checkout checks](handover.md#check-the-checkout) and the frontend suite on pull requests targeting `main` and pushes to `main`, `feat/**` and `str4t-coder/**`. It includes documentation changes. A missing interpreter, failed dependency install or skipped check leaves the result open. B03 still needs backend setup and migration checks. Verify branch protection separately.
 
-For C23 and T12, scan proposed changes for secrets and review locked dependencies. Check the scanner with a harmless test marker. Keep secret values out of logs and failure reports. Record who reviewed each finding and how the team resolved it. Use fictional fixtures without partner credentials or delivery access. Before requiring these checks, verify that an invalid fixture fails the build and its correction passes.
+The first job verifies Gitleaks against a generated marker, scans the history reachable from the checkout with redaction enabled and runs Ruff before the specification checks. The second job requires the first to pass. It runs the npm audit, ESLint, Prettier, type checks, unit tests, build, size budget and both Playwright suites. See the [local commands](../../CONTRIBUTING.md#run-the-checks).
+
+Only a successful push build on `main` saves a simulator artifact for seven days. CI builds it with an empty API setting and excludes the HTTP test build. Download the archive from the workflow run, extract it and run `python -m http.server 4173 --bind 127.0.0.1` in the directory containing `index.html`. There is no deployment job. A real rollout still requires the [release checks](#release-checks), an approved operator and a tested recovery procedure.
+
+For C23 and T12, review locked dependencies. Keep secret values out of logs and failure reports. Record who reviewed each finding and how the team resolved it. Use fictional fixtures without partner credentials or delivery access. Before requiring these checks, verify that an invalid fixture fails the build and its correction passes.
 
 ### Checks for the application
 
