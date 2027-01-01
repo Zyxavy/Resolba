@@ -194,7 +194,7 @@ Run the [offline contract checks](api.md#try-the-contract) when modifying schema
 
 ### Checks for B03
 
-The repository has local checks. B03 will configure continuous integration. On proposed changes and pushes to the protected branch, run both [checkout checks](handover.md#check-the-checkout) on a clean checkout. Include edits to Markdown, examples, lockfiles and the checkers themselves. A missing interpreter, failed dependency install or skipped required check leaves the result open.
+The [GitHub workflow](../../.github/workflows/frontend-ci.yml) runs both [checkout checks](handover.md#check-the-checkout) and the frontend suite on pull requests targeting `main` and pushes to `main`, `feat/**` and `str4t-coder/**`. It includes documentation changes. A missing interpreter, failed dependency install or skipped check leaves the result open. B03 still needs backend setup and migration checks. Verify branch protection separately.
 
 For C23 and T12, scan proposed changes for secrets and review locked dependencies. Check the scanner with a harmless test marker. Keep secret values out of logs and failure reports. Record who reviewed each finding and how the team resolved it. Use fictional fixtures without partner credentials or delivery access. Before requiring these checks, verify that an invalid fixture fails the build and its correction passes.
 

@@ -1,5 +1,7 @@
 # Frontend architecture and verification research brief
 
+Historical snapshot. The measurements below predate the merge. Use the [merged results](../planning/b25-test-record.md#merged-prototype) for the current prototype and the [Phase 6.9 review](../../adr/phase-6-9.md) for the status of the technology choices.
+
 Prepared by @STR4T-coder on 30 December 2026 (status: **Proposed** working research for @Zyxavy and mentor review).
 
 This brief consolidates the assigned frontend architecture, offline privacy, and geospatial/photo verification research against Resolba's existing [requirements](../../technical/requirements.md), [architecture decisions](../../adr/README.md), [security threat model](../../technical/security.md), [verification rules](../../technical/verification.md), and [experiment plans](../../technical/experiments.md). All examples are fictional. No live agency data, partner endorsement, or production hosting quote is implied.

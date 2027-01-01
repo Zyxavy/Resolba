@@ -1,6 +1,6 @@
 # Resolba inception report
 
-Working draft for the BetterGovPH Fellowship, 29 December 2026. The proposed submission date is 29 January 2027. The team still needs the official format, submission channel and assessment criteria.
+Working draft for the BetterGovPH Fellowship, revised 1 January 2027. The proposed submission date is 29 January 2027. The team still needs the official format, submission channel and assessment criteria.
 
 ## The problem we want to test
 
@@ -30,7 +30,7 @@ The proposed release includes an accessible mobile form, offline recovery, basic
 
 ## Work completed and work remaining
 
-The team chose Svelte 5. We have a draft interface contract, a proposed database schema, screen specifications and an acceptance plan. The [database guide](../../technical/database.md#local-checks) records a local check of the schema. The [contract guide](../../technical/api.md#try-the-contract) describes the checks on fictional examples. We have yet to demonstrate a running submission, partner exchange, field test or live deployment.
+On 31 December we merged a Svelte 5 prototype. We recovered a fictional receipt after a simulated interruption. The [test record](b25-test-record.md#merged-prototype) lists the browser results. The [database guide](../../technical/database.md#local-checks) records a separate check of the proposed schema. We still need to demonstrate recovery after a database commit, partner exchange, field testing and live deployment.
 
 @Zyxavy leads project coordination, source records, backend implementation and agency exchange. @STR4T-coder leads the mobile interface, accessibility, shared-device privacy and security checks. Both fellows will review the release, test recovery and prepare the handover.
 

@@ -1,5 +1,7 @@
 # Getting to know Resolba
 
+The [January 4 brief](planning/january-4.md) includes a five-minute rehearsal, a capacity review and questions for mentors.
+
 Our [footbridge example](workflows/case-workflow.md) shows why we handle reports and cases separately. Three residents report two defects on one bridge. Each resident gets a private receipt, and the office can respond once per defect.
 
 Our [panel questions](overview/panel-questions.md) cover partner access, anonymous reporting, abuse prevention and what satellite imagery can tell us.

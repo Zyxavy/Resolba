@@ -2,7 +2,7 @@
 
 Our first test is a lost connection. A resident submits a fictional report. We save it, then interrupt the connection before the receipt reaches the phone. When the resident retries, they should get the original receipt. We should find exactly one report in the database.
 
-@Zyxavy will build the intake and retry logic. @STR4T-coder will build the form and recovery screen and check what a second person can see on a shared phone. We'll test the two parts together against [C03 and C28](../../technical/testing.md). A changed submission must produce a conflict. A different recovery code must never open the first report.
+@Zyxavy will build the intake and retry logic. @STR4T-coder will connect the existing form and recovery screen and check what a second person can see on a shared phone. We'll test both parts together against [C03 and C28](../../technical/testing.md). A changed submission must produce a conflict. A different recovery code must never open the first report.
 
 ## December coordination plan
 
@@ -13,6 +13,8 @@ For the rest of December, @Zyxavy will review the [Inception Report draft](incep
 Before January, we'll review [Q01 through Q10](../overview/stakeholders.md) and agree on our available hours. For Q10, @Zyxavy will bring the [scope decisions](mentor-decisions.md) to mentors. Record each proposed change, owner, approval status, date, evidence and effect on capacity in the decision issue. Retain the original commitment until a change is approved.
 
 ## Capacity check
+
+The [January 4 brief](january-4.md#time-after-the-merge) compares the original estimate below with two possible savings after PR 1. Replace those examples with the fellows' remaining estimates after review.
 
 Our preliminary 16 December estimate counts 22 required items. Fourteen medium items take 42 to 70 person-days. Seven large items take 42 to 70. One small item takes 1 to 2. That totals **85 to 142 person-days**. We'll count joint estimates as total labor across both people. We still need to confirm that assumption.
 
@@ -43,6 +45,6 @@ We'll use the [post-pilot experiments](stretch-goals.md) to price and sequence o
 
 We'll ask mentors to defer B24, B23, B22, B21, B20 and B29 first unless formal uploads are mandatory. Our plan keeps B25 through B28 and limits B19 to manual review if required. Starting with one office and one dataset lets us preserve accessibility, safety, evidence checks, documented interfaces and the field goal. If access stalls, we'll show the sandbox and interface contract and tell mentors promptly.
 
-We'll spend one or two person-days on the [Svelte 5 prototype](../../technical/testing.md#svelte-5-prototype-and-performance-checks) under B25. Record the phone, build size, simulated responses and any missing evidence. @STR4T-coder can start B04 with fictional records while @Zyxavy works on the receipt. Repeat the offline tests with the integrated service under B17.
+The [B25 record](b25-test-record.md#merged-prototype) covers the browser and bundle checks. Use the remaining device allowance to record the phone, network, task results and gaps. @STR4T-coder can continue B04 with fictional records while @Zyxavy works on the receipt. Repeat the offline tests with the integrated service under B17.
 
 See the [glossary](../../glossary.md) for terms and abbreviations.

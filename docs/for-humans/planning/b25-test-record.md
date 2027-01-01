@@ -1,5 +1,20 @@
 # B25 Svelte 5 prototype and client test record
 
+## Merged prototype
+
+On 31 December 2026 the team merged [PR 1](https://github.com/Zyxavy/Resolba/pull/1) as `ca377ef`. Its files match the reviewed commit `8f879a8`. The earlier environment and measurements below remain a historical record.
+
+| Check on the reviewed build | Result and limits |
+|---|---|
+| Clean build and unit tests | Svelte reported zero errors and warnings. All 51 unit tests passed. Both GitHub checks passed. |
+| Chromium at 360 pixels | All 11 simulator tests and six intercepted HTTP tests passed. The browser ran real IndexedDB and service worker operations. The tests used fictional data. |
+| C29 regression checks | Three tests failed on `699b817` and passed on `8f879a8`. They cover an empty completion reply, dismissal during upload and clearing a session before transmission. |
+| N09 initial route | The build measured 67.43 KB of compressed JavaScript within 70.46 KB total using gzip. The limits are 100 KB and 200 KB respectively. |
+
+Repeat the [frontend commands](../../../frontend/README.md#commands) on the revision under review. @STR4T-coder owns the phone and accessibility checks. Both fellows own the integrated retest. The [readiness review](../../technical/phase-6-9.md) lists outstanding work.
+
+## Earlier prototype record
+
 Maintained by @STR4T-coder following [testing.md#record-a-result](../../technical/testing.md#record-a-result) and [testing.md#svelte-5-prototype-and-performance-checks](../../technical/testing.md#svelte-5-prototype-and-performance-checks).
 
 > **Important status boundary:** Every automated pass below ran against **simulated local server responses** (`SimulatedResolbaClient` / `SimulatedStaffBackend` or mocked `fetch`), with zero external agency or partner connections. Per [testing.md](../../technical/testing.md#release-checks), simulated results record prototype behavior under `B04`/`B25` only and **cannot** close integrated release checks (`B07`, `B17`, `G2`).

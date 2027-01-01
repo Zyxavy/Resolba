@@ -53,13 +53,15 @@ Record the build, actual hours, observed results and remaining work. If only fix
 
 ## First implementation task
 
+Follow the [Phase 7 work order](phase-6-9.md#phase-7-work-order). Start with a local service and a disposable database. The merged client already exercises the form and recovery action with simulated replies.
+
 Use the [draft storage changes](database.md#storage-changes-for-draft-06) before planning any migration. @Zyxavy owns the storage and receipt path. @STR4T-coder owns the form, recovery action and device privacy. Either fellow should be able to repeat the other's demonstration. The table covers the subsequent backlog as well as the January exercise.
 
 | Work | What to prepare | Evidence to keep |
 |---|---|---|
 | B03, B05 | Set up the local service and versioned migrations. Add a configuration example with placeholders, fictional records and a local desk that records attempted sends. | Document installation, startup, reset and test commands when they exist. Verify that no request can leave the test environment for a partner. |
 | B06, B27 | Use the [two equivalent requests](testing.md#receipt-and-unmatched-intake-fixtures) and the [recovery rules](offline-protocol.md#processing-order). Generate credentials in memory. Save the report and replay record together. | Show the first commit, stable receipt time and report count. Exclude credentials and private fields from test output. |
-| B04, B25 | Build the [Svelte 5 form](ux.md#report-form) with fictional responses. Test the shared-phone warning and foreground recovery. | Record device results and simulated responses separately. |
+| B04, B25 | Run the [existing form](../../frontend/README.md) on a representative phone. Check keyboard use, screen reader announcements, zoom, the shared-phone warning and foreground recovery. | Record device results and simulated responses separately. |
 | B07 | Connect the form to the local service. Interrupt the reply after the transaction commits. Choose "Check for receipt" in the same tab. | Verify one report, the original receipt and zero external deliveries. Repeat with an edited request and a different credential. |
 | B26 through B28 | Repeat after a consented restart, denied storage and an interrupted attachment. | Record C25 through C29 on the integrated build under B17. |
 

@@ -1,6 +1,6 @@
 # Resolba design and delivery handbook
 
-Updated on 30 December 2026 after the Phase 6.75 review.
+Updated on 1 January 2027 after the Phase 6.9 review.
 
 Resolba is a proposed service for following Philippine public works reports. Residents keep private receipts. Offices can answer related reports together. The public timeline separates the office's decision from an independent check of the repair.
 
@@ -12,6 +12,8 @@ Resolba is a proposed service for following Philippine public works reports. Res
 - The [glossary](docs/glossary.md) explains the terms and identifiers. The [decision log](docs/adr/README.md) records proposals, alternatives and reasons to revisit them.
 
 ## After onboarding
+
+Use the [January 4 brief](docs/for-humans/planning/january-4.md) to rehearse the local demo and review team hours. The [readiness review](docs/technical/phase-6-9.md) compares the merged Svelte frontend with the draft contract and orders the first backend tasks. The [technology choices](docs/adr/phase-6-9.md) explain the alternatives and which proposals still need a decision.
 
 Start with the [January demonstration](docs/technical/handover.md#january-demonstration). It covers one fictional report, a lost reply and a refused first send. The [Phase 6.75 review](docs/technical/handover.md#phase-675-review) separates the checks that run today from the work that needs an application or operator. Review the [storage changes](docs/technical/database.md#storage-changes-for-draft-06) before using the SQL baseline.
 

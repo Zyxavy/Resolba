@@ -1,5 +1,7 @@
 # Implementation decisions for the prototype
 
+Read the [Phase 6.9 audit](phase-6-9.md#client-and-contract-audit) before connecting the browser. The [technology comparison](../adr/phase-6-9.md) explains the proposed local tools and the alternatives.
+
 ## Decisions before the first migration
 
 1. @Zyxavy owns the [data model](domain-model.md). Preserve the submitted reference even when lookup fails. Store source version and fiscal year with the dataset. A name match suggests a review. Only a reviewer can link an award or select the recipient.

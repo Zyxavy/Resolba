@@ -39,7 +39,7 @@ The team drafted these records on 11 December 2026. Only the [Svelte 5 choice in
 
 On 29 December 2026 the team confirmed Svelte 5 for Resolba. @STR4T-coder leads frontend work. B25 now tests one prototype within the original two person-day limit. B04 can start with fictional categories. Neither task requires a React build.
 
-TypeScript remains proposed. The team has yet to choose whether to use SvelteKit for routing and rendering. Check the hosting and handover requirements before making that decision. Record the build, device, failures and outstanding measurements under [B25](../technical/backlog.md). Revisit the frontend choice if residents cannot complete the offline tasks, the build misses its performance targets after fixes or the operator cannot maintain it.
+The merged prototype uses TypeScript and Vite. The team has yet to choose whether to use SvelteKit for routing and rendering. Check the hosting and handover requirements before making that decision. The [Phase 6.9 comparison](phase-6-9.md) records the choices and alternatives. Record the build, device, failures and outstanding measurements under [B25](../technical/backlog.md). Revisit the frontend choice if residents cannot complete the offline tasks, the build misses its performance targets after fixes or the operator cannot maintain it.
 
 The team has no comparative benchmark or partner endorsement to report. The choice leaves the accessibility, privacy and offline requirements in force.
 

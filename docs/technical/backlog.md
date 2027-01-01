@@ -2,6 +2,8 @@
 
 ## Reporting checkpoints
 
+The [Phase 6.9 record](phase-6-9.md#what-the-merge-established) tracks partial progress after PR 1. Keep the original dependencies and completion criteria below. A site-only demonstration can exercise part of B06 before the full B05 importer exists. Record the outstanding importer work separately.
+
 Use the [tentative submission dates](../for-humans/planning/deliverables.md) for planning. For the Inception Report, record progress on B01 through B04, the decisions still open and the staffing gap. For the Progress Report, attach test results for the implemented workflow and list any simulated exchanges. For the Final Output, document field results, the deployed version and handover. A passing local test cannot establish live deployment.
 
 ## Estimates and dependencies

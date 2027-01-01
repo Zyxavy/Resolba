@@ -19,6 +19,8 @@ For frontend work, use the [resident and public screens](ux.md), [staff screens]
 
 ## Build and release
 
+Start with the [Phase 6.9 readiness review](phase-6-9.md). It records the client gaps, migration order and evidence for each Phase 7 commit. The [stack comparison](../adr/phase-6-9.md) distinguishes the running prototype from proposals for the service.
+
 The [developer handover](handover.md) covers checkout checks and the first local receipt test. The [evaluation plan](../for-humans/planning/evaluation.md) explains how to compare the resident and staff tasks with existing practice.
 
 Run `python specs/check_coverage.py` to check the links between [requirements](requirements.md), [backlog items](backlog.md) and [acceptance tests](testing.md). The [release review](testing.md#review-the-release) explains which results require a running build or an authorized pilot.
