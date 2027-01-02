@@ -9,9 +9,22 @@ docker compose exec -T api python -m mypy --cache-dir=/dev/null
 docker compose exec -T api python -m pytest
 ```
 
-Expect revision `0001_postgis` at head, no mypy errors and five passing tests. The image contains a copy of the code. Rebuild it after editing the backend. The [mypy configuration](pyproject.toml) checks the service, migrations and tests in strict mode. The container runs as an unprivileged user, so the command disables cache writes in the application directory.
+Expect revision `0003_receipts` at head and no mypy errors. The image contains a copy of the code. Rebuild it after editing the backend. The [mypy configuration](pyproject.toml) checks the service, migrations and tests in strict mode. The container runs as an unprivileged user, so the command disables cache writes in the application directory.
 
-The tests call the running API over loopback, check that intake is closed, query a fictional point in PostGIS as `resolba_api` and reject an external database address. The rollback test commits one row in a temporary table. A duplicate key then aborts a second transaction. The same connection must see only the first row. Closing the connection removes the table. Phase 7.2 still needs rollback tests against the report, access and replay records.
+The tests call the running API over loopback, check that intake is closed, query a fictional point in PostGIS as `resolba_api` and reject an external database address. The [receipt tests](tests/test_receipts.py) try to commit incomplete reports and race two connections. The [registry tests](tests/test_registry.py) preserve edition history and exercise competing mappings.
+
+## Rehearse a populated upgrade
+
+Use a fresh disposable Compose project. The [upgrade check](tests/check_upgrade.py) stops if it finds an Alembic version table. It seeds a fictional mapping at revision 0002, forces a table collision in 0003 and verifies rollback. It then applies 0003 and checks policy locking with separate sessions.
+
+```sh
+docker compose -p resolba-upgrade build api
+docker compose -p resolba-upgrade run --rm -T api python -m tests.check_upgrade
+docker compose -p resolba-upgrade up --wait --wait-timeout 150
+docker compose -p resolba-upgrade exec -T api python -m pytest
+```
+
+The rehearsal creates cluster-wide roles in the disposable database container. Use a separate cluster for each installation. Only remove the rehearsal volumes after confirming that the project contains no other work.
 
 ## What runs
 
@@ -37,7 +50,7 @@ docker compose exec -T api python -c "import http.client as h; c=h.HTTPConnectio
 
 Use `docker compose down` to stop and retain the database. **`docker compose down -v` deletes the local project's database and socket volumes.** For a clean reset or failed bootstrap, check that the project is disposable, remove its volumes and repeat the three startup commands. Use a unique Compose project name with `-p` on every command if you run multiple copies.
 
-For the [Phase 7 work order](../docs/technical/phase-6-9.md#phase-7-work-order), record the revision, tool versions, test counts and reset result. The first storage migration and durable receipt tests remain open.
+See the [Phase 7 work order](../docs/technical/phase-6-9.md#phase-7-work-order) for the remaining API and browser checks.
 
 ## Step 3 local verification
 

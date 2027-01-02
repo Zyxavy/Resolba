@@ -14,6 +14,19 @@ On 2 January 2027, the [intake protocol suite](../../frontend/tests/intake-proto
 
 The tests supply fictional HTTP responses through a fetch stub. The client now checks the intake error fields before treating a reply as a refusal. A valid delayed receipt confirms the same frozen operation even after recovery starts. Older refusals leave the current attempt unchanged. These results cover the client and state transitions. Database recovery still needs an integrated run.
 
+## Step 4 storage run
+
+On 2 January 2027, the local PostgreSQL 17.12 run exercised storage separately from the API. The Audit column preserves the earlier baseline.
+
+| Checks | Observed result | Remaining work |
+|---|---|---|
+| EC049 through EC058 | [Receipt fixtures](../../backend/tests/test_receipts.py) verified one winning write per scope, independent secrets, rollback of partial writes, disconnect, reconnect, deadlock and lock timeout. | Verify HTTP outcomes and client recovery in Step 5. |
+| EC059 through EC064 | PostgreSQL enforced receipt format, case sensitivity, matching access and private read denial. The [upgrade rehearsal](../../backend/tests/check_upgrade.py) preserved the prior revision after a forced collision and retained the mapping on retry. | Repeat on the selected host. |
+| EC066 | A shared policy lock blocked the switch until the first transaction finished. The next reader saw the new version. | Race actual first submissions across rotation. The lock check alone cannot prove deduplication. |
+| EC087 through EC090, EC092 and EC094 | Site-only rows and submitted snapshots retained their values. [Registry fixtures](../../backend/tests/test_registry.py) preserved leading zeros and separate sources. Concurrent mapping changes left one current link. | Exercise the importer, conflicting lookup decisions and browser flow separately. |
+
+An isolated restore into a second database on the same disposable cluster preserved the fictional mapping for `00042`. The public reader still could not read private reports. This used existing cluster roles and did not test independent recovery history, media or the N05 recovery target.
+
 ## Error responses
 
 @STR4T-coder owns B07. Start a fresh submit for each row. Use a JSON object with a nonblank message and request identifier. Use `intake_paused` for 503 and `intake_throttled` for 429 with a 45-second delay. Change only the listed field. Check the next mode against the [contract](../../specs/openapi.yaml) and [retry rules](offline-protocol.md#decide-what-to-send-next). The valid controls check mode only. A pause also needs manual resumption in the integrated test.

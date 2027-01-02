@@ -2,9 +2,19 @@
 
 The [SQL baseline](../../specs/schema.sql) translates the [logical model](domain-model.md) into a proposed PostgreSQL database with PostGIS. Use the [field dictionary](data-dictionary.md) for types, nullability and references. B03 owns local setup. B05, B06 and B27 cover the first source, report and replay transactions. Convert the reviewed baseline into versioned migrations when the backend exists.
 
+## Phase 7.2 local storage
+
+Use [Alembic through Compose](../../backend/README.md) for the running service. The SQL baseline below remains a separate design exercise. Do not run it on the Compose database.
+
+The [registry revision](../../backend/migrations/versions/0002_registry.py) creates a non-login schema owner and a public reader. The API can read the registry. Only one current mapping can exist per source edition. The source tuple treats two missing editions as equal while preserving the raw key. The full importer remains open.
+
+The [receipt revision](../../backend/migrations/versions/0003_receipts.py) binds each report to a replay row through a deferred foreign key. The replay references the exact access row by report, key version and digest. The API can change current triage but cannot rewrite the submitted reference, receipt time or initial state. Read the original response from these immutable fields. The public reader has no access to the private or restricted schemas.
+
+The policy table starts empty. The [rotation protocol](phase-7-15.md#proposed-lock-order-for-intake-and-rotation) requires the service to stop when policy or key history is missing. The database alone cannot recognize one secret across versions. A retirement marker can survive report deletion, but a restore still requires an independent history outside this database. Neither the HTTP intake path nor the recovery custodian is in place.
+
 ## Storage changes for draft 0.5
 
-The [SQL baseline](../../specs/schema.sql) and [dictionary](data-dictionary.md) describe the earlier design. They cannot store every draft 0.5 request. The following changes belong in the first migration review. None has run.
+The [SQL baseline](../../specs/schema.sql) and [dictionary](data-dictionary.md) describe the earlier design. They cannot store every draft 0.5 request. The following changes describe the differences to review as each module lands.
 
 | Record | Proposed change and invariant |
 |---|---|
