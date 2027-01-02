@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .database import database_url
+from .database import service_url
 from . import intake
 from .local_keys import load_keys
 from .protocol import IntakeError, intake_headers, parse_body, reporter_token
@@ -40,7 +40,7 @@ class IntakeWindow:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_engine(
-        database_url("resolba_api"),
+        service_url(),
         pool_pre_ping=True,
         hide_parameters=True,
         pool_size=5,
@@ -119,11 +119,19 @@ def private_status(receipt_id: str, request: Request) -> JSONResponse:
         return failure(404, "not_found")
 
 
+@app.get("/livez")
+def live() -> JSONResponse:
+    return JSONResponse({"status": "alive"}, headers=NO_STORE)
+
+
+@app.get("/readyz")
 @app.get("/healthz")
 def health(request: Request) -> JSONResponse:
     try:
         with request.app.state.engine.connect() as connection:
+            connection.execute(text("SET LOCAL statement_timeout = '2s'"))
             connection.scalar(text("SELECT postgis_version()"))
-    except SQLAlchemyError:
+            intake.check_policy(connection, request.app.state.keys)
+    except (SQLAlchemyError, IntakeError):
         return JSONResponse({"status": "unavailable"}, status_code=503, headers={"Cache-Control": "no-store"})
     return JSONResponse({"status": "ready"}, headers={"Cache-Control": "no-store"})

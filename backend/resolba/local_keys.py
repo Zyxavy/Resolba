@@ -6,13 +6,22 @@ from secrets import token_bytes
 
 from sqlalchemy import create_engine, text
 
-from .database import database_url
+from .database import SECRETS, database_url, hosted
 
 DIRECTORY = Path("/app/local-keys")
 VERSIONS = (1, 2)
 
 
 def load_keys() -> dict[int, bytes]:
+    if hosted():
+        mounted = {
+            int(path.name): path.read_bytes()
+            for path in (SECRETS / "keys").iterdir()
+            if path.name.isdecimal() and path.name == str(int(path.name))
+        }
+        if not mounted or any(len(key) != 32 for key in mounted.values()):
+            raise ValueError("Invalid mounted key set")
+        return mounted
     keys = {}
     for version in VERSIONS:
         try:

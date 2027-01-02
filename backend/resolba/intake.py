@@ -20,11 +20,16 @@ class Scope:
     existing: RowMapping | None
 
 
-def _scope(db: Connection, keys: dict[int, bytes], token: str) -> Scope:
+def check_policy(
+    db: Connection, keys: dict[int, bytes], *, lock: bool = False
+) -> tuple[int, list[int], bool]:
     db.execute(text("SET LOCAL lock_timeout = '3s'"))
     policy = (
         db.execute(
-            text("SELECT active_version, lookup_versions, paused FROM restricted.intake_policy FOR SHARE")
+            text(
+                "SELECT active_version, lookup_versions, paused FROM restricted.intake_policy"
+                + (" FOR SHARE" if lock else "")
+            )
         )
         .mappings()
         .one_or_none()
@@ -33,7 +38,7 @@ def _scope(db: Connection, keys: dict[int, bytes], token: str) -> Scope:
         raise IntakeError(503, "replay_unavailable")
 
     versions: list[int] = policy["lookup_versions"]
-    if len(set(versions)) != len(versions):
+    if policy["active_version"] not in versions or len(set(versions)) != len(versions):
         raise IntakeError(503, "replay_unavailable")
     incomplete = db.scalar(
         text("""
@@ -50,15 +55,20 @@ def _scope(db: Connection, keys: dict[int, bytes], token: str) -> Scope:
     )
     if incomplete:
         raise IntakeError(503, "replay_unavailable")
-    fingerprints: dict[int, bytes] = dict(
-        db.execute(text("SELECT version, fingerprint FROM restricted.intake_keys")).tuples().all()
-    )
-    digests: dict[int, bytes] = {}
+    fingerprints: dict[int, bytes] = {
+        row.version: row.fingerprint
+        for row in db.execute(text("SELECT version, fingerprint FROM restricted.intake_keys"))
+    }
     for version in versions:
         key = keys.get(version)
         if not key or fingerprints.get(version) != hashlib.sha256(key).digest():
             raise IntakeError(503, "replay_unavailable")
-        digests[version] = hmac.digest(key, token.encode("ascii"), "sha256")
+    return policy["active_version"], versions, policy["paused"]
+
+
+def _scope(db: Connection, keys: dict[int, bytes], token: str) -> Scope:
+    active, versions, paused = check_policy(db, keys, lock=True)
+    digests = {version: hmac.digest(keys[version], token.encode("ascii"), "sha256") for version in versions}
 
     # A lock collision only serializes unrelated requests. Match the full digest in a fresh snapshot.
     locks = {int.from_bytes(digest[:8], "big", signed=True) for digest in digests.values()}
@@ -96,8 +106,7 @@ def _scope(db: Connection, keys: dict[int, bytes], token: str) -> Scope:
             raise IntakeError(410, "credential_retired")
         if existing["comparison_version"] != 1:
             raise IntakeError(503, "replay_unavailable")
-    active = policy["active_version"]
-    return Scope(active, digests[active], policy["paused"], existing)
+    return Scope(active, digests[active], paused, existing)
 
 
 def _receipt(row: RowMapping) -> dict[str, object]:
