@@ -164,6 +164,8 @@ Follow the [operations plan](operations.md). Test C22 and C40 with a deleted rep
 
 ## Hosted options to test
 
+The [Phase 7.5 hosting evaluation](hosting-evaluation.md) updates the trial order for a shared workspace and identifies changes required by the running service. The original shortlist below records the earlier comparison.
+
 Use local Compose for development. Limit optional hosted development tests to free tiers with fictional data. Check quotas and disable paid overages before each trial. If a test could incur charges, run it locally where possible and record the hosted result as unverified.
 
 Evaluate paid plans separately for deployment. Compare the full cost of meeting access, recovery and support requirements even if a provider offers a free development tier.

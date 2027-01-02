@@ -19,6 +19,8 @@ The team drafted these records on 11 December 2026. Only the [Svelte 5 choice in
 
 ## Phase 7.15 proposals
 
+See the [hosting evaluation after Phase 7.5](../technical/hosting-evaluation.md) for the proposed trial order under ADR 017. Provider selection remains open.
+
 2 January 2027. Both fellows should review the [architecture plan and experiments](../technical/phase-7-15.md) before implementing application tables. No hosting provider has been approved.
 
 On 2 January 2027, one fellow chose FastAPI for Phase 7.2 under ADR 001. They know Python and can build on the existing health endpoint. The other fellow still needs to review ADRs 001, 013 and 015.
