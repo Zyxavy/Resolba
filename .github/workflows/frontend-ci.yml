@@ -66,18 +66,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-        - name: Build hosted targets and reject missing configuration
-          run: |
-            for target in hosted migrate; do
-              docker build --target "$target" -t "resolba-$target" backend
-              status=0
-              timeout 15 docker run --rm --network none "resolba-$target" > "$target.log" 2>&1 || status=$?
-              test "$status" -gt 0 && test "$status" -lt 124
-              grep -F "KeyError: 'RESOLBA_DB_HOST'" "$target.log"
-            done
-        - name: Rehearse hosted migration and readiness over local TLS
-          run: bash backend/tests/rehearse-hosted.sh
-        - name: Rehearse a populated upgrade and a failed migration (EC062, EC063)
+      - name: Build hosted targets and reject missing configuration
+        run: |
+          for target in hosted migrate; do
+            docker build --target "$target" -t "resolba-$target" backend
+            status=0
+            timeout 15 docker run --rm --network none "resolba-$target" > "$target.log" 2>&1 || status=$?
+            test "$status" -gt 0 && test "$status" -lt 124
+            grep -F "KeyError: 'RESOLBA_DB_HOST'" "$target.log"
+          done
+      - name: Rehearse hosted migration and readiness over local TLS
+        run: bash backend/tests/rehearse-hosted.sh
+      - name: Rehearse a populated upgrade and a failed migration (EC062, EC063)
         run: |
           docker compose build api
           docker compose run --rm -T api python -m tests.check_upgrade
