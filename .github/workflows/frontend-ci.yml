@@ -74,12 +74,15 @@ jobs:
             test "$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$(docker compose ps -q "$service")")" = none
           done
           docker compose exec -T api alembic current --check-heads
+      - name: Type-check the service, migrations and tests
+        run: docker compose exec -T api python -m mypy --cache-dir=/dev/null
       - name: Verify a broken database fixture fails the test command
         run: |
           status=0
           docker compose exec -T -e PGPORT=1 api python -m pytest -q tests/test_service.py::test_database > "$RUNNER_TEMP/b03-negative.txt" || status=$?
           test "$status" = 1
           grep -q '^FAILED tests/test_service.py::test_database' "$RUNNER_TEMP/b03-negative.txt"
+          grep -Fq 'sqlalchemy.exc.OperationalError' "$RUNNER_TEMP/b03-negative.txt"
       - name: Test the running service
         run: docker compose exec -T api python -m pytest
       - name: Check that an outage returns a safe error

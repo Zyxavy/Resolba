@@ -196,6 +196,8 @@ Run the [offline contract checks](api.md#try-the-contract) when modifying schema
 
 ### Checks for B03
 
+Run [the local service checks](../../backend/README.md) in the rebuilt API container. Strict mypy checks the service, migrations and tests. Verify that the temporary table retains only the committed row after a constraint failure. This check exercises PostgreSQL rollback. EC053 and EC054 remain open until the application tables exist.
+
 The [GitHub workflow](../../.github/workflows/frontend-ci.yml) runs the [checkout checks](handover.md#check-the-checkout), [local service checks](../../backend/README.md) and frontend suite on pull requests targeting `main` and pushes to `main`, `feat/**` and `str4t-coder/**`. It includes documentation changes. A missing interpreter, failed dependency install or skipped check leaves the result open. B03 still needs independent setup confirmation and the populated storage upgrades in Phase 7.2. Verify branch protection separately.
 
 The specification job verifies Gitleaks against a generated marker, scans the history reachable from the checkout with redaction enabled and runs Ruff. It requires the contract checker to reject a damaged copy of the fictional CSV before checking the original fixtures. In parallel, the backend job checks network isolation, the migration head, a deliberately broken database connection and the response during an outage. It runs pytest against the service before and after a volume reset.
