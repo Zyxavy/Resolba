@@ -296,7 +296,9 @@ for key in ("schema_version", "generated_at"):
     assert manifest[key] == export[key]
 for extension in ("csv", "json"):
     payload = (EXAMPLES / f"cases.{extension}").read_bytes()
-    assert manifest[f"{extension}_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert manifest[f"{extension}_sha256"] == hashlib.sha256(payload).hexdigest(), (
+        f"Export digest mismatch for cases.{extension}"
+    )
 case = export["items"][0]
 check_decisions(case)
 check("CaseExport", export | {"debug": "private"}, False)

@@ -5,10 +5,14 @@
 
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { build, preview } from 'vite';
+import { build, loadEnv, preview } from 'vite';
 
 const FRONTEND_DIR = path.resolve(import.meta.dirname, '..');
 const PORT = 4173;
+
+if (loadEnv('production', FRONTEND_DIR).VITE_API_BASE_URL) {
+  throw new Error('Browser fixtures require an unset VITE_API_BASE_URL');
+}
 
 const httpTest = process.env.RESOLBA_HTTP_TEST === '1';
 const outDir = httpTest ? 'dist/http-test' : 'dist';

@@ -1,0 +1,38 @@
+name: resolba-local
+
+services:
+  db:
+    image: postgis/postgis:17-3.7@sha256:c4c424f996dad4a871e94ec161c8cebe9721e7654d5cef36a3d2b0b94be5d30a
+    network_mode: none
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_DB: resolba_local
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - data:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/20_resolba.sql:ro
+    healthcheck:
+      # The temporary server used by the image during initialization also accepts connections.
+      test: ["CMD-SHELL", "grep -qx postgres /proc/1/comm && pg_isready -U postgres -d resolba_local"]
+      interval: 2s
+      timeout: 4s
+      retries: 45
+
+  api:
+    build: ./backend
+    network_mode: none
+    volumes:
+      - socket:/var/run/postgresql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  data:
+  socket:
