@@ -22,10 +22,11 @@ def test_running_api(local_http: OpenerDirector) -> None:
         assert json.load(response) == {"status": "ready"}
 
 
-def test_intake_is_closed(local_http: OpenerDirector) -> None:
+def test_intake_requires_headers(local_http: OpenerDirector) -> None:
     with pytest.raises(HTTPError) as error:
         local_http.open("http://127.0.0.1:8000/api/v1/reports", data=b"{}", timeout=5)
-    assert error.value.code == 404
+    assert error.value.code == 400
+    assert error.value.headers["Cache-Control"] == "no-store"
 
 
 def test_database() -> None:

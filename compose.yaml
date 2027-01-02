@@ -24,6 +24,7 @@ services:
     network_mode: none
     volumes:
       - socket:/var/run/postgresql:ro
+      - local-keys:/app/local-keys
     depends_on:
       db:
         condition: service_healthy
@@ -36,3 +37,4 @@ services:
 volumes:
   data:
   socket:
+  local-keys:

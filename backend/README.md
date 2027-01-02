@@ -9,9 +9,17 @@ docker compose exec -T api python -m mypy --cache-dir=/dev/null
 docker compose exec -T api python -m pytest
 ```
 
-Expect revision `0003_receipts` at head and no mypy errors. The image contains a copy of the code. Rebuild it after editing the backend. The [mypy configuration](pyproject.toml) checks the service, migrations and tests in strict mode. The container runs as an unprivileged user, so the command disables cache writes in the application directory.
+Expect revision `0004_intake` at head and no mypy errors. The image contains a copy of the code. Rebuild it after editing the backend. The [mypy configuration](pyproject.toml) checks the service, migrations and tests in strict mode. The container runs as an unprivileged user, so the command disables cache writes in the application directory.
 
-The tests call the running API over loopback, check that intake is closed, query a fictional point in PostGIS as `resolba_api` and reject an external database address. The [receipt tests](tests/test_receipts.py) try to commit incomplete reports and race two connections. The [registry tests](tests/test_registry.py) preserve edition history and exercise competing mappings.
+The [HTTP tests](tests/test_intake_http.py) submit fictional reports, discard a receipt, recover it and check private status. Run them only on an isolated disposable project. They temporarily pause intake, change the key policy and lock the reports table. The [receipt tests](tests/test_receipts.py) try to commit incomplete reports and race two connections. The [registry tests](tests/test_registry.py) preserve edition history and exercise competing mappings.
+
+## Local intake and recovery
+
+Inside the API container, use `POST /api/v1/reports` for submission and recovery and `GET /api/v1/reports/{receipt_id}` for private status. Follow the [offline protocol](../docs/technical/offline-protocol.md#processing-order). The local categories are `defect` and `location_mismatch`. The service stores the submitted reference without resolving a project or routing a report. Private status has an empty timeline until case events exist.
+
+The prototype limits JSON bodies to 65,536 bytes. One worker accepts 12 parsed attempts per token in a fixed ten-second window with space for 1,024 tokens. A restart clears the counters. These local limits do not provide distributed abuse prevention.
+
+On first startup, [local bootstrap](resolba/local_keys.py) creates two random keys in the separate `local-keys` volume and records their fingerprints in PostgreSQL. Version 1 starts active. Both versions participate in lookup. Keep this volume with the database across restarts. A missing or mismatched required key blocks intake and recovery. Restore the original keys and restart the API. Never commit the volume contents. This setup is for fictional data only.
 
 ## Rehearse a populated upgrade
 

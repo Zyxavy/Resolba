@@ -10,7 +10,7 @@ The [registry revision](../../backend/migrations/versions/0002_registry.py) crea
 
 The [receipt revision](../../backend/migrations/versions/0003_receipts.py) binds each report to a replay row through a deferred foreign key. The replay references the exact access row by report, key version and digest. The API can change current triage but cannot rewrite the submitted reference, receipt time or initial state. Read the original response from these immutable fields. The public reader has no access to the private or restricted schemas.
 
-The policy table starts empty. The [rotation protocol](phase-7-15.md#proposed-lock-order-for-intake-and-rotation) requires the service to stop when policy or key history is missing. The database alone cannot recognize one secret across versions. A retirement marker can survive report deletion, but a restore still requires an independent history outside this database. Neither the HTTP intake path nor the recovery custodian is in place.
+After revision 0004, the [local service](../../backend/README.md#local-intake-and-recovery) initializes the policy on a fresh database. The [intake transaction](../../backend/resolba/intake.py) locks the policy and searches the required versions before any insert. Missing history blocks intake. A retirement marker can survive report deletion, but a restore still requires an independent history outside this database. The recovery custodian remains open.
 
 ## Storage changes for draft 0.5
 

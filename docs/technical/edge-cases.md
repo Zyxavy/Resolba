@@ -27,6 +27,14 @@ On 2 January 2027, the local PostgreSQL 17.12 run exercised storage separately f
 
 An isolated restore into a second database on the same disposable cluster preserved the fictional mapping for `00042`. The public reader still could not read private reports. This used existing cluster roles and did not test independent recovery history, media or the N05 recovery target.
 
+## Step 5 HTTP run
+
+The [loopback tests](../../backend/tests/test_intake_http.py) exercise FastAPI and PostgreSQL with fictional reports. The client discarded a 201 body and recovered the original receipt after triage advanced. The private status showed the current state. Concurrent sends returned one 201 and one 200. Changed keys and input returned 409. An unrelated credential returned 404.
+
+For EC065 through EC068, a database lock held the first request open while the key switch waited. A retry returned the same receipt and a separate report used the new version. Requiring an unavailable third version blocked submission and recovery. Restoring the version list allowed recovery. Both modes returned 429 with a retry delay under repeated attempts. Pausing intake refused new writes but allowed recovery.
+
+These checks cover the API in the isolated Compose project. The browser still uses its simulator or HTTP fixtures. Independent backup reconciliation and production key custody remain open.
+
 ## Error responses
 
 @STR4T-coder owns B07. Start a fresh submit for each row. Use a JSON object with a nonblank message and request identifier. Use `intake_paused` for 503 and `intake_throttled` for 429 with a 45-second delay. Change only the listed field. Check the next mode against the [contract](../../specs/openapi.yaml) and [retry rules](offline-protocol.md#decide-what-to-send-next). The valid controls check mode only. A pause also needs manual resumption in the integrated test.

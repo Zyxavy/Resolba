@@ -8,5 +8,6 @@ COPY alembic.ini ./
 COPY migrations migrations
 COPY resolba resolba
 COPY tests tests
+RUN install -d -m 700 -o nobody /app/local-keys
 USER nobody
-CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn resolba.main:app --host 127.0.0.1 --no-access-log"]
+CMD ["sh", "-ec", "alembic upgrade head && python -m resolba.local_keys && exec uvicorn resolba.main:app --host 127.0.0.1 --no-access-log"]
