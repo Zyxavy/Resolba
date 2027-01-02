@@ -15,7 +15,7 @@ CI keeps both lint and type checks. The fast commands shorten the edit loop. The
 
 ## TypeScript and Svelte
 
-The primary TypeScript 5.9 compiler satisfies [typescript-eslint's supported versions](https://typescript-eslint.io/users/dependency-versions/). The native command selects TypeScript 7.1 through the `@typescript/native` npm alias. The [experimental Svelte integration](https://github.com/sveltejs/language-tools/blob/master/packages/svelte-check/README.md) maps components under `src` through `@sveltejs/ts-content-mapper`. Revisit the alias once the lint plugins support TypeScript 7 and both checkers agree on the project's failure cases.
+The primary compiler is TypeScript 6.0.3, which [typescript-eslint supports](https://typescript-eslint.io/users/dependency-versions/). The native command selects TypeScript 7.1.2 through the `@typescript/native` npm alias. The [experimental Svelte integration](https://github.com/sveltejs/language-tools/blob/master/packages/svelte-check/README.md) maps components under `src` through `@sveltejs/ts-content-mapper`. Revisit the alias once the lint plugins support TypeScript 7 and both checkers agree on the project's failure cases.
 
 The old test interface promised that `getRandomValues` accepted a broader set of buffers than the browser declaration permits. [The provider](../../frontend/src/lib/crypto.ts) now uses the platform method's type. The random source, receipt format and failure behavior stay the same. Moving the views to React would leave this shared TypeScript declaration and the lint dependency in place.
 

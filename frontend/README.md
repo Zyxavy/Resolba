@@ -28,7 +28,7 @@ npm.cmd run dev
 
 For a quick edit, run `npm.cmd run lint:fast`, `npm.cmd run format:check` and `npm.cmd run check:native`. Use `npm.cmd run format` to apply Oxfmt. Run the full list before review. ESLint checks Svelte templates and the regular checker catches differences in the experimental native compiler. See the [Phase 6.95 results](../docs/technical/phase-6-95.md).
 
-Both TypeScript packages install a `tsc` executable. On Windows, `npx tsc` selected 7.1 in the trial. Use `npm.cmd run check` for Svelte with TypeScript 5.9 and `npm.cmd run check:native` for 7.1. Verify the primary version with `node ./node_modules/typescript/bin/tsc --version`.
+Use `npm.cmd run check` for Svelte with TypeScript 6.0.3 and `npm.cmd run check:native` for TypeScript 7.1.2. Both packages install a `tsc` executable, so `npx tsc` can select the native compiler. Verify the primary version with `node ./node_modules/typescript/bin/tsc --version`.
 
 The headless shell covers both browser suites. Install full Chromium with `npx.cmd playwright install chromium` if you need a visible browser.
 
