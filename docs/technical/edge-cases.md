@@ -8,6 +8,12 @@ The audit exercised EC001 through EC048 in memory on Node 26.13.0 against the fr
 
 EC049 through EC120 are planned checks. "Pending" means this audit did not run the stated check. Prior simulations and database experiments do not prove the integrated result. Record the revision, environment, actual outcome and evidence when running a check. Keep credentials and personal data out of results.
 
+## Step 2 regression run
+
+On 2 January 2027, the [intake protocol suite](../../frontend/tests/intake-protocol.test.ts) reproduced the 15 failures above. After the fixes, all 48 cases passed. The Audit column below preserves the original results. Run `npm test -- tests/intake-protocol.test.ts -t "intake replies and recovery"` in the frontend directory to repeat this group.
+
+The tests supply fictional HTTP responses through a fetch stub. The client now checks the intake error fields before treating a reply as a refusal. A valid delayed receipt confirms the same frozen operation even after recovery starts. Older refusals leave the current attempt unchanged. These results cover the client and state transitions. Database recovery still needs an integrated run.
+
 ## Error responses
 
 @STR4T-coder owns B07. Start a fresh submit for each row. Use a JSON object with a nonblank message and request identifier. Use `intake_paused` for 503 and `intake_throttled` for 429 with a 45-second delay. Change only the listed field. Check the next mode against the [contract](../../specs/openapi.yaml) and [retry rules](offline-protocol.md#decide-what-to-send-next). The valid controls check mode only. A pause also needs manual resumption in the integrated test.

@@ -87,12 +87,22 @@ function parseRetryAfter(headerVal: string | null): number | undefined {
   return Number.isSafeInteger(parsed) && parsed <= 2_147_483_647 ? parsed : undefined;
 }
 
-function isSafeErrorBody(val: unknown): val is ApiErrorBody {
+function isRequiredText(value: string): boolean {
+  return /^.{1,4000}$/su.test(value) && /\S/.test(value);
+}
+
+function isSafeErrorBody(val: unknown, path: string, status: number): val is ApiErrorBody {
   if (!val || typeof val !== 'object') return false;
-  const o = val as Record<string, unknown>;
-  return (
-    typeof o.code === 'string' && typeof o.message === 'string' && typeof o.request_id === 'string'
-  );
+  const { code, message, request_id } = val as Record<string, unknown>;
+  if (typeof code !== 'string' || typeof message !== 'string' || typeof request_id !== 'string')
+    return false;
+
+  if (path !== '/reports' || (status !== 429 && status !== 503)) return true;
+  if (Object.keys(val).length !== 3 || !isRequiredText(message) || !isRequiredText(request_id))
+    return false;
+  return status === 429
+    ? code === 'intake_throttled'
+    : code === 'intake_paused' || code === 'replay_unavailable';
 }
 
 /**
@@ -166,7 +176,7 @@ export class HttpResolbaClient implements ResolbaApiClient {
       return {
         ok: false,
         status: res.status,
-        error: isSafeErrorBody(payload) ? payload : undefined,
+        error: isSafeErrorBody(payload, path, res.status) ? payload : undefined,
         retryAfterSeconds,
       };
     } catch {

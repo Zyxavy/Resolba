@@ -1,6 +1,7 @@
 // @vitest-environment node
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HttpResolbaClient } from '../src/lib/api-client';
 import { generateOperationKey, generateReportToken } from '../src/lib/crypto';
 import {
   applySubmitOutcome,
@@ -48,6 +49,160 @@ function makeOutbox(body: ReportInput): OutboxRecord {
     evidence: [],
   };
 }
+
+describe('EC001–EC048: intake replies and recovery', () => {
+  const client = new HttpResolbaClient('/api/v1');
+  const receipt = {
+    receipt_id: 'a'.repeat(22),
+    received_at: '2027-01-01T00:00:00Z',
+    triage_state: 'received',
+  } as const;
+  const throttle = { code: 'intake_throttled', message: 'Wait', request_id: 'r' };
+  const pause = { ...throttle, code: 'intake_paused' };
+  const now = new Date(0).toISOString();
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function start() {
+    return markAttemptStarting(makeOutbox(JSON.parse(FIXTURE_A)), now).updated;
+  }
+
+  async function reply(
+    status: number,
+    body: unknown,
+    delay?: string,
+    mode: 'submit' | 'recover' = 'submit',
+  ) {
+    const record = start();
+    vi.stubGlobal('fetch', async () =>
+      Response.json(body, { status, headers: delay === undefined ? {} : { 'Retry-After': delay } }),
+    );
+    const result = await client.submitReport(record.frozenBody, {
+      token: record.frozenToken,
+      idempotencyKey: record.frozenKey,
+      mode,
+    });
+    return applySubmitOutcome(record, 1, mode, result, 0, 0.5);
+  }
+
+  for (const [status, body, offset] of [
+    [503, pause, 1],
+    [429, throttle, 12],
+  ] as const) {
+    const variants = [
+      ['valid refusal', {}],
+      ['empty request ID', { request_id: '' }],
+      ['blank request ID', { request_id: ' ' }],
+      ['long request ID', { request_id: 'a'.repeat(4001) }],
+      ['empty message', { message: '' }],
+      ['blank message', { message: ' ' }],
+      ['long message', { message: 'a'.repeat(4001) }],
+      ['extra property', { unexpected: true }],
+      ['missing request ID', { request_id: undefined }],
+      ['numeric message', { message: 42 }],
+      ['unknown code', { code: 'unknown' }],
+    ] as const;
+    variants.forEach(([name, patch], index) => {
+      it(`EC${String(offset + index).padStart(3, '0')} HTTP ${status} ${name}`, async () => {
+        const result = await reply(status, { ...body, ...patch }, '45');
+        expect(result.intakeMode).toBe(index === 0 ? 'submit' : 'recover');
+        expect(result.requiresManualResume).toBe(index === 0 && status === 503);
+      });
+    });
+  }
+  it.each([
+    ['EC023', undefined],
+    ['EC024', ''],
+    ['EC025', '-1'],
+    ['EC026', '1.5'],
+    ['EC027', 'abc'],
+    ['EC028', '2147483648'],
+  ])('%s unusable Retry-After', async (_, delay) => {
+    expect((await reply(429, throttle, delay)).intakeMode).toBe('recover');
+  });
+  it('EC029 honors the throttle deadline', async () => {
+    expect((await reply(429, throttle, '45')).nextRetryAt).toBe('1970-01-01T00:00:45.000Z');
+  });
+  it('EC030 throttled recovery stays recovery', async () => {
+    expect((await reply(429, throttle, '45', 'recover')).intakeMode).toBe('recover');
+  });
+  const lost = { ok: false, status: 0, networkError: true };
+  it('EC031 a lost response requires recovery', () => {
+    expect(applySubmitOutcome(start(), 1, 'submit', lost, 0).intakeMode).toBe('recover');
+  });
+  it('EC032 unresolved recovery never creates', async () => {
+    expect(
+      (await reply(409, { ...pause, code: 'recovery_unresolved' }, undefined, 'recover'))
+        .intakeMode,
+    ).toBe('recover');
+  });
+  it('EC033 unavailable history stops retries', async () => {
+    expect((await reply(503, { ...pause, code: 'replay_unavailable' })).status).toBe(
+      'needs_attention',
+    );
+  });
+  it('EC034 retirement stops retries', async () => {
+    expect((await reply(410, { ...pause, code: 'credential_retired' })).status).toBe(
+      'needs_attention',
+    );
+  });
+  it('EC035 ignores a late refusal', () => {
+    const current = markAttemptStarting(start(), now).updated;
+    expect(
+      applySubmitOutcome(current, 1, 'submit', { ok: false, status: 503, error: pause }, 0),
+    ).toEqual(current);
+  });
+  it('EC036 pauses after the fifth consecutive failure', () => {
+    expect(
+      applySubmitOutcome({ ...start(), consecutiveFailures: 4 }, 1, 'submit', lost, 0).status,
+    ).toBe('needs_attention');
+  });
+  it('EC037 accepts a complete receipt', () => {
+    expect(validReceipt(receipt)).toBe(true);
+  });
+  it.each([
+    ['EC038 short ID', { receipt_id: 'a'.repeat(21) }],
+    ['EC039 long ID', { receipt_id: 'a'.repeat(23) }],
+    ['EC040 slash', { receipt_id: 'a'.repeat(21) + '/' }],
+    ['EC041 nonexistent date', { received_at: '2027-02-30T00:00:00Z' }],
+    ['EC042 extra field', { extra: true }],
+    ['EC043 unknown state', { triage_state: 'unknown' }],
+    ['EC044 missing time', { received_at: undefined }],
+  ] as const)('%s rejects malformed receipt', (_, patch) => {
+    expect(validReceipt({ ...receipt, ...patch })).toBe(false);
+  });
+  it('EC045 accepts a recovered receipt', async () => {
+    expect((await reply(200, receipt, undefined, 'recover')).receipt).toEqual(receipt);
+  });
+  it('EC046 rejects creation during recovery', async () => {
+    expect((await reply(201, receipt, undefined, 'recover')).receipt).toBeNull();
+  });
+  it('EC047 accepts the original receipt while recovery is pending', () => {
+    const current = markAttemptStarting(start(), now).updated;
+    const result = applySubmitOutcome(
+      current,
+      1,
+      'submit',
+      { ok: true, status: 201, data: receipt },
+      0,
+    );
+    expect(result.status).toBe('received');
+    expect(result.receipt).toEqual(receipt);
+    expect(result.nextRetryAt).toBeNull();
+  });
+  it('EC048 preserves confirmation after a lost reply', () => {
+    const confirmed = applySubmitOutcome(
+      start(),
+      1,
+      'submit',
+      { ok: true, status: 201, data: receipt },
+      0,
+    );
+    expect(applySubmitOutcome(confirmed, 1, 'submit', lost, 0)).toEqual(confirmed);
+  });
+});
 
 describe('Receipt and unmatched intake fixtures (testing.md C03, C04, C28, C41)', () => {
   it('returns original receipt (200) on reordered retry even after triage advances', async () => {

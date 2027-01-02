@@ -116,8 +116,8 @@ export function authorizeManualResume(record: OutboxRecord, nowIso: string): Out
 }
 
 /**
- * Applies a server or transport outcome to the current outbox record.
- * Strictly ignores late responses from earlier attempts (`attemptNumber < record.attemptNumber`).
+ * The caller must pair each reply with the same frozen operation.
+ * A valid receipt confirms that operation even if a newer attempt has started.
  */
 export function applySubmitOutcome(
   record: OutboxRecord,
@@ -128,11 +128,6 @@ export function applySubmitOutcome(
   jitterFactor = Math.random(),
 ): OutboxRecord {
   const nowIso = new Date(nowMs).toISOString();
-
-  // Ignore stale/late refusals or outcomes from older attempts (Phase 6.5 Finding 1)
-  if (sentAttemptNumber < record.attemptNumber) {
-    return record;
-  }
 
   // Already confirmed received — never overwrite a valid receipt
   if (record.status === 'received' && record.receipt) {
@@ -157,6 +152,8 @@ export function applySubmitOutcome(
       updatedAt: nowIso,
     };
   }
+
+  if (sentAttemptNumber < record.attemptNumber) return record;
 
   const code = response.error?.code ?? null;
   const failures = record.consecutiveFailures + 1;
