@@ -75,6 +75,6 @@ The [stack choices](../adr/phase-6-9.md) are planning defaults. The [January bri
 | 7.3 Intake, B06 | @Zyxavy uses 7.2. | Commit the receipt and replay data together. Verify C02, C04 and rollback. No outbound delivery. |
 | 7.4 Recovery, B27 | @Zyxavy uses 7.3. | Pass the concurrent, lost reply, conflict, pause, throttle and unavailable history cases in the receipt record. |
 | 7.5 Browser integration, B07 | @STR4T-coder uses the B04 prototype and 7.4. | Handle malformed replies and repeat the receipt record through a real local HTTP connection. Check shared-device cleanup. |
-| 7.6 Rehearsal | Both fellows repeat 7.5 independently. | Record revision, actual time, counts, unresolved checks and owners. Present the simulator separately if a dependency is missing. |
+| [7.6 Rehearsal](phase-7-6.md) | Both fellows repeat 7.5 independently. | Record revision, actual time, counts, unresolved checks and owners. Present the simulator separately if a dependency is missing. |
 
 Stop the demonstration on duplicate writes, a leaked credential or an external send. Retain safe failure evidence and repeat after correction. Completing this sequence leaves the full B05 importer, integrated B17 tests, B25 device work and release decisions open.

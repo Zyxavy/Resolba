@@ -55,7 +55,7 @@ For the free demo, [Render Free](https://render.com/docs/free) sleeps after 15 m
 
 ## What must change before a hosted trial
 
-1. Keep the [local database guard](../../backend/resolba/database.py) and [browser override](../../compose.browser.yaml) local. Create a separate hosted configuration with verified TLS, explicit allowed destinations and distinct migration and runtime URLs. The current [image](../../backend/Dockerfile) starts on loopback, runs migrations and creates local keys. A hosted image must listen on its assigned port and load existing keys without generating replacements.
+1. Follow the [Phase 7.6 deployment rehearsal](phase-7-6.md). The separate hosted API and migration images passed a local TLS rehearsal. Verify the approved destination, certificate chain, role separation, assigned port and mounted keys again on the chosen provider. Keep the default Compose image and [browser override](../../compose.browser.yaml) local.
 2. Rehearse the [registry migration](../../backend/migrations/versions/0002_registry.py) on an empty provider project. It creates cluster roles and assumes a local API login. Check who may create roles, own schemas, enable PostGIS and switch roles. Use provider-supported provisioning if necessary. Do not compensate with an elevated API login. Never run the destructive local reset or policy-changing fixtures against a shared database.
 3. Replace the in-memory throttle before adding replicas. Keep bounded connection pools and reserve migration headroom. Check proxy logs for private paths and credentials. Keep production records out of preview builds.
 

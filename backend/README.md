@@ -1,5 +1,7 @@
 # Local service checks (B03)
 
+For the separate hosted images, see the [Phase 7.6 deployment rehearsal](../docs/technical/phase-7-6.md).
+
 Run these commands from the repository root with Docker Compose v2.20 or newer and Linux containers. The first build downloads images and locked Python 3.12 packages. No credentials, environment file or partner settings are needed.
 
 ```sh
