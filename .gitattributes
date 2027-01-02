@@ -3,3 +3,4 @@ specs/examples/cases.csv text eol=lf
 specs/examples/cases.json text eol=lf
 
 frontend/** text=auto eol=lf
+backend/tests/*.sh text eol=lf

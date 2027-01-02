@@ -86,7 +86,7 @@ Use the [shared-phone messages](ux.md#receipt-and-recovery) before sending and d
 
 ## How we transfer evidence
 
-Save text first. Let the resident preview optional resizing or compression. Record the transformation, source and accuracy separately. Start with up to three images under the [upload limits](security.md). Transfer one at a time on low-memory devices.
+Save text first. Preview the compressed copy by default. Let the resident choose the original only when policy permits. Reserve the selected bytes and reuse them on retry. Never switch to the original automatically. Record the transformation, source and accuracy separately. Start with up to three images under the [upload limits](security.md). Transfer one at a time on low-memory devices.
 
 The [API contract](api.md) proposes the following pilot operations.
 

@@ -19,6 +19,8 @@ For frontend work, use the [resident and public screens](ux.md), [staff screens]
 
 ## Build and release
 
+Before implementing storage, review the [Phase 7.15 architecture plan](phase-7-15.md) for data ownership, evidence storage, hosting options and outstanding decisions.
+
 Start with the [Phase 6.9 readiness review](phase-6-9.md). It records the client gaps, migration order and evidence for each Phase 7 commit. The [stack comparison](../adr/phase-6-9.md) distinguishes the running prototype from proposals for the service.
 
 The [Phase 6.95 tooling review](phase-6-95.md) covers the developer checks, build measurements and remaining compatibility limits.

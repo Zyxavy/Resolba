@@ -80,7 +80,9 @@ Before sending on a shared phone, say "Keep this tab open until you get a receip
 
 ### Photo transfer
 
-Keep the written receipt visible even when every upload fails. The [pilot limits](security.md) permit up to three JPEG or PNG files. Limit each to 10 MB and 25 megapixels after decoding. Preview a smaller copy before the resident chooses it. Label the copy and explain which file will transfer. Only offer originals when policy permits.
+Keep the written receipt visible even when every upload fails. The [pilot limits](security.md) permit up to three JPEG or PNG files. Limit each to 10 MB and 25 megapixels after decoding.
+
+Select **Compressed copy** by default for each photo. Show a preview and the file size before upload. When policy permits, offer **Original** alongside the copy and show its size. If compression fails, let the resident retry or skip the photo. Never send the original without an explicit choice.
 
 Reserve each file after the text receipt arrives. Show progress per file when measurable. On an interrupted transfer, check the original file status before retrying. Renew an expired session with the same file identity for unchanged bytes. A replacement needs a new identity. Show "Photo received for review" after completion. Never infer publication from transfer success.
 
