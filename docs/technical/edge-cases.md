@@ -33,7 +33,11 @@ The [loopback tests](../../backend/tests/test_intake_http.py) exercise FastAPI a
 
 For EC065 through EC068, a database lock held the first request open while the key switch waited. A retry returned the same receipt and a separate report used the new version. Requiring an unavailable third version blocked submission and recovery. Restoring the version list allowed recovery. Both modes returned 429 with a retry delay under repeated attempts. Pausing intake refused new writes but allowed recovery.
 
-These checks cover the API in the isolated Compose project. The browser still uses its simulator or HTTP fixtures. Independent backup reconciliation and production key custody remain open.
+These checks cover the API in the isolated Compose project. Independent backup reconciliation and production key custody remain open.
+
+## Phase 7.5 browser run
+
+The [local browser suite](../../frontend/README.md#phase-75-browser-integration) ran in Chromium at 360 pixels against FastAPI and PostgreSQL. C03 and C28 returned 201 before the browser lost the reply and 200 with the original receipt after reload. C04 and C26 opened private status, cleared the shared-phone fields on reload and found no cached API requests. The two reports increased the database count by two. This exercise used a desktop browser with mobile emulation. Physical phone checks remain open.
 
 ## Error responses
 

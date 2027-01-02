@@ -1,9 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const intake = process.env.RESOLBA_INTAKE_TEST === '1';
+const http = process.env.RESOLBA_HTTP_TEST === '1';
+
 export default defineConfig({
   testDir: './e2e',
-  testMatch: process.env.RESOLBA_HTTP_TEST === '1' ? '**/http.spec.ts' : '**/*.spec.ts',
-  testIgnore: process.env.RESOLBA_HTTP_TEST === '1' ? [] : ['**/http.spec.ts'],
+  testMatch: intake ? '**/intake.spec.ts' : http ? '**/http.spec.ts' : '**/*.spec.ts',
+  testIgnore: intake || http ? [] : ['**/http.spec.ts', '**/intake.spec.ts'],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -12,7 +15,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    trace: 'retain-on-failure',
+    trace: intake ? 'off' : 'retain-on-failure',
     serviceWorkers: 'allow',
   },
   projects: [

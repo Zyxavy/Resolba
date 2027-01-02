@@ -2,7 +2,23 @@
 
 Local, accessible, offline-capable reporting prototype built with **Svelte 5**, **TypeScript**, and **Vite** per [ADR 011](../docs/adr/README.md#frontend-choice), [UX specification](../docs/technical/ux.md), and the [offline protocol](../docs/technical/offline-protocol.md).
 
-> **Simulated local mode only:** This prototype uses local fictional fixtures and an in-memory OpenAPI 0.6.0 simulator. Zero requests leave the device for any government agency or partner. SvelteKit routing/SSR remains deferred until the operator hosting review ([ADR 011](../docs/adr/README.md#frontend-choice)).
+The default build uses fictional fixtures and an in-memory simulator. The optional browser integration below uses the local FastAPI service and PostgreSQL. Neither mode sends reports to an agency.
+
+## Phase 7.5 browser integration
+
+Run these commands at the repository root after installing frontend dependencies. Leave `VITE_API_BASE_URL` unset. Keep Docker running throughout the session. On Windows with Docker inside WSL, keep a WSL terminal open.
+
+```sh
+docker compose -p resolba-browser75 -f compose.yaml -f compose.browser.yaml up --build --wait
+npm --prefix frontend run test:intake
+npm --prefix frontend run preview:intake
+```
+
+Open http://127.0.0.1:4173 in a fresh browser profile. Use fictional text only. Submit a site report, then choose "Track this report" and check private status. The preview proxies report requests to port 18175 on loopback. The [Compose override](../compose.browser.yaml) puts the API on Docker's bridge network. PostgreSQL stays on the private socket. Photos, follow-ups, staff workflows and partner routing have no live implementation here.
+
+The [Chromium tests](e2e/intake.spec.ts) discard a committed reply, reload the queue and recover the receipt. They also check that shared-phone credentials clear on reload and that Cache Storage excludes API responses. Traces are off for this suite. Each run leaves fictional rows in the disposable database.
+
+Stop the preview with Ctrl+C. Run `docker compose -p resolba-browser75 -f compose.yaml -f compose.browser.yaml down` to retain the database and keys. Add `-v` only to discard this project's test data and keys.
 
 ## Commands
 

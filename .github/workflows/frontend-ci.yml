@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [docs-coverage, backend]
     if: ${{ !cancelled() }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       VITE_API_BASE_URL: ''
     defaults:
@@ -172,6 +172,15 @@ jobs:
         env:
           RESOLBA_HTTP_TEST: '1'
         run: npm run test:e2e
+      - name: Check browser recovery against local FastAPI and PostgreSQL
+        working-directory: .
+        run: |
+          docker compose -p resolba-browser75 -f compose.yaml -f compose.browser.yaml up --build --wait --wait-timeout 150
+          npm --prefix frontend run test:intake
+      - name: Remove disposable browser integration volumes
+        if: always()
+        working-directory: .
+        run: docker compose -p resolba-browser75 -f compose.yaml -f compose.browser.yaml down -v
       - name: Save the checked simulator for local review
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4

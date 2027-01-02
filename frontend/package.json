@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node scripts/run-e2e.mjs",
+    "test:intake": "node scripts/run-e2e.mjs --intake",
+    "preview:intake": "node scripts/run-e2e.mjs --intake --serve",
     "budget": "node scripts/check-budget.mjs"
   },
   "dependencies": {
