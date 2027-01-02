@@ -32,7 +32,7 @@ gitleaks git --pre-commit --staged --redact .
 git diff --cached --check
 ```
 
-Apply Python formatting with `uvx ruff@0.14.10 format .`. Keep fixture bytes intact. For the [frontend suite](frontend/README.md#commands), start with a clean checkout and no API overrides. Use `npm ci` to install locked versions. Run `npm audit --audit-level=high` before the remaining checks. Use `npm run format` to fix formatting. Review the resulting diff before staging.
+Apply Python formatting with `uvx ruff@0.14.10 format .`. Keep fixture bytes intact. Run the [backend checks](backend/README.md) with disposable local volumes. For the [frontend suite](frontend/README.md#commands), start with a clean checkout and no API overrides. Use `npm ci` to install locked versions. Run `npm audit --audit-level=high` before the remaining checks. Use `npm run format` to fix formatting. Review the resulting diff before staging.
 
 If a secret scan fails, inspect the finding privately. Remove the value and arrange revocation if it was real. Record the reviewer and resolution without the value. A later deletion still leaves the original commit in history.
 
@@ -42,6 +42,6 @@ If a secret scan fails, inspect the finding privately. Remove the value and arra
 2. @Zyxavy reviews storage, migrations and transaction ownership. @STR4T-coder reviews client behavior and device privacy. The other fellow checks the author's work. For changes to credentials, access, uploads, logs or public data, include a denial test and inspect the retained data together.
 3. Keep configuration examples free of credentials. Document local startup, reset, test commands and any new settings. Commit dependency lockfile changes with the reason for the upgrade. Review the dependency diff and audit result.
 4. For a migration, state the prior revision, preserved data and recovery procedure. Check a fresh install and a populated upgrade in disposable databases. Keep the schema, dictionary, contract examples and tests consistent.
-5. Before merging, verify both GitHub jobs on the reviewed commit. Run the applicable [frontend commands](frontend/README.md#commands) and attach safe results for any backend checks that CI does not run yet. Describe the real and simulated dependencies. Recheck affected paths after a fix.
+5. Before merging, verify all three GitHub jobs on the reviewed commit. Run the applicable [frontend commands](frontend/README.md#commands) and attach safe results for any backend checks that CI does not run yet. Describe the real and simulated dependencies. Recheck affected paths after a fix.
 
 The stage is complete when the other fellow can reproduce the recorded outcome on a clean checkout. Keep untested acceptance criteria open under the original backlog ID. Report a blocked test with its owner and next action.

@@ -4,7 +4,9 @@ Start here on a fresh checkout. This guide covers the design and the first imple
 
 ## What exists today
 
-Start the [Svelte 5 frontend prototype](../../frontend/README.md) to try the reporting and staff screens with fictional data. Its server simulator resets on reload. Consented drafts and pending submissions stay in the browser. The [frontend test record](../for-humans/planning/b25-test-record.md) separates browser checks from the planned device and integration tests. The repository has a database proposal and a draft API. The backend, migration runner and delivery service remain open.
+Start the [Svelte 5 frontend prototype](../../frontend/README.md) to try the reporting and staff screens with fictional data. Its server simulator resets on reload. Consented drafts and pending submissions stay in the browser. The [frontend test record](../for-humans/planning/b25-test-record.md) separates browser checks from the planned device and integration tests.
+
+Run the [Phase 7.1 local service](../../backend/README.md) separately to check FastAPI, Alembic and PostGIS. The only route checks database readiness. Report storage, intake, browser integration and delivery remain open. Leave the frontend API override unset.
 
 Use the [backlog](backlog.md) to identify the owner and dependencies. Use the [requirements](requirements.md) to find the tests. For the first exercise, keep all fixtures local and external delivery disabled. No agency credentials or contact details are needed.
 

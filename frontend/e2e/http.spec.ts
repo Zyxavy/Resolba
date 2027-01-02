@@ -11,6 +11,7 @@ const receipt = {
 test('C28: two tabs and a lost reply use one operation', async ({ page, context }) => {
   const requests: import('@playwright/test').Request[] = [];
   await context.route('**/api/v1/reports', async (route) => {
+    expect(route.request().url()).toBe('http://127.0.0.1:4173/api/v1/reports');
     requests.push(route.request());
     if (requests.length > 1) await route.fulfill({ status: 200, json: receipt });
   });

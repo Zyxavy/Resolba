@@ -38,7 +38,7 @@ Saved submissions require Web Locks to prevent simultaneous sends across tabs. I
 
 ### Connecting to a local B07 backend
 
-By default (no `.env.local`), the app uses the local in-memory fictional simulator with zero outbound network requests. To test against @Zyxavy's local FastAPI service (`B07`), copy [`.env.example`](.env.example) to `.env.local` and set `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`. Non-local plain-HTTP URLs are rejected automatically (`T08`).
+Leave `VITE_API_BASE_URL` unset for both browser suites. The runner rejects an override before launching Chromium. The [Phase 7.1 service](../backend/README.md) exposes only a health check inside its container. Keep the frontend in simulator mode until the B07 integration exercise.
 
 ## What this prototype covers
 
