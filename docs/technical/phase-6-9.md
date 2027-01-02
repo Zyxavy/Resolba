@@ -70,6 +70,7 @@ The [stack choices](../adr/phase-6-9.md) are planning defaults. The [January bri
 | Stage | Owner and dependency | Evidence for the proposed commit |
 |---|---|---|
 | 7.1 Local service, B03 | @Zyxavy starts with a clean checkout. | The other fellow can start, reset and test the isolated service. Verify a failing fixture stops CI. |
+| 7.15 Architecture review | Both fellows review the [system design and experiments](phase-7-15.md) after 7.1. | Record the local storage decisions before 7.2 and keep hosting approvals separate. |
 | 7.2 Storage, B03 and B05 | @Zyxavy uses 7.1. | Run the first two migration reviews above on disposable native PostgreSQL. Demonstrate site-only input and a versioned source. Keep the full importer open. |
 | 7.3 Intake, B06 | @Zyxavy uses 7.2. | Commit the receipt and replay data together. Verify C02, C04 and rollback. No outbound delivery. |
 | 7.4 Recovery, B27 | @Zyxavy uses 7.3. | Pass the concurrent, lost reply, conflict, pause, throttle and unavailable history cases in the receipt record. |

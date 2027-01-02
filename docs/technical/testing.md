@@ -2,7 +2,9 @@
 
 Release tests cover reporting and response across components. They include failed connections, duplicate requests, unauthorized access, redaction, accessibility and recovery.
 
-Use fictional records in the repository and continuous integration. Keep real pilot records in the approved environment. The trace column links each scenario to [requirements](requirements.md) and [threats](security.md). Read the [additional scenarios](#additional-scenarios-for-existing-checks) as part of the same test. The [evidence table](#evidence-beyond-the-numbered-scenarios) covers procedures that need separate results. No application tests have run.
+The [Phase 7.15 edge case matrix](edge-cases.md) breaks selected scenarios into individual checks. Keep the parent C identifiers for release evidence. A function result alone cannot close a release scenario.
+
+Use fictional records in the repository and continuous integration. Keep real pilot records in the approved environment. The trace column links each scenario to [requirements](requirements.md) and [threats](security.md). Read the [additional scenarios](#additional-scenarios-for-existing-checks) as part of the same test. The [evidence table](#evidence-beyond-the-numbered-scenarios) covers procedures that need separate results. Integrated receipt recovery through the browser, API and PostgreSQL remains unverified.
 
 | Test | Trace | Expected result |
 |---|---|---|
@@ -231,6 +233,7 @@ Use the [fictional examples](../../specs/examples/contract-examples.json) for in
 | Save the draft offline and restart. | Reconnect before authorizing a send. Expect no submission. Then authorize the queue and reopen it without background sync. Repeat with storage denied and with an older draft format. | C25, C26, C27 |
 | Drop the reply after the first write. | Choose "Check for receipt". Expect the original reference and time. Repeat while new intake is paused. Test a missing replay record separately. Expect no second report. | C03, C28, C41 |
 | Use a shared phone. | Close the tab before the response without saving. The recovery code alone cannot open the report. Try the wrong code. Clear the session and use Back. Check the page, local storage and cache for private content. | C04, C26 |
+| Add two photos with originals permitted. Choose **Original** for the second photo only. Repeat with originals disabled and simulate a compression failure. | Both photos start with **Compressed copy** selected. Check the previews and sizes. Verify that only the second upload uses original bytes. With originals disabled, hide **Original** and send no file on compression failure. | F24, C29 |
 | Interrupt one photo and reject another. | Confirm the text receipt stays visible. Check the file status before retry. No rejected file appears in a public preview. | C05, C29 |
 | Add a second railing report and a broken step. | Preserve three receipts. A reviewer groups only the railing reports. Repeat a save from a stale tab. Reassign the case and check the former office loses access. | C07, C09, C23, C39 |
 | Simulate a referral timeout and late receipt. | Separate the memorandum, destination proof and acknowledgment. Record a reply and relay at different times. No duplicate dispatch, repair claim or unsupported deadline appears. | C08, C12, C37, C38, C42 through C44 |
