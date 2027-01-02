@@ -19,7 +19,7 @@ The team drafted these records on 11 December 2026. Only the [Svelte 5 choice in
 
 ## Phase 7.15 proposals
 
-See the [hosting evaluation after Phase 7.5](../technical/hosting-evaluation.md) for the proposed trial order under ADR 017. Provider selection remains open.
+See the [hosting evaluation after Phase 7.5](../technical/hosting-evaluation.md) for the trial order under ADRs 017 and 018. Provider selection remains open.
 
 2 January 2027. Both fellows should review the [architecture plan and experiments](../technical/phase-7-15.md) before implementing application tables. No hosting provider has been approved.
 
@@ -29,7 +29,8 @@ On 2 January 2027, one fellow chose FastAPI for Phase 7.2 under ADR 001. They kn
 |---|---|---|
 | 015 | @Zyxavy proposes one Alembic migration history under ADR 001. PostgreSQL transactions cover intake and queued work. | If the operator requests managed database functions, compare replay, key rotation and restore results. |
 | 016 | @STR4T-coder and @Zyxavy propose private file storage. The application handles transfers. Keep sanitized copies separate and back up files independently. | Test presigned transfers if uploads miss performance targets. B29 and retention policy still need approval. |
-| 017 | Both fellows propose comparing bundled hosting with separate providers for the database, identity and file storage under Q06 and Q08. | Test with fictional data. Use the operator's platform if it meets access, recovery and support requirements. |
+| 017 | Both fellows review [service placement](#adr-017-service-placement) under Q06 and Q08. Compare Cloudflare Pages and a regional API with a single application host. | Compare bundled and separate data services. Prefer an approved operator platform if it passes the same tests. |
+| 018 | Both fellows review [on-demand execution](#adr-018-on-demand-execution) for FastAPI and asynchronous work. | Compare scale to zero, one warm replica and continuously running services under C21 and C22. |
 
 On 2 January 2027, one fellow chose to keep development local and limit optional hosted experiments to free tiers under ADR 017. This avoids recurring development costs. Evaluate paid hosting separately for deployment against the [hosting criteria](../technical/phase-7-15.md#hosted-options-to-test). The other fellow's review remains open.
 
@@ -37,7 +38,7 @@ On 2 January 2027, the same fellow chose the [hybrid approach](phase-6-9.md) for
 
 The intake operation controls one transaction across both query methods. If any write fails, PostgreSQL rolls back the report, access record and replay record together. Define constraints in PostgreSQL and manage schema changes with Alembic.
 
-### Tradeoffs for the six proposals
+### Tradeoffs for the proposals
 
 The review on 2 January 2027 covers local development. Both fellows still need to approve the proposals together. The checks below refer to the [edge case matrix](../technical/edge-cases.md). A planned check supplies no evidence until someone runs it.
 
@@ -48,7 +49,31 @@ The review on 2 January 2027 covers local development. Both fellows still need t
 | 014, @STR4T-coder and @Zyxavy | A compressed copy can reduce upload time and data use. Residents can inspect details before choosing a file. | Compression uses device memory and can obscure damage. Server compression would require sending the larger file first. Reviewers need the processing history. | Compare sample photos on a low-memory phone and ask reviewers which defects remain visible. Revisit the default if important details disappear. Check EC095 through EC098. |
 | 015, @Zyxavy | SQLAlchemy covers routine queries. Explicit SQL exposes lock order and PostgreSQL enforces constraints across writers. | Both query paths must share a transaction. Reviewers must inspect generated migrations, grants and raw SQL. A different PostGIS version can change which spatial operations work. | Compare simpler queries if staff cannot trace transaction ownership. Rehearse EC049 through EC064 on each candidate before relying on its migration support. |
 | 016, @STR4T-coder and @Zyxavy | Private object storage keeps large files out of database backups. The application checks access and file size during transfer. | A database rollback can leave an orphaned object. Files need independent backups. Uploads consume application bandwidth. Direct uploads would move some checks to storage and require a contract change. | Measure interrupted transfers and restore both stores. Consider presigned uploads if measured timeouts or bandwidth warrant the change. Check EC101 through EC104 and EC116. |
-| 017, both fellows | Local Compose keeps development available offline. Free hosted trials limit spending while we compare providers. | A free tier can suspend service or omit restore features. Local timings cannot predict hosted performance. Bundling reduces account administration but ties more services to one provider. | Compare paid plans when deployment needs are known or a hosted test needs funding. Check EC113 through EC120 and obtain Q06 and Q08 decisions before a hosted trial. |
+| 017, both fellows | A static host can serve the reporting form while the API sleeps. | A proxy adds a processor of private data. Separate vendors add transfer charges and recovery work. | Keep one host if the split fails device, privacy or handover checks. |
+| 018, both fellows | Idle application instances can stop consuming compute. | Cold starts delay receipts. Each replica creates its own connection pool. A stopped worker cannot poll the outbox. | Keep a warm replica or a dedicated worker if C21 or job recovery fails. |
+
+### ADR 017. Service placement
+
+Proposed revision, 2 January 2027. @STR4T-coder owns browser and cache checks. @Zyxavy owns regional services, cost comparison and restore tests. Both fellows and the operator review the result.
+
+Keep development local. Restrict optional development trials to fictional data and services that cannot incur charges. Obtain the [Q06 and Q08 decisions](../for-humans/overview/stakeholders.md) before a hosted trial. A free allowance on a metered account does not authorize spending.
+
+Evaluate Cloudflare Pages for the static Svelte build. Send only API traffic through a same-origin proxy to an approved region. Require the proxy to bypass caching, omit credentials and private paths from logs, and preserve status codes, request headers and retry delays. If the operator cannot approve that processing path, serve the shell and API together on the regional host.
+
+Compare Neon for intermittent text intake and Supabase for a pilot that needs staff identity and private files. Keep PlanetScale Postgres as a separately funded comparison. Keep identity and files with the operator if it can support them. R2 requires a separate location and recovery review. A bundled provider reduces account administration but can concentrate outages and complicate export.
+
+Use the [provider comparison](../technical/hosting-evaluation.md#compute-provider-comparison) and repeat C03, C04, C26, C28, C40 and C41 through the deployed origin. Require independent restoration and export before selection. Revisit the split if an extra provider costs more to operate than it saves.
+
+### ADR 018. On-demand execution
+
+Proposed, 2 January 2027. @Zyxavy owns scaling, transactions and worker recovery. @STR4T-coder measures the resident experience on a phone. The operator owns billing, incident response and key custody.
+
+Start the comparison with Cloud Run using request-based billing and zero minimum instances. Keep FastAPI and PostgreSQL transaction ownership under ADRs 001 and 015. Compare Azure Container Apps or AWS container hosting when the operator already supports them. Use Railway or Render as the continuously running comparison. No hosted runtime has passed these checks yet.
+
+1. Bound replicas and request concurrency before testing. Reserve database connections for migrations, workers and overlapping releases. Replace process-local abuse counters before scaling out. Run migrations once per release and load the same versioned secret set on every replica.
+2. Return a receipt only after commit. If a process stops before replying, the browser must recover the original operation. Repeat EC049 through EC069 across replicas. Absent key history must block writes even during rollout.
+3. Add asynchronous execution only when a job exists. Commit the job with its originating change in PostgreSQL. A dispatcher may enqueue its opaque identifier after commit. A scheduled sweep recovers missed dispatches and expired leases. Workers recheck permissions and record outcomes before acknowledging completion. Reconcile ambiguous external sends before retrying.
+4. Run C21 with cold and warm starts and record EC113 through EC120. Test one warm replica if cold starts miss N03. Compare an always-on worker if schedules or queue retries delay processing. Keep the existing N04 and N05 targets. Reject configurations that lose work, repeat a delivery or reopen withdrawn data.
 
 ## Decision record template
 
