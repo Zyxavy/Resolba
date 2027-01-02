@@ -6,24 +6,31 @@ Local, accessible, offline-capable reporting prototype built with **Svelte 5**, 
 
 ## Commands
 
-Run from `frontend/`:
+Run from `frontend/` with Node 22.24 and a clean checkout. Leave `VITE_API_BASE_URL` unset for the simulator.
 
 ```powershell
 npm.cmd ci
-npm.cmd run lint
+npm.cmd audit --audit-level=high
+npm.cmd run lint:fast
 npm.cmd run format:check
+npm.cmd run lint
+npm.cmd run check:native
 npm.cmd run check
 npm.cmd test
 npm.cmd run build
 npm.cmd run budget
-npx.cmd playwright install chromium
+npx.cmd playwright install --only-shell chromium
 npm.cmd run test:e2e
 $env:RESOLBA_HTTP_TEST = '1'
 try { npm.cmd run test:e2e } finally { Remove-Item Env:RESOLBA_HTTP_TEST }
 npm.cmd run dev
 ```
 
-Use `npm.cmd run format` to apply Prettier's changes locally.
+For a quick edit, run `npm.cmd run lint:fast`, `npm.cmd run format:check` and `npm.cmd run check:native`. Use `npm.cmd run format` to apply Oxfmt. Run the full list before review. ESLint checks Svelte templates and the regular checker catches differences in the experimental native compiler. See the [Phase 6.95 results](../docs/technical/phase-6-95.md).
+
+Use `npm.cmd run check` for Svelte with TypeScript 6.0.3 and `npm.cmd run check:native` for TypeScript 7.1.2. Both packages install a `tsc` executable, so `npx tsc` can select the native compiler. Verify the primary version with `node ./node_modules/typescript/bin/tsc --version`.
+
+The headless shell covers both browser suites. Install full Chromium with `npx.cmd playwright install chromium` if you need a visible browser.
 
 The first browser run uses the simulator. The second builds a local HTTP client and intercepts its report requests in Playwright. It checks recovery across tabs, invalid replies and the retry deadline. Both runs use fictional reports.
 

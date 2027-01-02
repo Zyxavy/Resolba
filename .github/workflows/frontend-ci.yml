@@ -75,10 +75,13 @@ jobs:
         run: npm audit --audit-level=high
       - name: Check frontend lint and formatting
         run: |
-          npm run lint
+          npm run lint:fast
           npm run format:check
+          npm run lint
       - name: Type and Svelte 5 check
-        run: npm run check
+        run: |
+          npm run check:native
+          npm run check
       - name: Unit and protocol tests (Vitest)
         run: npm test
       - name: Production build
@@ -86,7 +89,7 @@ jobs:
       - name: Enforce N09 initial-route bundle budget
         run: npm run budget
       - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Run 360px mobile E2E, offline/SW cache, and WCAG 2.2 AA axe checks
         run: npm run test:e2e
       - name: Exercise interrupted submissions against local HTTP fixtures

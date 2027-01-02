@@ -14,10 +14,20 @@ export type PrototypeCategory = 'defect' | 'location_mismatch';
 export type IntakeMode = 'submit' | 'recover';
 
 export type TriageState =
-  'received' | 'under_review' | 'linked' | 'needs_information' | 'rejected' | 'referred';
+  | 'received'
+  | 'under_review'
+  | 'linked'
+  | 'needs_information'
+  | 'rejected'
+  | 'referred';
 
 export type ProcessingState =
-  'triage' | 'ready_to_route' | 'routed' | 'acknowledged' | 'in_progress' | 'agency_closed';
+  | 'triage'
+  | 'ready_to_route'
+  | 'routed'
+  | 'acknowledged'
+  | 'in_progress'
+  | 'agency_closed';
 
 export type Disposition =
   | 'fixed'
@@ -30,7 +40,11 @@ export type Disposition =
   | null;
 
 export type VerificationState =
-  'pending' | 'confirmed' | 'inconclusive' | 'not_available' | 'not_applicable';
+  | 'pending'
+  | 'confirmed'
+  | 'inconclusive'
+  | 'not_available'
+  | 'not_applicable';
 
 export interface SubmittedReference {
   dataset: Dataset;
@@ -118,7 +132,12 @@ export interface UploadCompletion {
 }
 
 export type UploadServerState =
-  'reserved' | 'transferred' | 'quarantined' | 'validated' | 'rejected' | 'expired';
+  | 'reserved'
+  | 'transferred'
+  | 'quarantined'
+  | 'validated'
+  | 'rejected'
+  | 'expired';
 
 export interface UploadStatus {
   client_evidence_id: string;

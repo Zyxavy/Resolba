@@ -9,7 +9,7 @@
  */
 
 export interface CryptoProvider {
-  getRandomValues?: <T extends ArrayBufferView>(array: T) => T;
+  getRandomValues?: Crypto['getRandomValues'];
   randomUUID?: () => string;
   subtle?: SubtleCrypto;
 }

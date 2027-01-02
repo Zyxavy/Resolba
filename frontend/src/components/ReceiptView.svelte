@@ -125,8 +125,8 @@
         </span>
       </p>
       <p class="help-text">
-        Initial intake state: <span class="badge">{activeItem.receipt.triage_state}</span> (agency acknowledgment
-        is separate).
+        Initial intake state: <span class="badge">{activeItem.receipt.triage_state}</span> (agency
+        acknowledgment is separate).
       </p>
     </div>
 
@@ -176,11 +176,13 @@
                 <strong>{photo.fileName}</strong> ({formatBytes(photo.bytes)})
                 <div style="margin-top: 0.25rem;">
                   <span
-                    class={photo.transferState === 'received'
-                      ? 'badge badge-ok'
-                      : photo.transferState === 'failed' || photo.transferState === 'paused'
-                        ? 'badge badge-danger'
-                        : 'badge badge-info'}
+                    class={
+                      photo.transferState === 'received'
+                        ? 'badge badge-ok'
+                        : photo.transferState === 'failed' || photo.transferState === 'paused'
+                          ? 'badge badge-danger'
+                          : 'badge badge-info'
+                    }
                   >
                     {photoBadge(photo)}
                   </span>
@@ -189,7 +191,11 @@
                   <p class="field-error">{photo.lastError}</p>
                 {/if}
               </div>
-              {#if photo.transferState === 'failed' || photo.transferState === 'paused' || photo.transferState === 'pending'}
+              {#if
+                photo.transferState === 'failed' ||
+                photo.transferState === 'paused' ||
+                photo.transferState === 'pending'
+              }
                 <div class="actions" style="margin-top: 0;">
                   <button
                     type="button"
@@ -283,7 +289,8 @@
         </p>
       {/if}
       <p class="help-text" style="margin-bottom: 0;">
-        Mode locked to <span class="mono">{activeItem.intakeMode}</span> · Attempts: {activeItem.attemptNumber}
+        Mode locked to <span class="mono">{activeItem.intakeMode}</span> · Attempts:
+        {activeItem.attemptNumber}
       </p>
     </div>
 
@@ -316,7 +323,12 @@
     </div>
 
     <div class="actions">
-      {#if activeItem.intakeMode === 'recover' && activeItem.lastErrorCode !== 'operation_conflict' && activeItem.lastErrorCode !== 'credential_retired' && activeItem.lastErrorCode !== 'credential_revoked'}
+      {#if
+        activeItem.intakeMode === 'recover' &&
+        activeItem.lastErrorCode !== 'operation_conflict' &&
+        activeItem.lastErrorCode !== 'credential_retired' &&
+        activeItem.lastErrorCode !== 'credential_revoked'
+      }
         <button
           type="button"
           class="btn btn-primary"

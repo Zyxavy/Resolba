@@ -68,8 +68,8 @@
 
 <details class="harness-drawer">
   <summary>
-    B25 / January Demo Simulator Controls (Fictional local responses · Reports: {reportCount} · Outbound
-    agency messages: {outboundCount})
+    B25 / January Demo Simulator Controls (Fictional local responses · Reports: {reportCount} ·
+    Outbound agency messages: {outboundCount})
   </summary>
 
   <p class="help-text" style="margin-top: 0.5rem;">
@@ -186,7 +186,10 @@
         value={simulator.faults.failNextUpload}
         onchange={(e) => {
           simulator.faults.failNextUpload = e.currentTarget.value as
-            'none' | 'interrupt' | 'expire' | 'reject_corrupt';
+            | 'none'
+            | 'interrupt'
+            | 'expire'
+            | 'reject_corrupt';
           onSyncFaults();
         }}
       >

@@ -1,3 +1,5 @@
 # The manifest covers the exact bytes in each export fixture.
 specs/examples/cases.csv text eol=lf
 specs/examples/cases.json text eol=lf
+
+frontend/** text=auto eol=lf

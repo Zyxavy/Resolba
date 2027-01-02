@@ -103,8 +103,8 @@
 
   {#if abandonedDraftIds.length > 0}
     <div class="notice notice-warn" role="status">
-      You have {abandonedDraftIds.length} unsent draft(s) older than 7 days. Review or delete them if
-      they are no longer needed.
+      You have {abandonedDraftIds.length} unsent draft(s) older than 7 days. Review or delete them
+      if they are no longer needed.
     </div>
   {/if}
 
@@ -187,7 +187,12 @@
         {/if}
 
         <div class="actions">
-          {#if item.status === 'queued' || (item.status === 'needs_attention' && item.intakeMode === 'submit' && item.lastErrorCode === 'intake_throttled')}
+          {#if
+            item.status === 'queued' ||
+            (item.status === 'needs_attention' &&
+              item.intakeMode === 'submit' &&
+              item.lastErrorCode === 'intake_throttled')
+          }
             <button
               type="button"
               class="btn btn-primary"
@@ -224,7 +229,13 @@
             >
               {copy.checkForReceipt}
             </button>
-          {:else if item.status === 'needs_attention' && item.intakeMode === 'recover' && item.lastErrorCode !== 'operation_conflict' && item.lastErrorCode !== 'credential_retired' && item.lastErrorCode !== 'credential_revoked'}
+          {:else if
+            item.status === 'needs_attention' &&
+            item.intakeMode === 'recover' &&
+            item.lastErrorCode !== 'operation_conflict' &&
+            item.lastErrorCode !== 'credential_retired' &&
+            item.lastErrorCode !== 'credential_revoked'
+          }
             <button
               type="button"
               class="btn btn-primary"

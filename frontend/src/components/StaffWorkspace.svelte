@@ -629,8 +629,9 @@
   {#if !session}
     <div class="notice notice-info">
       <p>
-        <strong>Online-only staff workspace (fictional test accounts):</strong> Staff credentials stay
-        strictly in memory and are never written to IndexedDB, localStorage, URLs, or service worker caches.
+        <strong>Online-only staff workspace (fictional test accounts):</strong> Staff credentials
+        stay strictly in memory and are never written to IndexedDB, localStorage, URLs, or service
+        worker caches.
       </p>
       <p class="help-text" style="margin-bottom: 0;">
         Choose a fictional role below to verify access boundaries (C06–C13, C23, C39).
@@ -703,9 +704,7 @@
                       : 'Access'}
           </button>
         {/each}
-        <button type="button" class="btn btn-secondary" onclick={refreshCurrentTab}>
-          Refresh
-        </button>
+        <button type="button" class="btn btn-secondary" onclick={refreshCurrentTab}>Refresh</button>
         <button
           type="button"
           class="btn btn-secondary"
@@ -801,8 +800,9 @@
             <dt>Submitted project reference</dt>
             <dd class="mono">
               {#if selectedReport.submitted_reference}
-                {selectedReport.submitted_reference.dataset}/{selectedReport.submitted_reference
-                  .project}
+                {selectedReport.submitted_reference.dataset}/{
+                  selectedReport.submitted_reference.project
+                }
                 (edition: {selectedReport.submitted_reference.source_version ?? 'unknown'}) —
                 Project match pending
               {:else}
@@ -856,7 +856,11 @@
               <label for="rev-reason">Internal review reason (required)</label>
               <input id="rev-reason" type="text" bind:value={reviewReason} />
             </div>
-            {#if reviewAction === 'request_information' || reviewAction === 'reject' || reviewAction === 'refer'}
+            {#if
+              reviewAction === 'request_information' ||
+              reviewAction === 'reject' ||
+              reviewAction === 'refer'
+            }
               <div class="field">
                 <label for="rev-msg">Resident-visible safe explanation (required)</label>
                 <textarea id="rev-msg" rows="2" bind:value={reviewSafeMessage}></textarea>
@@ -898,9 +902,9 @@
           <form onsubmit={handleAssignOffice} style="margin-top: 1rem;">
             <h4>Assign / reassign office</h4>
             <p class="help-text">
-              Reassignment immediately revokes write access for {orgLabel(
-                selectedStaffCase.item.organization_id,
-              )} and moves the case to ready_to_route.
+              Reassignment immediately revokes write access for
+              {orgLabel(selectedStaffCase.item.organization_id)} and moves the case to
+              ready_to_route.
             </p>
             <div class="field">
               <label for="assign-org">Responsible district office</label>
@@ -936,8 +940,8 @@
                 </div>
               {/each}
               <p class="help-text">
-                Remaining in current case after split: {selectedStaffCase.report_ids.length -
-                  splitSelectedIds.length}
+                Remaining in current case after split:
+                {selectedStaffCase.report_ids.length - splitSelectedIds.length}
               </p>
               <div class="field">
                 <label for="split-reason">Split reason (required)</label>
@@ -1058,7 +1062,11 @@
                   <label for="close-retained">Retained case target</label>
                   <select id="close-retained" bind:value={closeRetainedCaseId}>
                     <option value="">Choose retained case…</option>
-                    {#each cases.filter((c) => c.case_id !== selectedAgencyCase?.item.case_id) as target (target.case_id)}
+                    {#each
+                      cases.filter(
+                        (c) => c.case_id !== selectedAgencyCase?.item.case_id,
+                      ) as target (target.case_id)
+                    }
                       <option value={target.case_id}>
                         {target.case_id.slice(0, 8)} (v{target.version})
                       </option>
@@ -1132,10 +1140,8 @@
       {#if review}
         {#each review.pastObservations as item (item.follow_up_id)}
           <p>
-            Earlier observation for {item.observation.claim_ref}, {formatPhilippineTime(
-              item.received_at,
-              lang,
-            )}.
+            Earlier observation for {item.observation.claim_ref},
+            {formatPhilippineTime(item.received_at, lang)}.
             {item.observation.text}
           </p>
         {/each}
@@ -1200,8 +1206,9 @@
       {#if selectedStaffCase}
         <div class="card">
           <h3>
-            Public preview: <span class="mono">{selectedStaffCase.public_id}</span>
-            (case v{selectedStaffCase.item.version}, publication v{selectedStaffCase.publication_version})
+            Public preview: <span class="mono">{selectedStaffCase.public_id}</span> (case v{
+              selectedStaffCase.item.version
+            }, publication v{selectedStaffCase.publication_version})
           </h3>
           <p class="help-text">
             Starts with an empty summary so raw report text and private notes never leak into public
@@ -1215,7 +1222,8 @@
                 id="pub-summary"
                 rows="3"
                 placeholder="Write a neutral summary free of personal names, contacts, or raw report text"
-                bind:value={pubSummary}></textarea>
+                bind:value={pubSummary}
+              ></textarea>
             </div>
             <div class="actions">
               <button type="submit" class="btn btn-primary" disabled={!isOnline || busy}>
@@ -1267,11 +1275,13 @@
           <div class="row-inline" style="justify-content: space-between;">
             <strong>{mem.grant.role}</strong>
             <span
-              class={mem.state === 'active'
-                ? 'badge badge-ok'
-                : mem.state === 'pending'
-                  ? 'badge badge-warn'
-                  : 'badge badge-danger'}
+              class={
+                mem.state === 'active'
+                  ? 'badge badge-ok'
+                  : mem.state === 'pending'
+                    ? 'badge badge-warn'
+                    : 'badge badge-danger'
+              }
             >
               {mem.state} (v{mem.version})
             </span>

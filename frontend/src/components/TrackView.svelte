@@ -209,9 +209,7 @@
   {#if status}
     <div class="card">
       <h2>Private status</h2>
-      <p>
-        <strong>Reference:</strong> <span class="mono">{status.receipt_id}</span>
-      </p>
+      <p><strong>Reference:</strong> <span class="mono">{status.receipt_id}</span></p>
       <p>
         <strong>Review state:</strong> <span class="badge badge-info">{status.triage_state}</span>
       </p>
@@ -238,9 +236,9 @@
         <p>
           <strong>Independent verification:</strong>{' '}
           <span
-            class={status.verification_state === 'confirmed'
-              ? 'badge badge-ok'
-              : 'badge badge-warn'}
+            class={
+              status.verification_state === 'confirmed' ? 'badge badge-ok' : 'badge badge-warn'
+            }
           >
             {status.verification_state === 'pending'
               ? copy.independentCheckPending
@@ -292,11 +290,9 @@
 
       {#if canConfirmOrDispute && claim}
         <div class="notice notice-info">
-          Responding to repair claim <span class="mono">{claim.ref}</span> recorded {formatPhilippineTime(
-            claim.date,
-            lang,
-          )}. If a newer repair claim is issued, your observation stays tied to this claim for
-          clarification.
+          Responding to repair claim <span class="mono">{claim.ref}</span> recorded
+          {formatPhilippineTime(claim.date, lang)}. If a newer repair claim is issued, your
+          observation stays tied to this claim for clarification.
         </div>
       {/if}
 
